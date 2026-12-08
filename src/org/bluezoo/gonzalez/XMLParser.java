@@ -149,6 +149,7 @@ public final class XMLParser {
     private int nameTableSize = ScannerStorage.DEFAULT_NAME_TABLE;
     private int inputBufferSize = DEFAULT_INPUT_BUFFER_SIZE;
     private int maxAttributesPerElement = ScannerSettings.DEFAULT_MAX_ATTRIBUTES_PER_ELEMENT;
+    private int totalEntitySizeLimit = ScannerSettings.DEFAULT_TOTAL_ENTITY_SIZE_LIMIT;
     private String publicId;
     private String systemId;
 
@@ -460,6 +461,28 @@ public final class XMLParser {
     }
 
     // ===== Limits =====
+
+    /**
+     * Returns the maximum size of all entity expansions in one document.
+     *
+     * @return the limit in characters; 50,000,000 by default, zero or less
+     *         for none
+     */
+    public int getTotalEntitySizeLimit() {
+        return totalEntitySizeLimit;
+    }
+
+    /**
+     * Sets the maximum number of characters of replacement text that the
+     * entity references of one document may expand to, nested expansions
+     * counted too. This complements {@link #setEntityExpansionLimit}, which
+     * counts expansions whatever their size.
+     *
+     * @param totalEntitySizeLimit the limit, or zero for none
+     */
+    public void setTotalEntitySizeLimit(int totalEntitySizeLimit) {
+        this.totalEntitySizeLimit = totalEntitySizeLimit;
+    }
 
     /**
      * Returns the maximum depth to which elements may nest.
@@ -1043,7 +1066,7 @@ public final class XMLParser {
         ScannerSettings settings = new ScannerSettings(externalGeneralEntities,
                 externalParameterEntities, disallowDoctypeDecl, resolveDTDURIs,
                 accessExternalDTD, entityExpansionLimit, maxElementDepth, maxNameLength,
-                maxAttributesPerElement);
+                maxAttributesPerElement, totalEntitySizeLimit);
         if (storage == null || !storage.hasSizes(scanBufferSize, decodeBufferSize, nameTableSize)) {
             storage = new ScannerStorage(scanBufferSize, decodeBufferSize, nameTableSize);
         }

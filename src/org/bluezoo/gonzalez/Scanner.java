@@ -644,6 +644,7 @@ class Scanner implements Locator2 {
     private final ArrayList<Integer> entityStackFloors = new ArrayList<Integer>();
 
     private int entityExpansionCount;
+    private long entityExpansionSize;
 
     /** Counts one entity expansion (general or parameter) against {@link
      *  ScannerSettings#entityExpansionLimit}, which - matching {@link
@@ -654,6 +655,16 @@ class Scanner implements Locator2 {
         int expansionLimit = settings.entityExpansionLimit;
         if (expansionLimit > 0 && entityExpansionCount > expansionLimit) {
             throw handler.fatalError("Entity expansion limit (" + expansionLimit + ") exceeded");
+        }
+    }
+
+    /** Counts the replacement text of one expansion against {@link
+     *  ScannerSettings#totalEntitySizeLimit}. */
+    private void checkTotalEntitySizeLimit(int length) throws SAXException {
+        entityExpansionSize += length;
+        int sizeLimit = settings.totalEntitySizeLimit;
+        if (sizeLimit > 0 && entityExpansionSize > sizeLimit) {
+            throw handler.fatalError("Total entity size limit (" + sizeLimit + ") exceeded");
         }
     }
 
@@ -5531,6 +5542,8 @@ class Scanner implements Locator2 {
             replacementChars = generalEntities.get(name).toCharArray();
         }
 
+        checkTotalEntitySizeLimit(replacementChars.length);
+
         // The content of an external entity is read from where it was
         // fetched, which is both what its own relative references resolve
         // against and what the locator reports while it is being scanned.
@@ -5615,6 +5628,7 @@ class Scanner implements Locator2 {
             return "";
         }
         String replacement = generalEntities.get(name);
+        checkTotalEntitySizeLimit(replacement.length());
         entityExpansionStack.add(name);
         try {
             char[] rbuf = replacement.toCharArray();
@@ -6342,6 +6356,7 @@ class Scanner implements Locator2 {
         }
         if (literal != null) {
             lastParamEntityWasExternal = false;
+            checkTotalEntitySizeLimit(literal.length());
             return literal.toCharArray();
         }
         String[] externalIds = pendingParamExternalNames.get(name);
@@ -6371,6 +6386,7 @@ class Scanner implements Locator2 {
         } finally {
             baseSystemId = savedBaseSystemId;
         }
+        checkTotalEntitySizeLimit(fetched.length);
         return XmlDeclUtil.stripXmlDeclaration(fetched, handler);
     }
 

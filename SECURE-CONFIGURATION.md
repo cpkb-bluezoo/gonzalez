@@ -16,6 +16,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 | `external-parameter-entities` | `false` | External DTD subsets are not loaded |
 | `accessExternalDTD` | `""` (none) | No protocols allowed for external DTD access |
 | Entity expansion limit | 64,000 | Protects against billion-laughs entity bombs |
+| Total entity size limit | 50,000,000 | Protects against repeated expansion of a large entity |
 | Element depth limit | 1,000 | Bounds the stack of open elements |
 | Name length limit | 4,096 | Bounds what is held while a name is still arriving |
 | Attributes per element limit | 10,000 | Bounds the names remembered to detect duplicates |
@@ -76,6 +77,14 @@ parser.setProperty("http://www.nongnu.org/gonzalez/properties/entity-expansion-l
 
 Set to `0` to disable the limit (not recommended for untrusted input).
 
+The count says nothing about size: a few thousand references to one large
+entity can expand to gigabytes. The total size of all replacement text
+expanded in a document, nested expansions included, is therefore limited too,
+to 50,000,000 characters by default. Adjust it with
+`XMLParser.setTotalEntitySizeLimit` or the `jdk.xml.totalEntitySizeLimit`
+property; zero removes the limit. Where documents have no business carrying a
+DTD, refusing one with `disallow-doctype-decl` is safer than either limit.
+
 ## Structural Limits
 
 Text, attribute values, comments and processing instruction data are passed
@@ -102,7 +111,7 @@ reader.setProperty("jdk.xml.maxElementDepth", 200);
 The SAX properties are the JDK's own names for these limits, so configuration
 written for the JDK parser carries over; `jdk.xml.entityExpansionLimit` is
 accepted for the entity expansion limit in the same way, as are the older
-`http://www.oracle.com/xml/jaxp/properties/` forms of all four. The defaults
+`http://www.oracle.com/xml/jaxp/properties/` forms of all of them. The defaults
 are Gonzalez's own and do not follow the JDK in use, and the `jdk.xml` system
 properties are not read. The name length limit covers element and attribute
 names, processing instruction targets and references, but not names inside a

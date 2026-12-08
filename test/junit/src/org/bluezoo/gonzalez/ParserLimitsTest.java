@@ -34,8 +34,9 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * Tests the limits that bound what the parser must remember: element
- * depth, name length and attributes per element. Each is tested at the
+ * Tests the parser's limits: the total size of entity expansions, and those
+ * that bound what it must remember, which are element depth, name length and
+ * attributes per element. Each is tested at the
  * limit (accepted) and one beyond it (rejected), through the typed
  * settings of {@link XMLParser} and through the JDK property names that
  * {@link Parser} maps onto them.
@@ -56,12 +57,14 @@ public class ParserLimitsTest {
         assertEquals(1000, parser.getMaxElementDepth());
         assertEquals(4096, parser.getMaxNameLength());
         assertEquals(10000, parser.getMaxAttributesPerElement());
+        assertEquals(50000000, parser.getTotalEntitySizeLimit());
 
         Parser reader = new Parser();
         assertEquals(Integer.valueOf(1000), reader.getProperty("jdk.xml.maxElementDepth"));
         assertEquals(Integer.valueOf(4096), reader.getProperty("jdk.xml.maxXMLNameLimit"));
         assertEquals(Integer.valueOf(10000), reader.getProperty("jdk.xml.elementAttributeLimit"));
         assertEquals(Integer.valueOf(64000), reader.getProperty("jdk.xml.entityExpansionLimit"));
+        assertEquals(Integer.valueOf(50000000), reader.getProperty("jdk.xml.totalEntitySizeLimit"));
     }
 
     @Test
@@ -80,6 +83,59 @@ public class ParserLimitsTest {
     public void testDefaultAttributeCount() throws Exception {
         accept(new XMLParser(), withAttributes(10000));
         reject(new XMLParser(), withAttributes(10001), ATTRIBUTES);
+    }
+
+    // ===== Total size of entity expansions =====
+
+    private static final String ENTITY_SIZE = "Total entity size limit";
+
+    private static Parser limitedTo(int size) throws Exception {
+        Parser parser = new Parser();
+        parser.setProperty("jdk.xml.totalEntitySizeLimit", size);
+        return parser;
+    }
+
+    /** A document with an entity of {@code size} characters, and a body. */
+    private static String withEntity(int size, String body) {
+        return "<!DOCTYPE r [<!ENTITY e \"" + name(size) + "\">]>" + body;
+    }
+
+    private static String references(int count) {
+        StringBuilder sb = new StringBuilder("<r>");
+        for (int i = 0; i < count; i++) {
+            sb.append("&e;");
+        }
+        return sb.append("</r>").toString();
+    }
+
+    /** Few expansions of a large entity: the count limit does not help. */
+    @Test
+    public void testDefaultTotalEntitySize() throws Exception {
+        saxReject(new Parser(), withEntity(100000, references(501)), ENTITY_SIZE);
+    }
+
+    @Test
+    public void testTotalEntitySizeInContent() throws Exception {
+        saxAccept(limitedTo(30), withEntity(10, references(3)));
+        saxReject(limitedTo(30), withEntity(10, references(4)), ENTITY_SIZE);
+    }
+
+    @Test
+    public void testTotalEntitySizeInAttributeValues() throws Exception {
+        saxAccept(limitedTo(30), withEntity(10, "<r a=\"&e;&e;&e;\"/>"));
+        saxReject(limitedTo(30), withEntity(10, "<r a=\"&e;&e;\" b=\"&e;&e;\"/>"), ENTITY_SIZE);
+    }
+
+    @Test
+    public void testTotalEntitySizeOfParameterEntities() throws Exception {
+        String declaration = "<!ENTITY % p \"<!ELEMENT r ANY>\">";
+        saxAccept(limitedTo(30), "<!DOCTYPE r [" + declaration + "%p;]><r/>");
+        saxReject(limitedTo(30), "<!DOCTYPE r [" + declaration + "%p;%p;]><r/>", ENTITY_SIZE);
+    }
+
+    @Test
+    public void testTotalEntitySizeUnlimited() throws Exception {
+        saxAccept(limitedTo(0), withEntity(100000, references(501)));
     }
 
     // ===== Element depth =====
@@ -399,13 +455,13 @@ public class ParserLimitsTest {
     public void testOtherJdkPropertiesAreNotRecognised() throws Exception {
         Parser parser = new Parser();
         try {
-            parser.setProperty("jdk.xml.totalEntitySizeLimit", Integer.valueOf(1));
+            parser.setProperty("jdk.xml.maxGeneralEntitySizeLimit", Integer.valueOf(1));
             fail("Expected SAXNotRecognizedException");
         } catch (SAXNotRecognizedException e) {
             // expected
         }
         try {
-            parser.getProperty("jdk.xml.totalEntitySizeLimit");
+            parser.getProperty("jdk.xml.maxGeneralEntitySizeLimit");
             fail("Expected SAXNotRecognizedException");
         } catch (SAXNotRecognizedException e) {
             // expected

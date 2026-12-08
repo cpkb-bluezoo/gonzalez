@@ -42,6 +42,14 @@ final class ScannerSettings {
     static final int DEFAULT_EXPANSION_LIMIT = 64000;
 
     /**
+     * Default limit on the number of characters all the entity expansions
+     * of one document may come to, since a few expansions of a large entity
+     * are as costly as many of a small one (matches the JDK's
+     * {@code totalEntitySizeLimit} before JDK 24).
+     */
+    static final int DEFAULT_TOTAL_ENTITY_SIZE_LIMIT = 50000000;
+
+    /**
      * Default limit on how deeply elements may nest. The stack of open
      * element names is the one structure well-formedness checking cannot
      * do without, so this is what bounds it. The JDK had no such limit
@@ -72,7 +80,7 @@ final class ScannerSettings {
      * effectively unlimited entity expansion budget, and no other limits.
      */
     static final ScannerSettings PERMISSIVE =
-            new ScannerSettings(true, true, false, true, "all", Integer.MAX_VALUE, 0, 0, 0);
+            new ScannerSettings(true, true, false, true, "all", Integer.MAX_VALUE, 0, 0, 0, 0);
 
     /** Whether external general entities may be fetched and included. */
     final boolean externalGeneralEntities;
@@ -97,6 +105,10 @@ final class ScannerSettings {
     /** Maximum number of entity expansions permitted in one document. */
     final int entityExpansionLimit;
 
+    /** Maximum number of characters of replacement text expanded in one
+     *  document. */
+    final int totalEntitySizeLimit;
+
     /** Maximum number of elements that may be open at once. */
     final int maxElementDepth;
 
@@ -111,13 +123,14 @@ final class ScannerSettings {
     ScannerSettings(boolean externalGeneralEntities, boolean externalParameterEntities,
             boolean disallowDoctypeDecl, boolean resolveDTDURIs, String accessExternalDTD,
             int entityExpansionLimit, int maxElementDepth, int maxNameLength,
-            int maxAttributesPerElement) {
+            int maxAttributesPerElement, int totalEntitySizeLimit) {
         this.externalGeneralEntities = externalGeneralEntities;
         this.externalParameterEntities = externalParameterEntities;
         this.disallowDoctypeDecl = disallowDoctypeDecl;
         this.resolveDTDURIs = resolveDTDURIs;
         this.accessExternalDTD = (accessExternalDTD != null) ? accessExternalDTD : "";
         this.entityExpansionLimit = entityExpansionLimit;
+        this.totalEntitySizeLimit = totalEntitySizeLimit;
         this.maxElementDepth = maxElementDepth;
         this.maxNameLength = maxNameLength;
         this.maxAttributesPerElement = maxAttributesPerElement;

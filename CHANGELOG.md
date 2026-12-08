@@ -6,6 +6,13 @@ All notable changes to Gonzalez will be documented in this file.
 
 ### Added
 
+- **A limit on the total size of entity expansions.** The limit on the number
+  of expansions did not bound their size, so a small document referring many
+  times to one large entity could expand to gigabytes. A document is now
+  rejected once its expansions come to more than 50,000,000 characters. Set
+  it with `XMLParser.setTotalEntitySizeLimit` or the
+  `jdk.xml.totalEntitySizeLimit` property; zero removes it.
+
 - **`ant benchmark-compare`, and a workflow that runs it.** The target builds
   Gonzalez, fetches aalto-xml and the French and German novels (`ant
   download-comparison-deps` and `ant download-corpora`, each download checked

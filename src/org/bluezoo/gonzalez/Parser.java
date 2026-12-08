@@ -766,6 +766,10 @@ public class Parser implements XMLReader, PSVIProvider {
      * <tr><td>{@code jdk.xml.entityExpansionLimit}</td>
      *     <td>{@link Integer}</td>
      *     <td>The same limit under its JDK name</td></tr>
+     * <tr><td>{@code jdk.xml.totalEntitySizeLimit}</td>
+     *     <td>{@link Integer}</td>
+     *     <td>Maximum number of characters that all entity expansions of a
+     *     document may come to; 50,000,000 by default</td></tr>
      * <tr><td>{@code jdk.xml.maxElementDepth}</td>
      *     <td>{@link Integer}</td>
      *     <td>Maximum element nesting depth; 1000 by default</td></tr>
@@ -779,7 +783,7 @@ public class Parser implements XMLReader, PSVIProvider {
      * </tbody>
      * </table>
      *
-     * <p>The four {@code jdk.xml} limits are the JDK's own property names
+     * <p>The five {@code jdk.xml} limits are the JDK's own property names
      * for the limits of {@link XMLParser}. Each is also recognised under
      * its older name, {@code http://www.oracle.com/xml/jaxp/properties/}
      * followed by the part after {@code jdk.xml.}. They may be set with an
@@ -824,6 +828,8 @@ public class Parser implements XMLReader, PSVIProvider {
         switch (limitNamed(name)) {
             case LIMIT_ENTITY_EXPANSION:
                 return core.getEntityExpansionLimit();
+            case LIMIT_ENTITY_SIZE:
+                return core.getTotalEntitySizeLimit();
             case LIMIT_ELEMENT_DEPTH:
                 return core.getMaxElementDepth();
             case LIMIT_NAME_LENGTH:
@@ -841,6 +847,7 @@ public class Parser implements XMLReader, PSVIProvider {
     private static final int LIMIT_ELEMENT_DEPTH = 1;
     private static final int LIMIT_NAME_LENGTH = 2;
     private static final int LIMIT_ATTRIBUTES = 3;
+    private static final int LIMIT_ENTITY_SIZE = 4;
 
     private static final String JDK_LIMIT_PREFIX = "jdk.xml.";
 
@@ -879,6 +886,8 @@ public class Parser implements XMLReader, PSVIProvider {
                 return LIMIT_ELEMENT_DEPTH;
             case "maxXMLNameLimit":
                 return LIMIT_NAME_LENGTH;
+            case "totalEntitySizeLimit":
+                return LIMIT_ENTITY_SIZE;
             case "elementAttributeLimit":
                 return LIMIT_ATTRIBUTES;
             default:
@@ -985,6 +994,9 @@ public class Parser implements XMLReader, PSVIProvider {
         switch (limit) {
             case LIMIT_ENTITY_EXPANSION:
                 core.setEntityExpansionLimit(limitValue);
+                break;
+            case LIMIT_ENTITY_SIZE:
+                core.setTotalEntitySizeLimit(limitValue);
                 break;
             case LIMIT_ELEMENT_DEPTH:
                 core.setMaxElementDepth(limitValue);
