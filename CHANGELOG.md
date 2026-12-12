@@ -2,7 +2,7 @@
 
 All notable changes to Gonzalez will be documented in this file.
 
-## [Unreleased]
+## [1.4.0] - 2026-12-12
 
 ### Security
 
@@ -441,6 +441,47 @@ All notable changes to Gonzalez will be documented in this file.
 
   `normalization-form` values of `NFC`, `NFD`, `NFKC` and `NFKD` are accepted,
   but the output is still not normalised.
+
+### Compatibility
+
+This release refuses some input, stylesheets and output that 1.3.0 accepted.
+The entries above give the details.
+
+- The XSLT module needs jsonparser 2.0.0, and no longer runs with 1.3.
+
+- Under a `TransformerFactory` left at its defaults, a stylesheet can no
+  longer read what the access settings do not allow while it runs, write with
+  `xsl:result-document`, or see environment variables.
+
+- Input that goes beyond a new limit is rejected: on how deeply entities,
+  declarations and JSON nest, on the total size of entity expansions, on what
+  attribute defaults supply, on how ambiguous a content model is, and on the
+  length of a number in `json-to-xml()`. All but the last can be changed.
+
+- A validating parser now rejects some content that does not match its DTD
+  and was accepted before, and its messages about content models are worded
+  differently.
+
+- `XMLWriter` throws an `IOException` for names and characters that XML does
+  not allow, and `serialize()` and the `json` output method refuse `NaN` and
+  `Infinity`.
+
+- XSLT output can differ. `xsl:output` settings, the output properties of a
+  `Transformer` and the `format` of `xsl:result-document` that used to be
+  ignored now take effect.
+
+- Some transformations that used to finish now fail: those that break a
+  serialisation rule, and those with an attribute set that uses itself, even
+  if nothing uses the set.
+
+- SAX prefix mappings are reported in the order the prefixes were declared,
+  and ended in the reverse order.
+
+- The public API of the exported packages only gains members.
+  `ResultDocumentHandler` is deprecated. Outside them, the `loadDocument` and
+  `loadDocumentOrThrow` methods of
+  `org.bluezoo.gonzalez.transform.runtime.DocumentLoader` have new
+  signatures.
 
 ## [1.3.0] - 2026-11-15
 
