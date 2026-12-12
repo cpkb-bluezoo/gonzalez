@@ -103,6 +103,9 @@ public final class HTMLOutputHandler implements OutputHandler, ContentHandler {
     private boolean atomicValuePending = false;
     private boolean inAttributeContent = false;
     private boolean contentReceived = false;
+    private String doctypePublic;
+    private String doctypeSystem;
+    private boolean doctypeWritten;
     private boolean claimedByResultDocument = false;
 
     /**
@@ -298,6 +301,7 @@ public final class HTMLOutputHandler implements OutputHandler, ContentHandler {
     public void startElement(String namespaceURI, String localName, String qName) throws SAXException {
         contentReceived = true;
         flushStartTag();
+        writeDoctype(qName);
         
         if (indent && depth > 0) {
             write("\n");
@@ -321,6 +325,46 @@ public final class HTMLOutputHandler implements OutputHandler, ContentHandler {
         if ("head".equals(elemLower)) {
             inHead = true;
         }
+    }
+
+    /**
+     * Sets the identifiers of the document type declaration to write before
+     * the first element. Either may be null.
+     *
+     * @param publicId the public identifier
+     * @param systemId the system identifier
+     */
+    public void setDoctype(String publicId, String systemId) {
+        this.doctypePublic = (publicId != null && publicId.isEmpty()) ? null : publicId;
+        this.doctypeSystem = (systemId != null && systemId.isEmpty()) ? null : systemId;
+    }
+
+    private void writeDoctype(String qName) throws SAXException {
+        if (doctypeWritten) {
+            return;
+        }
+        doctypeWritten = true;
+        if (doctypePublic == null && doctypeSystem == null) {
+            return;
+        }
+        write("<!DOCTYPE " + ("html".equalsIgnoreCase(qName) ? qName : "html"));
+        if (doctypePublic != null) {
+            write(" PUBLIC " + literal(doctypePublic));
+            if (doctypeSystem != null) {
+                write(" " + literal(doctypeSystem));
+            }
+        } else {
+            write(" SYSTEM " + literal(doctypeSystem));
+        }
+        write(">");
+        if (indent) {
+            write("\n");
+        }
+    }
+
+    private static String literal(String identifier) {
+        char quote = (identifier.indexOf('"') < 0) ? '"' : '\'';
+        return quote + identifier + quote;
     }
 
     @Override

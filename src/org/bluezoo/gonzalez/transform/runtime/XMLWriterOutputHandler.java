@@ -41,8 +41,11 @@ import java.io.OutputStream;
 import java.nio.channels.Channels;
 import java.nio.channels.WritableByteChannel;
 import java.nio.charset.Charset;
+import java.nio.charset.CharsetEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -100,6 +103,16 @@ public final class XMLWriterOutputHandler implements OutputHandler {
     private List<String> inheritUndeclarePrefixes = null;
     private int inheritDepth = -1;
     private int elementDepth = 0;
+
+    // cdata-section-elements: the names, and whether each open element
+    // is one of them
+    private final Set<String> cdataElements;
+    private final Deque<Boolean> cdataContent = new ArrayDeque<Boolean>();
+    // Null when every character can be written in the output encoding
+    private final CharsetEncoder encoder;
+    private boolean cdataOpen;
+    private int cdataBrackets;
+    private boolean doctypeWritten;
 
     /** Buffered attribute. */
     private static class PendingAttribute {
@@ -173,6 +186,8 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         boolean xml11 = "1.1".equals(outputProperties.getVersion());
         writer.setXml11(xml11);
         
+        this.cdataElements = outputProperties.getCdataSectionElements();
+        this.encoder = charset.name().startsWith("UTF") ? null : charset.newEncoder();
         this.inPendingElement = false;
     }
 
@@ -235,7 +250,9 @@ public final class XMLWriterOutputHandler implements OutputHandler {
                 if (encoding == null) {
                     encoding = "UTF-8";
                 }
-                String standaloneAttr = outputProperties.isStandalone() ? " standalone=\"yes\"" : "";
+                String standalone = outputProperties.getStandalone();
+                String standaloneAttr = "omit".equals(standalone)
+                    ? "" : " standalone=\"" + standalone + "\"";
                 writer.writeProcessingInstruction("xml", 
                     "version=\"" + outputProperties.getVersion() + "\" encoding=\"" + encoding + "\"" + standaloneAttr);
             }
@@ -248,6 +265,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
     public void endDocument() throws SAXException {
         flushPendingElement();
         try {
+            closeCData();
             writer.close();
         } catch (IOException e) {
             throw failed("Error closing output", e);
@@ -262,6 +280,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         }
         contentReceived = true;
         flushPendingElement();
+        endCDataSection();
         
         pendingUri = namespaceURI;
         pendingLocalName = localName;
@@ -281,9 +300,13 @@ public final class XMLWriterOutputHandler implements OutputHandler {
             writePendingStartElement();
         }
         try {
+            closeCData();
             writer.writeEndElement();
         } catch (IOException e) {
             throw failed("Error writing end element", e);
+        }
+        if (!cdataElements.isEmpty()) {
+            cdataContent.pop();
         }
         elementDepth--;
         if (inheritUndeclarePrefixes != null) {
@@ -365,7 +388,10 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         flushPendingElement();
         
         try {
-            if (characterMappings == null || characterMappings.isEmpty()) {
+            if (Boolean.TRUE.equals(cdataContent.peek())) {
+                // Character maps do not apply in a CDATA section
+                writeCData(text);
+            } else if (characterMappings == null || characterMappings.isEmpty()) {
                 writer.writeCharacters(text);
             } else {
                 writeCharactersWithMapping(text);
@@ -411,6 +437,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
     public void charactersRaw(String text) throws SAXException {
         flushPendingElement();
         try {
+            closeCData();
             writer.writeRaw(text);
         } catch (IOException e) {
             throw failed("Error writing raw characters", e);
@@ -422,6 +449,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
     public void comment(String text) throws SAXException {
         flushPendingElement();
         try {
+            closeCData();
             writer.writeComment(text);
         } catch (IOException e) {
             throw failed("Error writing comment", e);
@@ -433,6 +461,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
     public void processingInstruction(String target, String data) throws SAXException {
         flushPendingElement();
         try {
+            closeCData();
             writer.writeProcessingInstruction(target, data);
         } catch (IOException e) {
             throw failed("Error writing processing instruction", e);
@@ -541,6 +570,15 @@ public final class XMLWriterOutputHandler implements OutputHandler {
             // Open the start element
             String prefix = OutputHandlerUtils.extractPrefix(actualQName);
             String effectiveUri = (pendingUri != null) ? pendingUri : "";
+            if (!doctypeWritten) {
+                writeDoctype((prefix != null && !prefix.isEmpty())
+                    ? prefix + ":" + pendingLocalName : pendingLocalName);
+            }
+            if (!cdataElements.isEmpty()) {
+                String name = effectiveUri.isEmpty()
+                    ? pendingLocalName : "{" + effectiveUri + "}" + pendingLocalName;
+                cdataContent.push(Boolean.valueOf(cdataElements.contains(name)));
+            }
             if (prefix != null && !prefix.isEmpty()) {
                 writer.writeStartElement(prefix, pendingLocalName, effectiveUri);
             } else if (!effectiveUri.isEmpty()) {
@@ -668,6 +706,105 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         }
     }
     
+    /**
+     * Writes the document type declaration, which goes before the first
+     * element. It takes a system identifier: a public one alone is not
+     * enough for XML.
+     */
+    private void writeDoctype(String name) throws IOException {
+        doctypeWritten = true;
+        String systemId = outputProperties.getDoctypeSystem();
+        if (outputProperties.getMethod() != OutputProperties.Method.XML
+                || systemId == null || systemId.isEmpty()) {
+            return;
+        }
+        String publicId = outputProperties.getDoctypePublic();
+        if (publicId != null && publicId.isEmpty()) {
+            publicId = null;
+        }
+        writer.writeStartDTD(name, publicId, systemId);
+        writer.writeEndDTD();
+    }
+
+    /**
+     * Writes the content of a CDATA section element. Consecutive text goes
+     * into one section, which is left open until something else follows.
+     * What a section cannot hold is written between sections.
+     */
+    private void writeCData(String text) throws IOException {
+        int length = text.length();
+        int start = 0;
+        int i = 0;
+        while (i < length) {
+            int codePoint = text.codePointAt(i);
+            int next = i + Character.charCount(codePoint);
+            if (!canBeInCData(codePoint, text, i, next)) {
+                writeCDataRun(text, start, i);
+                closeCData();
+                writer.writeCharacters(text.substring(i, next));
+                start = next;
+            }
+            i = next;
+        }
+        writeCDataRun(text, start, length);
+    }
+
+    private boolean canBeInCData(int codePoint, String text, int start, int end) {
+        if (codePoint < 0x20) {
+            // A carriage return would be read back as a line feed
+            return codePoint == '\t' || codePoint == '\n';
+        }
+        if ("1.1".equals(outputProperties.getVersion())
+                && ((codePoint >= 0x7F && codePoint <= 0x9F) || codePoint == 0x2028)) {
+            return false;
+        }
+        return codePoint < 0x80 || encoder == null
+            || encoder.canEncode(text.substring(start, end));
+    }
+
+    /** Writes text into a CDATA section, dividing any "]]&gt;". */
+    private void writeCDataRun(String text, int start, int end) throws IOException {
+        if (start == end) {
+            return;
+        }
+        openCData();
+        int from = start;
+        for (int i = start; i < end; i++) {
+            char c = text.charAt(i);
+            if (c == '>' && cdataBrackets >= 2) {
+                writer.writeCharacters(text.substring(from, i));
+                closeCData();
+                openCData();
+                from = i;
+            }
+            cdataBrackets = (c == ']') ? cdataBrackets + 1 : 0;
+        }
+        writer.writeCharacters(text.substring(from, end));
+    }
+
+    private void openCData() throws IOException {
+        if (!cdataOpen) {
+            writer.writeStartCDATA();
+            cdataOpen = true;
+            cdataBrackets = 0;
+        }
+    }
+
+    private void closeCData() throws IOException {
+        if (cdataOpen) {
+            writer.writeEndCDATA();
+            cdataOpen = false;
+        }
+    }
+
+    private void endCDataSection() throws SAXException {
+        try {
+            closeCData();
+        } catch (IOException e) {
+            throw failed("Error writing CDATA section", e);
+        }
+    }
+
     /**
      * Generates a unique prefix by appending a number suffix.
      */

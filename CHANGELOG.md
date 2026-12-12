@@ -410,6 +410,23 @@ All notable changes to Gonzalez will be documented in this file.
   or `escaped-key`. `xml-to-json()` no longer escapes such strings a second
   time.
 
+- **More of `xsl:output` takes effect.** `doctype-system`, `doctype-public`,
+  `cdata-section-elements` and `standalone` were accepted and ignored. They
+  also apply when set as output properties on a `Transformer`.
+
+- **Several `xsl:output` declarations add up.** Each replaced everything that
+  the ones before it had said, including a declaration with a `name`, which
+  could change the method of the principal output. Settings from imported
+  modules were lost where the importing module said nothing about them.
+
+- **`xsl:result-document` uses the output definition that `format` names**,
+  and writes through the same serialisers as the principal output. It used to
+  ignore `format`, the `html` and `text` methods, and character checking.
+  `ResultDocumentHandler` is deprecated.
+
+- **An indented document has no blank line after its DOCTYPE**, and the
+  DOCTYPE starts a line of its own after the XML declaration.
+
 ## [1.3.0] - 2026-11-15
 
 ### Changed

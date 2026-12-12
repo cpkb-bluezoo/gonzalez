@@ -27,10 +27,11 @@ import org.bluezoo.gonzalez.transform.compiler.OutputProperties;
 import org.bluezoo.gonzalez.transform.ValidationMode;
 import org.bluezoo.gonzalez.transform.runtime.BasicTransformContext;
 import org.bluezoo.gonzalez.transform.runtime.BufferOutputHandler;
+import org.bluezoo.gonzalez.transform.runtime.HTMLOutputHandler;
 import org.bluezoo.gonzalez.transform.runtime.OutputHandler;
 import org.bluezoo.gonzalez.transform.runtime.TransformContext;
-import org.bluezoo.gonzalez.transform.runtime.ResultDocumentHandler;
 import org.bluezoo.gonzalez.transform.runtime.SAXEventBuffer;
+import org.bluezoo.gonzalez.transform.runtime.TextOutputHandler;
 import org.bluezoo.gonzalez.transform.runtime.XMLWriterOutputHandler;
 import org.bluezoo.gonzalez.transform.xpath.expr.XPathException;
 import org.xml.sax.SAXException;
@@ -40,6 +41,8 @@ import java.io.OutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URI;
+import java.nio.channels.Channels;
+import java.nio.channels.WritableByteChannel;
 import java.util.Map;
 
 /**
@@ -170,6 +173,7 @@ public final class ResultDocumentNode implements XSLTNode {
         }
 
         // XTDE0290/XTDE1460: evaluate and validate format attribute
+        String format = null;
         if (formatAvt != null) {
             try {
                 String formatName = formatAvt.evaluate(context);
@@ -184,6 +188,7 @@ public final class ResultDocumentNode implements XSLTNode {
                                     + formatName + "'");
                         }
                     }
+                    format = expandFormatName(formatName.trim());
                 }
             } catch (XPathException e) {
                 throw new SAXException("Error evaluating format AVT: "
@@ -192,7 +197,7 @@ public final class ResultDocumentNode implements XSLTNode {
         }
 
         // Determine output properties
-        OutputProperties props = determineOutputProperties(context);
+        OutputProperties props = determineOutputProperties(context, format);
 
         // Create output handler for secondary document
         OutputHandler secondaryOutput;
@@ -231,7 +236,7 @@ public final class ResultDocumentNode implements XSLTNode {
                         parentDir.mkdirs();
                     }
                     outputStream = new FileOutputStream(outFile);
-                    secondaryOutput = new ResultDocumentHandler(outputStream, props);
+                    secondaryOutput = createSerializer(outputStream, props);
                 }
             } else {
                 // No href - write to principal output
@@ -305,13 +310,60 @@ public final class ResultDocumentNode implements XSLTNode {
     }
 
     /**
+     * The expanded form of a format name.
+     */
+    private String expandFormatName(String name) {
+        if (name.startsWith("Q{")) {
+            int brace = name.indexOf('}');
+            String local = name.substring(brace + 1);
+            return (brace == 2) ? local : "{" + name.substring(2, brace) + "}" + local;
+        }
+        int colon = name.indexOf(':');
+        if (colon > 0 && formatNamespaceBindings != null) {
+            String uri = formatNamespaceBindings.get(name.substring(0, colon));
+            if (uri != null && !uri.isEmpty()) {
+                return "{" + uri + "}" + name.substring(colon + 1);
+            }
+        }
+        return name;
+    }
+
+    /**
+     * The serializer for a secondary result document, chosen by its output
+     * method as for the principal output.
+     */
+    private OutputHandler createSerializer(OutputStream out, OutputProperties props) {
+        WritableByteChannel channel = Channels.newChannel(out);
+        switch (props.getMethod()) {
+            case TEXT:
+                return new TextOutputHandler(channel, props.getEncoding());
+            case HTML:
+                HTMLOutputHandler html =
+                    new HTMLOutputHandler(channel, props.getEncoding(), props.isIndent());
+                html.setDoctype(props.getDoctypePublic(), props.getDoctypeSystem());
+                return html;
+            default:
+                XMLWriterOutputHandler xml = new XMLWriterOutputHandler(channel, props);
+                xml.setStrictXmlSerialization(props.getMethod() == OutputProperties.Method.XML);
+                return xml;
+        }
+    }
+
+    /**
      * Determines output properties from format reference or inline attributes.
      */
-    private OutputProperties determineOutputProperties(TransformContext context) {
+    private OutputProperties determineOutputProperties(TransformContext context,
+            String format) throws SAXException {
         OutputProperties props = new OutputProperties();
 
-        // Start with default properties from stylesheet
+        // Start with the output definition that format names, or the unnamed one
         OutputProperties stylesheetProps = context.getStylesheet().getOutputProperties();
+        if (format != null) {
+            stylesheetProps = context.getStylesheet().getOutputProperties(format);
+            if (stylesheetProps == null) {
+                throw new SAXException("XTDE1460: No output definition named " + format);
+            }
+        }
         if (stylesheetProps != null) {
             props.merge(stylesheetProps);
         }

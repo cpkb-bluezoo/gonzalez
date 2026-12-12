@@ -1951,18 +1951,38 @@ final class DeclarationCompiler {
         if (encoding != null) {
             props.setEncoding(encoding);
         }
-        String indent = ctx.attributes.get("indent");
-        if ("yes".equals(indent)) {
-            props.setIndent(true);
+        String indent = yesOrNo(ctx.attributes.get("indent"));
+        if (indent != null) {
+            props.setIndent("yes".equals(indent));
         }
-        String omitDecl = ctx.attributes.get("omit-xml-declaration");
-        if ("yes".equals(omitDecl)) {
-            props.setOmitXmlDeclaration(true);
+        String omitDecl = yesOrNo(ctx.attributes.get("omit-xml-declaration"));
+        if (omitDecl != null) {
+            props.setOmitXmlDeclaration("yes".equals(omitDecl));
         }
-        String allowDupNames = ctx.attributes.get("allow-duplicate-names");
-        if ("yes".equals(allowDupNames) || "true".equals(allowDupNames)
-                || "1".equals(allowDupNames)) {
-            props.setAllowDuplicateNames(true);
+        String allowDupNames = yesOrNo(ctx.attributes.get("allow-duplicate-names"));
+        if (allowDupNames != null) {
+            props.setAllowDuplicateNames("yes".equals(allowDupNames));
+        }
+        if (standalone != null) {
+            String value = "omit".equals(standalone.trim()) ? "omit" : yesOrNo(standalone);
+            if (value != null) {
+                props.setStandalone(value);
+            }
+        }
+        if (doctypePublic != null) {
+            props.setDoctypePublic(doctypePublic);
+        }
+        String doctypeSystem = ctx.attributes.get("doctype-system");
+        if (doctypeSystem != null) {
+            props.setDoctypeSystem(doctypeSystem);
+        }
+        String cdataElements = ctx.attributes.get("cdata-section-elements");
+        if (cdataElements != null) {
+            addCdataSectionElements(compiler, props, cdataElements, ctx.namespaceBindings);
+        }
+        String mediaType = ctx.attributes.get("media-type");
+        if (mediaType != null) {
+            props.setMediaType(mediaType);
         }
         String useCharacterMaps = ctx.attributes.get("use-character-maps");
         if (useCharacterMaps != null && !useCharacterMaps.isEmpty()) {
@@ -1975,7 +1995,60 @@ final class DeclarationCompiler {
             }
         }
 
-        compiler.builder.setOutputProperties(props);
+        compiler.builder.addOutputDeclaration(name, props);
+    }
+
+    /**
+     * The value of a yes-or-no attribute, in whichever of its forms it was
+     * written.
+     *
+     * @return "yes", "no", or null if there is no value
+     */
+    private static String yesOrNo(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        if ("yes".equals(trimmed) || "true".equals(trimmed) || "1".equals(trimmed)) {
+            return "yes";
+        }
+        if ("no".equals(trimmed) || "false".equals(trimmed) || "0".equals(trimmed)) {
+            return "no";
+        }
+        return null;
+    }
+
+    /**
+     * Adds the elements of a cdata-section-elements value, which are
+     * element names: an unprefixed one is in the default namespace.
+     */
+    private static void addCdataSectionElements(StylesheetCompiler compiler,
+            OutputProperties props, String value, Map<String, String> namespaces)
+            throws SAXException {
+        String[] names = value.trim().split("\\s+");
+        for (int i = 0; i < names.length; i++) {
+            String name = names[i];
+            if (name.isEmpty()) {
+                continue;
+            }
+            if (name.startsWith("Q{")) {
+                props.addCdataSectionElement(compiler.expandQName(name));
+                continue;
+            }
+            int colon = name.indexOf(':');
+            String prefix = (colon > 0) ? name.substring(0, colon) : "";
+            String uri = namespaces.get(prefix);
+            if (colon > 0 && uri == null) {
+                throw new SAXException("XTSE0280: Undeclared namespace prefix in "
+                    + "cdata-section-elements: " + name);
+            }
+            String localName = name.substring(colon + 1);
+            if (uri == null || uri.isEmpty()) {
+                props.addCdataSectionElement(localName);
+            } else {
+                props.addCdataSectionElement("{" + uri + "}" + localName);
+            }
+        }
     }
 
     private static final String PARAM_DOC_CHARMAP_NAME =
@@ -2056,6 +2129,29 @@ final class DeclarationCompiler {
                     }
                 } else if ("media-type".equals(localName)) {
                     props.setMediaType(value);
+                } else if ("standalone".equals(localName)) {
+                    String standalone = "omit".equals(value) ? "omit" : yesOrNo(value);
+                    if (standalone != null) {
+                        props.setStandalone(standalone);
+                    }
+                } else if ("doctype-public".equals(localName)) {
+                    props.setDoctypePublic(value);
+                } else if ("doctype-system".equals(localName)) {
+                    props.setDoctypeSystem(value);
+                } else if ("cdata-section-elements".equals(localName)) {
+                    String[] names = value.trim().split("\\s+");
+                    for (int j = 0; j < names.length; j++) {
+                        if (names[j].startsWith("Q{")) {
+                            props.addCdataSectionElement(compiler.expandQName(names[j]));
+                        } else {
+                            int colon = names[j].indexOf(':');
+                            String uri = elem.lookupNamespaceURI(
+                                (colon > 0) ? names[j].substring(0, colon) : null);
+                            String local = names[j].substring(colon + 1);
+                            props.addCdataSectionElement((uri == null || uri.isEmpty())
+                                ? local : "{" + uri + "}" + local);
+                        }
+                    }
                 } else if ("use-character-maps".equals(localName)) {
                     applyParameterDocumentCharacterMaps(
                         compiler, props, elem, SER_NS);

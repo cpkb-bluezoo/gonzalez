@@ -102,6 +102,9 @@ public final class CompiledStylesheet {
     private final Map<String, DecimalFormatInfo> decimalFormats;
     private final Map<String, CharacterMap> characterMaps;
     private final Map<String, Map<String, String>> outputAttributeValues;
+    private final List<OutputDeclaration> importedOutputDeclarations;
+    private final List<OutputDeclaration> ownOutputDeclarations;
+    private final Map<String, OutputProperties> namedOutputProperties;
     private final Map<String, AccumulatorDefinition> accumulators;
     private final Map<String, ModeDeclaration> modeDeclarations;
     private final Map<String, Map<String, String>> modeConflicts;  // deferred per-attr XTSE0545
@@ -421,6 +424,10 @@ public final class CompiledStylesheet {
         // Tracks output attributes per named output definition for XTSE1560 conflict detection
         // Key: output-name (empty string for unnamed), Value: map of attr-name -> attr-value
         private final Map<String, Map<String, String>> outputAttributeValues = new HashMap<>();
+        // xsl:output declarations: those of imported modules, which have
+        // lower precedence, and those of this module and what it includes
+        private final List<OutputDeclaration> importedOutputDeclarations = new ArrayList<>();
+        private final List<OutputDeclaration> ownOutputDeclarations = new ArrayList<>();
         // Tracks import precedence per output attribute for XTSE1560 conflict detection
         // Key: "outputName\0attrName", Value: import precedence at which the value was set
         private final Map<String, Integer> outputAttributePrecedence = new HashMap<>();
@@ -670,6 +677,20 @@ public final class CompiledStylesheet {
          */
         public Builder setOutputProperties(OutputProperties props) {
             this.outputProperties = props;
+            return this;
+        }
+
+        /**
+         * Adds what one xsl:output declaration specifies. The declarations
+         * of one output definition add up, in order of import precedence.
+         *
+         * @param name the expanded name of the output definition, or null
+         *        for the unnamed one
+         * @param props what the declaration specifies
+         * @return this builder
+         */
+        public Builder addOutputDeclaration(String name, OutputProperties props) {
+            ownOutputDeclarations.add(new OutputDeclaration(name, props));
             return this;
         }
 
@@ -1442,16 +1463,12 @@ public final class CompiledStylesheet {
                 }
             }
             
-            // Merge output properties - importing stylesheet values take precedence
+            // Keep the output declarations in order of import precedence
+            importedOutputDeclarations.addAll(imported.importedOutputDeclarations);
             if (isImport) {
-                // For imports, the imported values are lower precedence
-                OutputProperties merged = new OutputProperties();
-                merged.merge(imported.getOutputProperties());
-                merged.merge(this.outputProperties);
-                this.outputProperties = merged;
+                importedOutputDeclarations.addAll(imported.ownOutputDeclarations);
             } else {
-                // For includes, just merge (last value wins)
-                this.outputProperties.merge(imported.getOutputProperties());
+                ownOutputDeclarations.addAll(imported.ownOutputDeclarations);
             }
             
             // Merge key definitions - multiple defs with same name are all active
@@ -1801,12 +1818,8 @@ public final class CompiledStylesheet {
                 }
             
                 // Validate character-map references (XTSE1590)
-                for (String mapName : outputProperties.getUseCharacterMaps()) {
-                    if (!characterMaps.containsKey(mapName)) {
-                        throw new javax.xml.transform.TransformerConfigurationException(
-                            "XTSE1590: use-character-maps in xsl:output references undefined character-map '" + mapName + "'");
-                    }
-                }
+                checkOutputCharacterMaps(importedOutputDeclarations);
+                checkOutputCharacterMaps(ownOutputDeclarations);
                 for (CharacterMap charMap : characterMaps.values()) {
                     for (String refName : charMap.getUseCharacterMaps()) {
                         if (!characterMaps.containsKey(refName)) {
@@ -1874,6 +1887,19 @@ public final class CompiledStylesheet {
             return new CompiledStylesheet(this);
         }
         
+        private void checkOutputCharacterMaps(List<OutputDeclaration> declarations)
+                throws javax.xml.transform.TransformerConfigurationException {
+            for (int i = 0; i < declarations.size(); i++) {
+                for (String mapName : declarations.get(i).properties.getUseCharacterMaps()) {
+                    if (!characterMaps.containsKey(mapName)) {
+                        throw new javax.xml.transform.TransformerConfigurationException(
+                            "XTSE1590: use-character-maps in xsl:output references "
+                            + "undefined character-map '" + mapName + "'");
+                    }
+                }
+            }
+        }
+
         /**
          * Checks for circular references in character maps.
          */
@@ -1910,7 +1936,6 @@ public final class CompiledStylesheet {
         this.namedTemplates = Collections.unmodifiableMap(new HashMap<>(builder.namedTemplates));
         this.globalVariables = Collections.unmodifiableList(new ArrayList<>(builder.globalVariables));
         this.attributeSets = Collections.unmodifiableMap(new HashMap<>(builder.attributeSets));
-        this.outputProperties = builder.outputProperties;
         this.ownPrecedence = builder.finalizedPrecedence;
         Map<String, List<KeyDefinition>> keyDefsCopy = new HashMap<>();
         for (Map.Entry<String, List<KeyDefinition>> entry : builder.keyDefinitions.entrySet()) {
@@ -1942,6 +1967,16 @@ public final class CompiledStylesheet {
             oavCopy.put(entry.getKey(), Collections.unmodifiableMap(new HashMap<>(entry.getValue())));
         }
         this.outputAttributeValues = Collections.unmodifiableMap(oavCopy);
+        this.importedOutputDeclarations =
+            new ArrayList<OutputDeclaration>(builder.importedOutputDeclarations);
+        this.ownOutputDeclarations =
+            new ArrayList<OutputDeclaration>(builder.ownOutputDeclarations);
+        this.namedOutputProperties = new HashMap<String, OutputProperties>();
+        OutputProperties unnamed = new OutputProperties();
+        unnamed.merge(builder.outputProperties);
+        addOutputDeclarations(importedOutputDeclarations, unnamed);
+        addOutputDeclarations(ownOutputDeclarations, unnamed);
+        this.outputProperties = unnamed;
         this.accumulators = Collections.unmodifiableMap(new HashMap<>(builder.accumulators));
         this.modeDeclarations = new HashMap<>(builder.modeDeclarations);
         Map<String, Map<String, String>> conflictsCopy = new HashMap<>();
@@ -2060,6 +2095,50 @@ public final class CompiledStylesheet {
      */
     public OutputProperties getOutputProperties() {
         return outputProperties;
+    }
+
+    /**
+     * Returns the output properties of a named output definition.
+     *
+     * @param name the expanded name of the output definition
+     * @return its properties, or null if there is no such definition
+     */
+    public OutputProperties getOutputProperties(String name) {
+        return namedOutputProperties.get(name);
+    }
+
+    /**
+     * Applies declarations to the definitions that they belong to.
+     *
+     * @param declarations the declarations, lowest precedence first
+     * @param unnamed the unnamed output definition
+     */
+    private void addOutputDeclarations(List<OutputDeclaration> declarations,
+            OutputProperties unnamed) {
+        for (int i = 0; i < declarations.size(); i++) {
+            OutputDeclaration declaration = declarations.get(i);
+            OutputProperties target = unnamed;
+            if (declaration.name != null) {
+                target = namedOutputProperties.get(declaration.name);
+                if (target == null) {
+                    target = new OutputProperties();
+                    namedOutputProperties.put(declaration.name, target);
+                }
+            }
+            target.merge(declaration.properties);
+        }
+    }
+
+    /** What one xsl:output declaration specifies. */
+    private static final class OutputDeclaration {
+        /** The expanded name, or null for the unnamed output definition. */
+        final String name;
+        final OutputProperties properties;
+
+        OutputDeclaration(String name, OutputProperties properties) {
+            this.name = (name == null || name.isEmpty()) ? null : name;
+            this.properties = properties;
+        }
     }
 
     /**

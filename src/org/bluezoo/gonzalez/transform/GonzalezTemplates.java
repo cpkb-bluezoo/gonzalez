@@ -116,6 +116,19 @@ public class GonzalezTemplates implements Templates {
             if (op.getDoctypeSystem() != null) {
                 props.setProperty("doctype-system", op.getDoctypeSystem());
             }
+            if (!"omit".equals(op.getStandalone())) {
+                props.setProperty("standalone", op.getStandalone());
+            }
+            if (!op.getCdataSectionElements().isEmpty()) {
+                StringBuilder names = new StringBuilder();
+                for (String name : op.getCdataSectionElements()) {
+                    if (names.length() > 0) {
+                        names.append(' ');
+                    }
+                    names.append(name);
+                }
+                props.setProperty("cdata-section-elements", names.toString());
+            }
             if (op.getMediaType() != null) {
                 props.setProperty("media-type", op.getMediaType());
             }

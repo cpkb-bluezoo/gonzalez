@@ -50,17 +50,19 @@ public final class OutputProperties {
         ADAPTIVE
     }
 
-    private Method method = Method.XML;
-    private String version = "1.0";
-    private String encoding = "UTF-8";
-    private boolean omitXmlDeclaration = false;
-    private boolean standalone = false;
+    // Null where nothing has been specified, so that merging copies only
+    // what a declaration says
+    private Method method;
+    private String version;
+    private String encoding;
+    private Boolean omitXmlDeclaration;
+    private String standalone;
     private String doctypePublic;
     private String doctypeSystem;
-    private Set<String> cdataSectionElements = new HashSet<>();
-    private boolean indent = false;
+    private final Set<String> cdataSectionElements = new TreeSet<>();
+    private Boolean indent;
     private String mediaType;
-    private boolean allowDuplicateNames = false;
+    private Boolean allowDuplicateNames;
     private List<String> useCharacterMaps = new ArrayList<>();
 
     /**
@@ -74,7 +76,7 @@ public final class OutputProperties {
      * @return the output method (XML, HTML, or TEXT)
      */
     public Method getMethod() {
-        return method;
+        return (method != null) ? method : Method.XML;
     }
 
     /**
@@ -92,7 +94,7 @@ public final class OutputProperties {
      * @param method the method name ("xml", "html", or "text", case-insensitive)
      */
     public void setMethod(String method) {
-        if ("xml".equalsIgnoreCase(method)) {
+        if ("xml".equalsIgnoreCase(method) || "xhtml".equalsIgnoreCase(method)) {
             this.method = Method.XML;
         } else if ("html".equalsIgnoreCase(method)) {
             this.method = Method.HTML;
@@ -111,7 +113,7 @@ public final class OutputProperties {
      * @return the version (e.g., "1.0")
      */
     public String getVersion() {
-        return version;
+        return (version != null) ? version : "1.0";
     }
 
     /**
@@ -129,7 +131,7 @@ public final class OutputProperties {
      * @return the encoding (e.g., "UTF-8")
      */
     public String getEncoding() {
-        return encoding;
+        return (encoding != null) ? encoding : "UTF-8";
     }
 
     /**
@@ -147,7 +149,7 @@ public final class OutputProperties {
      * @return true if the XML declaration should be omitted
      */
     public boolean isOmitXmlDeclaration() {
-        return omitXmlDeclaration;
+        return Boolean.TRUE.equals(omitXmlDeclaration);
     }
 
     /**
@@ -165,7 +167,7 @@ public final class OutputProperties {
      * @return true if standalone="yes" should be included
      */
     public boolean isStandalone() {
-        return standalone;
+        return "yes".equals(standalone);
     }
 
     /**
@@ -174,6 +176,25 @@ public final class OutputProperties {
      * @param standalone true for standalone="yes"
      */
     public void setStandalone(boolean standalone) {
+        this.standalone = standalone ? "yes" : "no";
+    }
+
+    /**
+     * Returns the standalone parameter.
+     *
+     * @return "yes" or "no" to declare it in the XML declaration, or
+     *         "omit" to say nothing
+     */
+    public String getStandalone() {
+        return (standalone != null) ? standalone : "omit";
+    }
+
+    /**
+     * Sets the standalone parameter.
+     *
+     * @param standalone "yes", "no" or "omit"
+     */
+    public void setStandalone(String standalone) {
         this.standalone = standalone;
     }
 
@@ -232,12 +253,22 @@ public final class OutputProperties {
     }
 
     /**
+     * Replaces the CDATA section element names.
+     *
+     * @param elements the element names (in Clark notation {uri}localName)
+     */
+    public void setCdataSectionElements(Collection<String> elements) {
+        cdataSectionElements.clear();
+        cdataSectionElements.addAll(elements);
+    }
+
+    /**
      * Returns whether output should be indented.
      *
      * @return true if indentation is enabled
      */
     public boolean isIndent() {
-        return indent;
+        return Boolean.TRUE.equals(indent);
     }
 
     /**
@@ -273,7 +304,7 @@ public final class OutputProperties {
      * @return true if duplicate names are allowed
      */
     public boolean isAllowDuplicateNames() {
-        return allowDuplicateNames;
+        return Boolean.TRUE.equals(allowDuplicateNames);
     }
 
     /**
@@ -318,8 +349,9 @@ public final class OutputProperties {
     }
 
     /**
-     * Merges another OutputProperties into this one.
-     * Properties from other override those in this.
+     * Merges another OutputProperties into this one. What the other
+     * specifies overrides what is in this one. The CDATA section elements
+     * and character maps of both are kept.
      *
      * @param other the properties to merge
      */
@@ -333,8 +365,12 @@ public final class OutputProperties {
         if (other.encoding != null) {
             this.encoding = other.encoding;
         }
-        this.omitXmlDeclaration = other.omitXmlDeclaration;
-        this.standalone = other.standalone;
+        if (other.omitXmlDeclaration != null) {
+            this.omitXmlDeclaration = other.omitXmlDeclaration;
+        }
+        if (other.standalone != null) {
+            this.standalone = other.standalone;
+        }
         if (other.doctypePublic != null) {
             this.doctypePublic = other.doctypePublic;
         }
@@ -342,14 +378,18 @@ public final class OutputProperties {
             this.doctypeSystem = other.doctypeSystem;
         }
         this.cdataSectionElements.addAll(other.cdataSectionElements);
-        this.indent = other.indent;
+        if (other.indent != null) {
+            this.indent = other.indent;
+        }
         if (other.mediaType != null) {
             this.mediaType = other.mediaType;
         }
         if (!other.useCharacterMaps.isEmpty()) {
             this.useCharacterMaps.addAll(other.useCharacterMaps);
         }
-        this.allowDuplicateNames = other.allowDuplicateNames;
+        if (other.allowDuplicateNames != null) {
+            this.allowDuplicateNames = other.allowDuplicateNames;
+        }
     }
 
 }

@@ -67,6 +67,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.StringTokenizer;
 
 /**
  * JAXP Transformer implementation for Gonzalez XSLT.
@@ -545,7 +546,12 @@ public class GonzalezTransformer extends Transformer {
                     
                 case "html":
                     // HTML output: HTML-specific serialization rules
-                    return new HTMLOutputHandler(channel, encoding, indent);
+                    HTMLOutputHandler htmlHandler =
+                        new HTMLOutputHandler(channel, encoding, indent);
+                    OutputProperties htmlProps = serializationProperties();
+                    htmlHandler.setDoctype(htmlProps.getDoctypePublic(),
+                        htmlProps.getDoctypeSystem());
+                    return htmlHandler;
                     
                 case "xml":
                 case "xhtml":
@@ -606,7 +612,25 @@ public class GonzalezTransformer extends Transformer {
         }
         value = outputProperties.getProperty(OutputKeys.STANDALONE);
         if (value != null) {
-            props.setStandalone("yes".equals(value));
+            props.setStandalone(value);
+        }
+        value = outputProperties.getProperty(OutputKeys.DOCTYPE_PUBLIC);
+        if (value != null) {
+            props.setDoctypePublic(value);
+        }
+        value = outputProperties.getProperty(OutputKeys.DOCTYPE_SYSTEM);
+        if (value != null) {
+            props.setDoctypeSystem(value);
+        }
+        value = outputProperties.getProperty(OutputKeys.CDATA_SECTION_ELEMENTS);
+        if (value != null) {
+            // names in the {uri}local form, separated by white space
+            List<String> names = new ArrayList<String>();
+            StringTokenizer tokens = new StringTokenizer(value);
+            while (tokens.hasMoreTokens()) {
+                names.add(tokens.nextToken());
+            }
+            props.setCdataSectionElements(names);
         }
         return props;
     }

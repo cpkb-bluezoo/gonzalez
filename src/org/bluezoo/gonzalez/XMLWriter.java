@@ -1200,6 +1200,11 @@ public class XMLWriter {
         dtdInternalSubsetOpen = false;
         inExternalSubset = false;
 
+        if (indentConfig != null && !atDocumentStart) {
+            writeIndent();
+        }
+        atDocumentStart = false;
+
         writeRawString("<!DOCTYPE ");
         writeRawString(name);
 
@@ -1229,9 +1234,6 @@ public class XMLWriter {
             writeRawString("]>");
         } else {
             writeRawString(">");
-        }
-        if (indentConfig != null) {
-            writeRawString("\n");
         }
         inDTD = false;
         dtdInternalSubsetOpen = false;

@@ -36,6 +36,8 @@ import static org.junit.Assert.fail;
  *
  * @author <a href='mailto:dog@gnu.org'>Chris Burdess</a>
  */
+// The whole-value write methods are deprecated but still supported, so they are covered too.
+@SuppressWarnings("deprecation")
 public class XMLWriterInvalidInputTest {
 
     /** Characters that may not appear in an XML 1.0 document at all. */
@@ -92,7 +94,6 @@ public class XMLWriterInvalidInputTest {
 
     private static final Job INSTRUCTION = new Job() {
         @Override
-        @SuppressWarnings("deprecation")
         public void write(XMLWriter writer, String value) throws IOException {
             writer.writeProcessingInstruction("t", "a" + value + "b");
         }

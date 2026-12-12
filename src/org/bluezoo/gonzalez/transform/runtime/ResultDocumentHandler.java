@@ -40,7 +40,10 @@ import java.nio.charset.Charset;
  * principal output handler (xml, html, text).
  *
  * @author <a href="mailto:dog@gnu.org">Chris Burdess</a>
+ * @deprecated xsl:result-document writes through the same handlers as the
+ *             principal output, {@link XMLWriterOutputHandler} for XML
  */
+@Deprecated
 public final class ResultDocumentHandler implements OutputHandler {
 
     private final Writer writer;
