@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.schema.xsd;
 
+import java.util.function.Predicate;
 import org.xml.sax.*;
 import org.xml.sax.helpers.DefaultHandler;
 
@@ -66,6 +67,16 @@ public class XSDSchemaParser extends DefaultHandler {
     private final Set<String> importedSchemas = new HashSet<>();
 
     private static final Map<String, XSDSchema> schemaCache = new HashMap<>();
+
+    private Access access = new Access(null);
+
+    private boolean mayRead(String uri) {
+        if (access.allowed == null || access.allowed.test(uri)) {
+            return true;
+        }
+        access.refused = true;
+        return false;
+    }
     
     /**
      * Parses an XSD schema from a URI, returning a cached result if available.
@@ -79,11 +90,41 @@ public class XSDSchemaParser extends DefaultHandler {
      * @throws IOException if an I/O error occurs reading the schema
      */
     public static XSDSchema parse(String uri) throws SAXException, IOException {
+        return load(uri, new Access(null));
+    }
+
+    /**
+     * Parses an XSD schema from a URI, reading the schemas it imports or
+     * includes only where the given test allows it.
+     *
+     * @param uri the URI of the XSD document, which the caller has checked
+     * @param allowed says whether an imported or included schema may be read
+     * @return the parsed schema, never null
+     * @throws SAXException if parsing fails due to XML errors
+     * @throws IOException if an I/O error occurs reading the schema
+     */
+    public static XSDSchema parse(String uri, Predicate<String> allowed)
+            throws SAXException, IOException {
+        return load(uri, new Access(allowed));
+    }
+
+    /** What may be read while one schema and those it names are loaded. */
+    private static final class Access {
+        final Predicate<String> allowed;
+        boolean refused;
+
+        Access(Predicate<String> allowed) {
+            this.allowed = allowed;
+        }
+    }
+
+    private static XSDSchema load(String uri, Access access) throws SAXException, IOException {
         XSDSchema cached = schemaCache.get(uri);
         if (cached != null) {
             return cached;
         }
         XSDSchemaParser parser = new XSDSchemaParser();
+        parser.access = access;
         
         // Open the URI as a byte stream (required by Gonzalez parser)
         InputStream inputStream;
@@ -107,7 +148,10 @@ public class XSDSchemaParser extends DefaultHandler {
             InputSource source = new InputSource(inputStream);
             source.setSystemId(uri);
             XSDSchema result = parser.parse(source);
-            schemaCache.put(uri, result);
+            // a schema with parts left out is not the schema of this URI
+            if (!access.refused) {
+                schemaCache.put(uri, result);
+            }
             return result;
         } finally {
             inputStream.close();
@@ -586,12 +630,12 @@ public class XSDSchemaParser extends DefaultHandler {
         if (resolvedURI == null) {
             return;
         }
-        if (importedSchemas.contains(resolvedURI)) {
+        if (importedSchemas.contains(resolvedURI) || !mayRead(resolvedURI)) {
             return;
         }
         importedSchemas.add(resolvedURI);
         try {
-            XSDSchema imported = XSDSchemaParser.parse(resolvedURI);
+            XSDSchema imported = load(resolvedURI, access);
             mergeSchema(imported);
         } catch (Exception e) {
             // Import failures are non-fatal
@@ -607,12 +651,12 @@ public class XSDSchemaParser extends DefaultHandler {
         if (resolvedURI == null) {
             return;
         }
-        if (importedSchemas.contains(resolvedURI)) {
+        if (importedSchemas.contains(resolvedURI) || !mayRead(resolvedURI)) {
             return;
         }
         importedSchemas.add(resolvedURI);
         try {
-            XSDSchema included = XSDSchemaParser.parse(resolvedURI);
+            XSDSchema included = load(resolvedURI, access);
             mergeSchema(included);
         } catch (Exception e) {
             // Include failures are non-fatal

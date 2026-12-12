@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform.xpath.function;
 
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -431,6 +432,11 @@ final class TextParseFunctions {
                 byte[] bytes;
                 Path path;
                 String scheme = uri.getScheme();
+                AccessPolicy policy = context.getAccessPolicy();
+                String target = (scheme == null) ? href : uri.toString();
+                if (!policy.allowsRead(target)) {
+                    throw new XPathException("FOUT1170: " + AccessPolicy.readDenied(target));
+                }
                 if ("file".equals(scheme)) {
                     path = Paths.get(uri);
                     bytes = Files.readAllBytes(path);
@@ -456,6 +462,10 @@ final class TextParseFunctions {
                                     throw new IOException("Redirect with no Location header");
                                 }
                                 url = new URL(url, location);
+                                if (!policy.allowsRead(url.toString())) {
+                                    throw new XPathException("FOUT1170: "
+                                        + AccessPolicy.readDenied(url.toString()));
+                                }
                                 redirects++;
                                 continue;
                             }
@@ -546,6 +556,13 @@ final class TextParseFunctions {
                 // Check if file exists
                 Path path;
                 String scheme = uri.getScheme();
+                AccessPolicy policy = context.getAccessPolicy();
+                String target = (scheme == null) ? href : uri.toString();
+                // a declared resource is answered for without being opened
+                boolean local = scheme == null || "file".equals(scheme);
+                if (local && !policy.allowsRead(target)) {
+                    return XPathBoolean.FALSE;
+                }
                 if ("file".equals(scheme)) {
                     path = Paths.get(uri);
                     boolean available = Files.exists(path) && Files.isReadable(path);
@@ -571,6 +588,9 @@ final class TextParseFunctions {
                         URL url = uri.toURL();
                         int redirects = 0;
                         while (redirects < 5) {
+                            if (!policy.allowsRead(url.toString())) {
+                                return XPathBoolean.FALSE;
+                            }
                             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                             conn.setRequestMethod("HEAD");
                             conn.setInstanceFollowRedirects(false);
@@ -811,6 +831,10 @@ final class TextParseFunctions {
 
             try {
                 String resolvedHref = DocumentLoader.resolveUri(href, baseUri);
+                if (!context.getAccessPolicy().allowsRead(resolvedHref)) {
+                    throw new XPathException("FOUT1170: "
+                        + AccessPolicy.readDenied(resolvedHref));
+                }
                 URL url = new URL(resolvedHref);
                 InputStream in = url.openStream();
                 byte[] data = readAllBytes(in);

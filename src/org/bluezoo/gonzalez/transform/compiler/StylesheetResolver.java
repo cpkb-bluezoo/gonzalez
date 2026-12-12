@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform.compiler;
 
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -94,6 +95,9 @@ public class StylesheetResolver {
     // become visible in the parent after the include.
     private Map<String, XPathValue> sharedStaticVariables;
 
+    /** What the stylesheets compiled with this resolver may reach. */
+    private AccessPolicy accessPolicy = AccessPolicy.NONE;
+
     /**
      * Creates a new stylesheet resolver with no custom URI resolver.
      */
@@ -140,6 +144,19 @@ public class StylesheetResolver {
     }
 
     /**
+     * Sets what the stylesheets compiled with this resolver may reach.
+     *
+     * @param policy the access policy
+     */
+    public void setAccessPolicy(AccessPolicy policy) {
+        this.accessPolicy = policy;
+    }
+
+    AccessPolicy getAccessPolicy() {
+        return accessPolicy;
+    }
+
+    /**
      * Sets the allowed protocols for external DTD access.
      *
      * @param protocols comma-separated list of protocols, "all", or ""
@@ -166,9 +183,11 @@ public class StylesheetResolver {
      * @return a new resolver sharing the loaded set and counters
      */
     StylesheetResolver createChild() {
-        return new StylesheetResolver(uriResolver, loadedStylesheets, 
+        StylesheetResolver child = new StylesheetResolver(uriResolver, loadedStylesheets,
             precedenceCounter, templateCounter, allowedProtocols, accessExternalDTD,
             sharedStaticVariables);
+        child.accessPolicy = accessPolicy;
+        return child;
     }
     
     /**
@@ -367,7 +386,7 @@ public class StylesheetResolver {
             throws SAXException, IOException {
         
         // Check protocol restriction before resolving
-        if (!isProtocolAllowed(resolvedUri, allowedProtocols)) {
+        if (!AccessPolicy.isAllowed(resolvedUri, allowedProtocols)) {
             throw new SAXException(
                 "Access denied to stylesheet protocol by security policy: " + resolvedUri);
         }
@@ -503,37 +522,6 @@ public class StylesheetResolver {
             }
         }
         return reader;
-    }
-
-    private static boolean isProtocolAllowed(String uri, String allowedProtocols) {
-        if (uri == null) {
-            return true;
-        }
-        if (allowedProtocols == null || allowedProtocols.isEmpty()) {
-            return false;
-        }
-        if ("all".equals(allowedProtocols)) {
-            return true;
-        }
-        int colonIndex = uri.indexOf(':');
-        if (colonIndex <= 0) {
-            return true;
-        }
-        String protocol = uri.substring(0, colonIndex);
-        int start = 0;
-        int len = allowedProtocols.length();
-        while (start < len) {
-            int comma = allowedProtocols.indexOf(',', start);
-            if (comma < 0) {
-                comma = len;
-            }
-            String allowed = allowedProtocols.substring(start, comma).trim();
-            if (protocol.equalsIgnoreCase(allowed)) {
-                return true;
-            }
-            start = comma + 1;
-        }
-        return false;
     }
 
     /**

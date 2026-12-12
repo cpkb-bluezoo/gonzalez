@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform.compiler;
 
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import org.bluezoo.gonzalez.schema.xsd.XSDSchema;
 import org.bluezoo.gonzalez.schema.xsd.XSDSimpleType;
 import org.bluezoo.gonzalez.schema.xsd.XSDType;
@@ -53,6 +54,8 @@ import org.xml.sax.SAXException;
  * @author <a href="mailto:dog@gnu.org">Chris Burdess</a>
  */
 public final class CompiledStylesheet {
+
+    private final AccessPolicy accessPolicy;
 
     private final List<TemplateRule> templateRules;
     private final Map<String, TemplateRule> namedTemplates;
@@ -364,6 +367,17 @@ public final class CompiledStylesheet {
      * @author <a href="mailto:dog@gnu.org">Chris Burdess</a>
      */
     public static class Builder {
+
+        private AccessPolicy accessPolicy = AccessPolicy.NONE;
+
+        /**
+         * Sets what the stylesheet may reach outside itself.
+         *
+         * @param policy the access policy
+         */
+        public void setAccessPolicy(AccessPolicy policy) {
+            this.accessPolicy = policy;
+        }
         private final List<TemplateRule> templateRules = new ArrayList<>();
         private final Map<String, TemplateRule> namedTemplates = new HashMap<>();
         private final List<GlobalVariable> globalVariables = new ArrayList<>();
@@ -1852,7 +1866,17 @@ public final class CompiledStylesheet {
         }
     }
 
+    /**
+     * Returns what this stylesheet may reach outside itself.
+     *
+     * @return the access policy
+     */
+    public AccessPolicy getAccessPolicy() {
+        return accessPolicy;
+    }
+
     private CompiledStylesheet(Builder builder) {
+        this.accessPolicy = builder.accessPolicy;
         this.templateRules = Collections.unmodifiableList(new ArrayList<>(builder.templateRules));
         this.namedTemplates = Collections.unmodifiableMap(new HashMap<>(builder.namedTemplates));
         this.globalVariables = Collections.unmodifiableList(new ArrayList<>(builder.globalVariables));

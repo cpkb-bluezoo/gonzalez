@@ -2435,6 +2435,9 @@ public final class SequenceFunctions {
 
         @Override
         public XPathValue evaluate(List<XPathValue> args, XPathContext context) throws XPathException {
+            if (!context.getAccessPolicy().allowsEnvironment()) {
+                return XPathSequence.EMPTY;
+            }
             java.util.Map<String, String> env = System.getenv();
             List<XPathValue> names = new ArrayList<>();
             for (String name : env.keySet()) {
@@ -2461,6 +2464,9 @@ public final class SequenceFunctions {
         @Override
         public XPathValue evaluate(List<XPathValue> args, XPathContext context) throws XPathException {
             String name = args.get(0).asString();
+            if (!context.getAccessPolicy().allowsEnvironment()) {
+                return XPathSequence.EMPTY;
+            }
             String value = System.getenv(name);
             if (value == null) {
                 return XPathSequence.EMPTY;

@@ -51,6 +51,7 @@ import org.xml.sax.helpers.DefaultHandler;
 import org.bluezoo.gonzalez.Parser;
 import org.bluezoo.gonzalez.transform.GonzalezTransformer;
 import org.bluezoo.gonzalez.transform.compiler.PackageResolver;
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import org.bluezoo.gonzalez.transform.runtime.DocumentLoader;
 import org.bluezoo.gonzalez.transform.xpath.type.XPathNode;
 
@@ -176,6 +177,7 @@ public class XSLTConformanceTest {
         factory = new GonzalezTransformerFactory();
         factory.setAttribute("http://javax.xml.XMLConstants/property/accessExternalDTD", "file");
         factory.setAttribute("http://javax.xml.XMLConstants/property/accessExternalStylesheet", "file");
+        factory.setAttribute("http://www.nongnu.org/gonzalez/properties/access-external-output", "file");
 
         File catalogFile = new File(XSLT30_TEST_DIR, "catalog.xml");
         if (!catalogFile.exists()) {
@@ -1577,7 +1579,8 @@ public class XSLTConformanceTest {
                     continue;
                 }
                 XPathNode doc = DocumentLoader.loadDocument(
-                    docFile.toURI().toString(), null, null, null);
+                    docFile.toURI().toString(), null, null, null,
+                    new AccessPolicy("file", "", "", false));
                 if (doc == null) {
                     continue;
                 }

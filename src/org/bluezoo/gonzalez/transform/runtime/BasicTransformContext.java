@@ -270,6 +270,9 @@ public class BasicTransformContext implements TransformContext {
         return currentMode;
     }
 
+    /** Set when this stylesheet runs on behalf of another. */
+    private AccessPolicy accessPolicyOverride;
+
     @Override
     public String getCurrentOutputUri() {
         // Not yet tracked; return null (absent) by default
@@ -1201,6 +1204,25 @@ public class BasicTransformContext implements TransformContext {
      * Copies mutable state (like collation override) from this context to the given one.
      * Must be called on any newly-created derived context.
      */
+    @Override
+    public AccessPolicy getAccessPolicy() {
+        if (accessPolicyOverride != null) {
+            return accessPolicyOverride;
+        }
+        CompiledStylesheet sheet = (principalStylesheet != null) ? principalStylesheet : stylesheet;
+        return (sheet != null) ? sheet.getAccessPolicy() : AccessPolicy.NONE;
+    }
+
+    /**
+     * Sets the policy to use in place of the stylesheet's own, for a
+     * stylesheet that is run on behalf of another.
+     *
+     * @param policy the access policy of the caller
+     */
+    public void setAccessPolicy(AccessPolicy policy) {
+        this.accessPolicyOverride = policy;
+    }
+
     private BasicTransformContext inherit(BasicTransformContext derived) {
         derived.principalStylesheet = this.principalStylesheet;
         derived.defaultCollationOverride = this.defaultCollationOverride;
@@ -1213,6 +1235,7 @@ public class BasicTransformContext implements TransformContext {
         derived.dynamicEvaluation = this.dynamicEvaluation;
         derived.insideMergeAction = this.insideMergeAction;
         derived.availableResourceUris = this.availableResourceUris;
+        derived.accessPolicyOverride = this.accessPolicyOverride;
         if (this.pathResultCache == null) {
             this.pathResultCache = new IdentityHashMap<LocationPath, PathCacheEntry>();
         }

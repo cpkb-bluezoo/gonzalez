@@ -170,7 +170,8 @@ final class DocumentFunctions {
                             preserveSpace = stylesheet.getPreserveSpaceElements();
                         }
                     }
-                    XPathNode doc = DocumentLoader.loadDocument(uri, nodeBaseUri, stripSpace, preserveSpace);
+                    XPathNode doc = DocumentLoader.loadDocument(uri, nodeBaseUri, stripSpace, preserveSpace,
+                            context.getAccessPolicy());
                     if (doc != null) {
                         results.add(doc);
                     }
@@ -186,7 +187,8 @@ final class DocumentFunctions {
                 String stylesheetUri = context.getStaticBaseURI();
                 if (stylesheetUri != null && !stylesheetUri.isEmpty()) {
                     // Don't apply strip-space to the stylesheet document itself
-                    XPathNode doc = DocumentLoader.loadDocument(stylesheetUri, null, null, null);
+                    XPathNode doc = DocumentLoader.loadDocument(stylesheetUri, null, null, null,
+                            context.getAccessPolicy());
                     if (doc != null) {
                         return new XPathNodeSet(Collections.singletonList(doc));
                     }
@@ -206,7 +208,8 @@ final class DocumentFunctions {
                 }
             }
 
-            XPathNode doc = DocumentLoader.loadDocument(uri, baseUri, stripSpace, preserveSpace);
+            XPathNode doc = DocumentLoader.loadDocument(uri, baseUri, stripSpace, preserveSpace,
+                    context.getAccessPolicy());
             if (doc != null) {
                 return new XPathNodeSet(Collections.singletonList(doc));
             }
@@ -297,7 +300,8 @@ final class DocumentFunctions {
                 // Per XSLT spec, doc('') behaves like document('') - returns the stylesheet module
                 if (baseUri != null && !baseUri.isEmpty()) {
                     // Don't apply strip-space to the stylesheet document itself
-                    XPathNode doc = DocumentLoader.loadDocument(baseUri, null, null, null);
+                    XPathNode doc = DocumentLoader.loadDocument(baseUri, null, null, null,
+                            context.getAccessPolicy());
                     if (doc != null) {
                         return new XPathNodeSet(Collections.singletonList(doc));
                     }
@@ -348,7 +352,8 @@ final class DocumentFunctions {
                 }
             }
 
-            XPathNode doc = DocumentLoader.loadDocument(uri, baseUri, stripSpace, preserveSpace);
+            XPathNode doc = DocumentLoader.loadDocument(uri, baseUri, stripSpace, preserveSpace,
+                    context.getAccessPolicy());
             if (doc == null) {
                 throw new XPathException("FODC0002: Cannot retrieve document at " + uri);
             }
@@ -397,8 +402,13 @@ final class DocumentFunctions {
             String baseUri = context.getStaticBaseURI();
 
             // Try to load the document - catch any errors
-            XPathNode doc = DocumentLoader.loadDocument(uri, baseUri, null, null);
-            return XPathBoolean.of(doc != null);
+            try {
+                XPathNode doc = DocumentLoader.loadDocument(uri, baseUri, null, null,
+                        context.getAccessPolicy());
+                return XPathBoolean.of(doc != null);
+            } catch (XPathException e) {
+                return XPathBoolean.FALSE;
+            }
         }
     }
 }

@@ -4,6 +4,28 @@ All notable changes to Gonzalez will be documented in this file.
 
 ## [Unreleased]
 
+### Security
+
+- **The transformer's access settings are enforced while a stylesheet runs.**
+  Only `xsl:include` and `xsl:import` were checked. Whatever the factory's
+  settings, a stylesheet could read files and fetch URLs (`document()`,
+  `doc()`, `unparsed-text()`, `xsl:source-document`, `xsl:stream`,
+  `xsl:merge`, `fn:transform`, imported schemas, and `xsl:use-package` with a
+  URI for a name where the application set a `PackageResolver`), write files
+  (`xsl:result-document`) and read environment variables, at run time and in
+  static expressions. A serialisation parameter document was parsed with
+  external entities enabled, a redirect could take `unparsed-text()` from an
+  allowed protocol to a local file, and templates made by a `TemplatesHandler`
+  did not take the factory's settings at all. All of these are now governed by
+  the settings described in SECURE-CONFIGURATION.md.
+
+  **This breaks stylesheets that relied on the old behaviour** under a factory
+  left at its defaults. Allow what they need with `accessExternalStylesheet`
+  for reading, and with the new property
+  `http://www.nongnu.org/gonzalez/properties/access-external-output` for
+  `xsl:result-document`. Environment variables are visible only when secure
+  processing is turned off.
+
 ### Added
 
 - **A limit on the total size of entity expansions.** The limit on the number

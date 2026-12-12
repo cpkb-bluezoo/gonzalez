@@ -57,14 +57,40 @@ SAXParser parser = factory.newSAXParser();
 
 ## XSLT Transformer Security
 
-The transformer factory also enforces secure defaults. To allow stylesheet
-and DTD loading from files:
+The transformer factory also enforces secure defaults. A stylesheet may reach
+nothing outside itself, either while it is compiled or while it runs:
+
+| Setting | Default | Governs |
+|---------|---------|---------|
+| `accessExternalStylesheet` | `""` (none) | `xsl:include` and `xsl:import`; `document()`, `doc()`, `unparsed-text()` and their companions; `xsl:source-document`, `xsl:stream` and `xsl:merge`; the `stylesheet-location` of `fn:transform`; imported schemas and serialisation parameter documents |
+| `accessExternalDTD` | `""` (none) | DTDs and external entities of source documents and stylesheets |
+| `access-external-output` | `""` (none) | The files `xsl:result-document` may write |
+| Environment variables | hidden | `environment-variable()` and `available-environment-variables()` |
+
+The first two are the JAXP properties, in the namespace
+`http://javax.xml.XMLConstants/property/`. The third is
+`http://www.nongnu.org/gonzalez/properties/access-external-output`. Each takes
+a list of protocols, as `accessExternalDTD` does above. A plain path counts as
+`file`. Allow only what your stylesheets need:
 
 ```java
 GonzalezTransformerFactory factory = new GonzalezTransformerFactory();
 factory.setAttribute("http://javax.xml.XMLConstants/property/accessExternalStylesheet", "file");
 factory.setAttribute("http://javax.xml.XMLConstants/property/accessExternalDTD", "file");
+factory.setAttribute("http://www.nongnu.org/gonzalez/properties/access-external-output", "file");
 ```
+
+A setting allows a protocol, not a place: with `file` allowed, a stylesheet can
+read, or write, any file that the process can. Do not allow it for a
+stylesheet you do not trust, and take care where a trusted stylesheet builds a
+URI from its input. The settings are those of the factory at the time the
+stylesheet is compiled.
+
+Setting `FEATURE_SECURE_PROCESSING` to `false` allows all protocols for each
+of the three, and makes environment variables visible. It is the only way to
+do the last.
+
+`document('')` reads the stylesheet's own file, so it needs `file` too.
 
 ## Entity Expansion Limit
 

@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform.compiler;
 
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
@@ -186,6 +187,13 @@ public class PackageResolver {
         String sourceUri = resolvePackageSource(packageName, baseUri);
         if (sourceUri == null) {
             throw new SAXException("XTSE3020: Cannot locate package: " + packageName);
+        }
+
+        // A location the application registered is its own choice. A name
+        // used as a location is the stylesheet's choice.
+        if (!packageLocations.containsKey(packageName)
+                && !compiler.accessPolicy().allowsRead(sourceUri)) {
+            throw new SAXException("XTSE3020: " + AccessPolicy.readDenied(sourceUri));
         }
 
         try {

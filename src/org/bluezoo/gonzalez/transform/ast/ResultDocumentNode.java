@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform.ast;
 
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import org.bluezoo.gonzalez.transform.compiler.AttributeValueTemplate;
 import org.bluezoo.gonzalez.transform.compiler.OutputProperties;
 import org.bluezoo.gonzalez.transform.ValidationMode;
@@ -220,6 +221,10 @@ public final class ResultDocumentNode implements XSLTNode {
                     collector.put(uriStr, secondaryOutput);
                 } else {
                     // Create file output for secondary document
+                    if (!context.getAccessPolicy().allowsFileWrite()) {
+                        throw new SAXParseException(AccessPolicy.writeDenied(uriStr), null,
+                            sourceSystemId, sourceLineNumber, sourceColumnNumber);
+                    }
                     java.io.File outFile = new java.io.File(uri.getPath());
                     java.io.File parentDir = outFile.getParentFile();
                     if (parentDir != null && !parentDir.exists()) {

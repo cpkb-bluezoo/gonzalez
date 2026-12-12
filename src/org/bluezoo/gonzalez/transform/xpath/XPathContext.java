@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform.xpath;
 
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import org.bluezoo.gonzalez.schema.xsd.XSDSimpleType;
 import org.bluezoo.gonzalez.transform.xpath.type.XPathNode;
 import org.bluezoo.gonzalez.transform.xpath.type.XPathNodeSet;
@@ -253,6 +254,17 @@ public interface XPathContext {
      */
     default String getStaticBaseURI() {
         return null;
+    }
+
+    /**
+     * Returns what expressions evaluated in this context may reach outside
+     * the stylesheet. A context that has not been given a policy allows
+     * nothing.
+     *
+     * @return the access policy
+     */
+    default AccessPolicy getAccessPolicy() {
+        return AccessPolicy.NONE;
     }
 
     /**

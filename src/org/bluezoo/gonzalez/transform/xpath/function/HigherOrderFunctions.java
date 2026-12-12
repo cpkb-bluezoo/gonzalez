@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform.xpath.function;
 
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -551,7 +552,25 @@ final class HigherOrderFunctions {
                 throws Exception {
             if (stylesheetLocation != null) {
                 String resolvedUri = resolveUri(stylesheetLocation, baseUri);
+                AccessPolicy policy = context.getAccessPolicy();
+                if (!policy.allowsRead(resolvedUri)) {
+                    throw new SAXException(AccessPolicy.readDenied(resolvedUri));
+                }
+                // the stylesheet loaded may reach no further than its caller
                 GonzalezTransformerFactory factory = new GonzalezTransformerFactory();
+                if (policy.allowsEnvironment()) {
+                    factory.setFeature(
+                        "http://javax.xml.XMLConstants/feature/secure-processing", false);
+                }
+                factory.setAttribute(
+                    "http://javax.xml.XMLConstants/property/accessExternalStylesheet",
+                    policy.getReadProtocols());
+                factory.setAttribute(
+                    "http://javax.xml.XMLConstants/property/accessExternalDTD",
+                    policy.getDTDProtocols());
+                factory.setAttribute(
+                    "http://www.nongnu.org/gonzalez/properties/access-external-output",
+                    policy.getOutputProtocols());
                 // Propagate package resolver from calling context
                 if (context instanceof TransformContext) {
                     CompiledStylesheet callerSheet =
@@ -652,6 +671,8 @@ final class HigherOrderFunctions {
             BasicTransformContext innerContext = new BasicTransformContext(
                 stylesheet, null, matcher, primaryOutput, null);
             innerContext.setResultDocumentCollector(secondaryCollector);
+            // a package compiled elsewhere runs under the caller's policy
+            innerContext.setAccessPolicy(context.getAccessPolicy());
 
             // Initialize global variables
             initializeGlobals(stylesheet, innerContext);

@@ -21,6 +21,8 @@
 
 package org.bluezoo.gonzalez.transform.compiler;
 
+import java.util.function.Predicate;
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -1694,9 +1696,20 @@ final class DeclarationCompiler {
             return;
         }
 
+        final AccessPolicy policy = compiler.accessPolicy();
+        String resolvedLocation = compiler.resolveUri(schemaLocation);
+        if (!policy.allowsRead(resolvedLocation)) {
+            compiler.importSchemaNamespace = null;
+            throw new SAXException(AccessPolicy.readDenied(resolvedLocation));
+        }
+
         try {
-            String resolvedLocation = compiler.resolveUri(schemaLocation);
-            XSDSchema schema = XSDSchemaParser.parse(resolvedLocation);
+            XSDSchema schema = XSDSchemaParser.parse(resolvedLocation, new Predicate<String>() {
+                @Override
+                public boolean test(String uri) {
+                    return policy.allowsRead(uri);
+                }
+            });
 
             if (namespace != null && !namespace.isEmpty()) {
                 String schemaTargetNs = schema.getTargetNamespace();
@@ -1989,10 +2002,17 @@ final class DeclarationCompiler {
             resolvedURI = paramDocHref;
         }
 
+        if (!compiler.accessPolicy().allowsRead(resolvedURI)) {
+            throw new SAXException(AccessPolicy.readDenied(resolvedURI));
+        }
+
         try {
             javax.xml.parsers.DocumentBuilderFactory dbf =
                 javax.xml.parsers.DocumentBuilderFactory.newInstance();
             dbf.setNamespaceAware(true);
+            // a parameter document has no use for a DTD, and one could
+            // name external entities
+            dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
             javax.xml.parsers.DocumentBuilder db = dbf.newDocumentBuilder();
             org.w3c.dom.Document doc;
             if (resolvedURI.startsWith("file:")) {

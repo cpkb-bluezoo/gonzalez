@@ -236,6 +236,11 @@ public final class StreamingContext {
         }
 
         @Override
+        public AccessPolicy getAccessPolicy() {
+            return (stylesheet != null) ? stylesheet.getAccessPolicy() : AccessPolicy.NONE;
+        }
+
+        @Override
         public XPathContext withContextNode(XPathNode node) {
             setCurrentNode(node);
             return this;

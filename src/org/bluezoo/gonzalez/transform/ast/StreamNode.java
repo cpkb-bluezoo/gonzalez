@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform.ast;
 
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import org.bluezoo.gonzalez.XMLParser;
 import org.bluezoo.gonzalez.transform.runtime.AccumulatorManager;
 import org.bluezoo.gonzalez.transform.runtime.OutputHandler;
@@ -100,6 +101,9 @@ public final class StreamNode implements XSLTNode {
 
         // Resolve href relative to stylesheet base URI
         String resolvedHref = resolveHref(href, context);
+        if (!context.getAccessPolicy().allowsRead(resolvedHref)) {
+            throw new SAXException("FODC0002: " + AccessPolicy.readDenied(resolvedHref));
+        }
 
         try {
             // Create streaming context

@@ -400,7 +400,13 @@ public final class MergeNode implements XSLTNode, ExpressionHolder {
 
         for (Object uriVal : uriValues) {
             String uri = itemToString(uriVal);
-            XPathNode docNode = DocumentLoader.loadDocument(uri, resolvedBase, stripSpace, preserveSpace);
+            XPathNode docNode;
+            try {
+                docNode = DocumentLoader.loadDocument(uri, resolvedBase, stripSpace, preserveSpace,
+                        context.getAccessPolicy());
+            } catch (XPathException e) {
+                throw new SAXException(e.getMessage(), e);
+            }
             if (docNode == null) {
                 throw new SAXException("FODC0002: Cannot load document at " + uri);
             }

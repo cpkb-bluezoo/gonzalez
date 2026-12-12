@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform.compiler;
 
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -437,6 +438,13 @@ public class StylesheetCompiler extends DefaultHandler
         return localTemplateCounter++;
     }
 
+    /** The policy of the compiler that asked for a package. */
+    private AccessPolicy inheritedPolicy = AccessPolicy.NONE;
+
+    AccessPolicy accessPolicy() {
+        return (resolver != null) ? resolver.getAccessPolicy() : inheritedPolicy;
+    }
+
     /**
      * Returns the compiled stylesheet.
      * Call this after parsing is complete.
@@ -479,6 +487,7 @@ public class StylesheetCompiler extends DefaultHandler
                 throw new TransformerConfigurationException(e.getMessage(), e);
             }
         }
+        builder.setAccessPolicy(accessPolicy());
         CompiledStylesheet stylesheet = builder.build(validateReferences);
         
         // XTSE0730: Validate that streamable attribute sets only reference
@@ -571,6 +580,7 @@ public class StylesheetCompiler extends DefaultHandler
         // Create a new compiler instance for the package
         StylesheetCompiler compiler = new StylesheetCompiler();
         compiler.setPackageResolver(resolver);
+        compiler.inheritedPolicy = accessPolicy();
         
         // Parse via Gonzalez's native XMLHandler path (no SAXAdapter).
         Parser parser = new Parser();
@@ -3405,6 +3415,11 @@ public class StylesheetCompiler extends DefaultHandler
             return locator != null ? locator.getSystemId() : null;
         }
         
+        @Override
+        public AccessPolicy getAccessPolicy() {
+            return accessPolicy();
+        }
+
         @Override
         public double getXsltVersion() {
             return stylesheetVersion;

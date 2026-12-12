@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform.ast;
 
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import org.bluezoo.gonzalez.XMLParser;
 import org.bluezoo.gonzalez.transform.compiler.AttributeValueTemplate;
 import org.bluezoo.gonzalez.transform.compiler.CompiledStylesheet;
@@ -154,6 +155,9 @@ public final class SourceDocumentNode implements XSLTNode {
         if (body == null) {
             return; // Empty body - nothing to do
         }
+        if (!context.getAccessPolicy().allowsRead(href)) {
+            throw new SAXException("FODC0002: " + AccessPolicy.readDenied(href));
+        }
 
         try {
             // Create streaming context
@@ -212,7 +216,8 @@ public final class SourceDocumentNode implements XSLTNode {
         }
         
         // Load the document using the shared DocumentLoader
-        XPathNode documentNode = DocumentLoader.loadDocumentOrThrow(href, null, stripSpace, preserveSpace);
+        XPathNode documentNode = DocumentLoader.loadDocumentOrThrow(href, null, stripSpace, preserveSpace,
+                context.getAccessPolicy());
 
         // Execute the body with the document as context
         if (body != null) {

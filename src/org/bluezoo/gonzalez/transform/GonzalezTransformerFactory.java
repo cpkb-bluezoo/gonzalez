@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform;
 
+import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -87,6 +88,8 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
         "http://javax.xml.XMLConstants/property/accessExternalDTD";
     private static final String ACCESS_EXTERNAL_STYLESHEET =
         "http://javax.xml.XMLConstants/property/accessExternalStylesheet";
+    private static final String ACCESS_EXTERNAL_OUTPUT =
+        "http://www.nongnu.org/gonzalez/properties/access-external-output";
 
     /** Factory attributes for configuration. */
     private final Map<String, Object> attributes = new HashMap<>();
@@ -105,6 +108,9 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
 
     /** Allowed protocols for external stylesheet access (default: empty = none). */
     private String accessExternalStylesheet = "";
+
+    /** Protocols result documents may be written by (default: empty = none). */
+    private String accessExternalOutput = "";
 
     /** Package resolver for xsl:use-package support (XSLT 3.0). */
     private PackageResolver packageResolver;
@@ -179,14 +185,21 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
         }
     }
 
+    /** Applies the access settings of this factory to a resolver. */
+    void configure(StylesheetResolver resolver) {
+        resolver.setAllowedProtocols(accessExternalStylesheet);
+        resolver.setAccessExternalDTD(accessExternalDTD);
+        resolver.setAccessPolicy(new AccessPolicy(accessExternalStylesheet,
+            accessExternalDTD, accessExternalOutput, !secureProcessing));
+    }
+
     private CompiledStylesheet compileStylesheet(Source source) throws SAXException, IOException {
         // Get the base URI from the source
         String baseUri = source.getSystemId();
         
         // Create resolver for imports/includes
         StylesheetResolver resolver = new StylesheetResolver(uriResolver);
-        resolver.setAllowedProtocols(accessExternalStylesheet);
-        resolver.setAccessExternalDTD(accessExternalDTD);
+        configure(resolver);
         
         // Create compiler with resolver and base URI
         StylesheetCompiler compiler = new StylesheetCompiler(resolver, baseUri);
@@ -478,9 +491,11 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
             if (value) {
                 this.accessExternalDTD = "";
                 this.accessExternalStylesheet = "";
+                this.accessExternalOutput = "";
             } else {
                 this.accessExternalDTD = "all";
                 this.accessExternalStylesheet = "all";
+                this.accessExternalOutput = "all";
             }
         }
         attributes.put(name, value);
@@ -535,6 +550,12 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
             } else {
                 throw new IllegalArgumentException("Value must be a String");
             }
+        } else if (ACCESS_EXTERNAL_OUTPUT.equals(name)) {
+            if (value instanceof String) {
+                this.accessExternalOutput = (String) value;
+            } else {
+                throw new IllegalArgumentException("Value must be a String");
+            }
         }
         attributes.put(name, value);
     }
@@ -553,6 +574,9 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
         }
         if (ACCESS_EXTERNAL_STYLESHEET.equals(name)) {
             return accessExternalStylesheet;
+        }
+        if (ACCESS_EXTERNAL_OUTPUT.equals(name)) {
+            return accessExternalOutput;
         }
         return attributes.get(name);
     }

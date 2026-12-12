@@ -49,6 +49,8 @@ public class ErrorLineNumberTest {
             + "</xsl:stylesheet>";
 
         GonzalezTransformerFactory factory = new GonzalezTransformerFactory();
+        factory.setAttribute(
+            "http://www.nongnu.org/gonzalez/properties/access-external-output", "file");
         GonzalezTransformer transformer = (GonzalezTransformer) factory.newTransformer(
             new StreamSource(new ByteArrayInputStream(
                 stylesheet.getBytes(StandardCharsets.UTF_8))));

@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform.runtime;
 
+import org.bluezoo.gonzalez.transform.xpath.expr.XPathException;
 import org.bluezoo.gonzalez.XMLParser;
 import org.bluezoo.gonzalez.XMLHandler;
 import org.bluezoo.gonzalez.transform.xpath.type.NodeType;
@@ -90,27 +91,13 @@ public final class DocumentLoader {
      * @param baseUri the base URI for resolving relative URIs (may be null)
      * @param stripSpace element patterns for strip-space (or null)
      * @param preserveSpace element patterns for preserve-space (or null)
+     * @param policy what may be read
      * @return the document node, or null if loading fails
-     */
-    public static XPathNode loadDocument(String uri, String baseUri,
-            List<String> stripSpace, List<String> preserveSpace) {
-        return loadDocument(uri, baseUri, stripSpace, preserveSpace, "all");
-    }
-
-    /**
-     * Loads an XML document from a URI and returns its document node.
-     * Results are cached so the same URI always returns the same document.
-     *
-     * @param uri the document URI (may be relative)
-     * @param baseUri the base URI for resolving relative URIs (may be null)
-     * @param stripSpace element patterns for strip-space (or null)
-     * @param preserveSpace element patterns for preserve-space (or null)
-     * @param allowedProtocols comma-separated allowed protocols, "all", or ""
-     * @return the document node, or null if loading fails
+     * @throws XPathException if the policy does not allow the document to be read
      */
     public static XPathNode loadDocument(String uri, String baseUri,
             List<String> stripSpace, List<String> preserveSpace,
-            String allowedProtocols) {
+            AccessPolicy policy) throws XPathException {
         try {
             // Extract fragment identifier before resolving.
             // Per XSLT spec, the fragment selects an element by ID within
@@ -142,12 +129,8 @@ public final class DocumentLoader {
             
             String absoluteUri = resolved.toString();
             
-            // Check protocol restriction
-            String scheme = resolved.getScheme();
-            if (scheme != null && allowedProtocols != null) {
-                if (!isProtocolAllowed(scheme, allowedProtocols)) {
-                    return null;
-                }
+            if (!policy.allowsRead(absoluteUri)) {
+                throw new XPathException("FODC0002: " + AccessPolicy.readDenied(absoluteUri));
             }
             
             // Build cache key including strip-space rules
@@ -188,6 +171,8 @@ public final class DocumentLoader {
             }
             
             return root;
+        } catch (XPathException e) {
+            throw e;
         } catch (Exception e) {
             // Return null on any error (caller decides whether to throw)
             return null;
@@ -226,29 +211,6 @@ public final class DocumentLoader {
         return null;
     }
 
-    private static boolean isProtocolAllowed(String protocol, String allowedProtocols) {
-        if (allowedProtocols == null || allowedProtocols.isEmpty()) {
-            return false;
-        }
-        if ("all".equals(allowedProtocols)) {
-            return true;
-        }
-        int start = 0;
-        int len = allowedProtocols.length();
-        while (start < len) {
-            int comma = allowedProtocols.indexOf(',', start);
-            if (comma < 0) {
-                comma = len;
-            }
-            String allowed = allowedProtocols.substring(start, comma).trim();
-            if (protocol.equalsIgnoreCase(allowed)) {
-                return true;
-            }
-            start = comma + 1;
-        }
-        return false;
-    }
-
     /**
      * Loads an XML document, throwing an exception if loading fails.
      *
@@ -256,12 +218,19 @@ public final class DocumentLoader {
      * @param baseUri the base URI for resolving relative URIs (may be null)
      * @param stripSpace element patterns for strip-space (or null)
      * @param preserveSpace element patterns for preserve-space (or null)
+     * @param policy what may be read
      * @return the document node
      * @throws SAXException if the document cannot be loaded
      */
     public static XPathNode loadDocumentOrThrow(String uri, String baseUri,
-            List<String> stripSpace, List<String> preserveSpace) throws SAXException {
-        XPathNode doc = loadDocument(uri, baseUri, stripSpace, preserveSpace);
+            List<String> stripSpace, List<String> preserveSpace,
+            AccessPolicy policy) throws SAXException {
+        XPathNode doc;
+        try {
+            doc = loadDocument(uri, baseUri, stripSpace, preserveSpace, policy);
+        } catch (XPathException e) {
+            throw new SAXException(e.getMessage(), e);
+        }
         if (doc == null) {
             throw new SAXException("FODC0002: Cannot retrieve document at " + uri);
         }

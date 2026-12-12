@@ -69,6 +69,7 @@ public class GonzalezTemplatesHandler implements TemplatesHandler {
     private StylesheetCompiler getCompiler() {
         if (compiler == null) {
             StylesheetResolver resolver = new StylesheetResolver(factory.getURIResolver());
+            factory.configure(resolver);
             compiler = new StylesheetCompiler(resolver, systemId);
         }
         return compiler;
@@ -89,6 +90,8 @@ public class GonzalezTemplatesHandler implements TemplatesHandler {
         if (templates == null) {
             try {
                 templates = new GonzalezTemplates(getCompiler().getCompiledStylesheet());
+                templates.setAccessExternalDTD((String) factory.getAttribute(
+                    "http://javax.xml.XMLConstants/property/accessExternalDTD"));
             } catch (javax.xml.transform.TransformerConfigurationException e) {
                 throw new RuntimeException("Stylesheet validation failed: " + e.getMessage(), e);
             }
