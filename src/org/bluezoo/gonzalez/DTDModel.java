@@ -21,10 +21,13 @@
 
 package org.bluezoo.gonzalez;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * DTD model for {@link Scanner}: element content models/types and attribute
@@ -101,6 +104,17 @@ class DTDModel {
          *  element declarations. */
         final boolean declaredExternally;
 
+        /** {@link #enumeration} as a set, made when first looked in. */
+        private Set<String> enumerated;
+
+        /** Whether {@code value} is one of {@link #enumeration}. */
+        boolean isEnumerated(String value) {
+            if (enumerated == null) {
+                enumerated = new HashSet<String>(enumeration);
+            }
+            return enumerated.contains(value);
+        }
+
         AttDef(String type, Mode mode, String defaultValue, List<String> enumeration, boolean declaredExternally) {
             this.type = type;
             this.mode = mode;
@@ -124,6 +138,48 @@ class DTDModel {
     private final Map<String, LinkedHashMap<String, AttDef>> attlists =
             new HashMap<String, LinkedHashMap<String, AttDef>>();
 
+    /**
+     * The declared attributes of one element that have to be looked at each
+     * time it occurs, in the order they were declared. Most declarations
+     * ({@code #IMPLIED} ones) ask nothing of an element that omits them.
+     */
+    static final class AttributeRules {
+        /** The names of the {@code #REQUIRED} attributes. */
+        final List<String> required = new ArrayList<String>();
+        /** The attributes with a default value. */
+        final List<Map.Entry<String, AttDef>> defaulted = new ArrayList<Map.Entry<String, AttDef>>();
+    }
+
+    private final Map<String, AttributeRules> rules = new HashMap<String, AttributeRules>();
+
+    /** For an element and a type, the first two attributes declared with it. */
+    private final Map<String, List<String>> typed = new HashMap<String, List<String>>();
+
+    /** Returns the rules of {@code element}, or null if it has no attributes declared. */
+    AttributeRules getAttributeRules(String element) {
+        if (attlists.isEmpty()) {
+            return null;
+        }
+        AttributeRules found = rules.get(element);
+        if (found == null) {
+            LinkedHashMap<String, AttDef> attrs = attlists.get(element);
+            if (attrs == null) {
+                return null;
+            }
+            found = new AttributeRules();
+            for (Map.Entry<String, AttDef> entry : attrs.entrySet()) {
+                if (entry.getValue().mode == Mode.REQUIRED) {
+                    found.required.add(entry.getKey());
+                }
+                if (entry.getValue().defaultValue != null) {
+                    found.defaulted.add(entry);
+                }
+            }
+            rules.put(element, found);
+        }
+        return found;
+    }
+
     boolean declareElement(String element, ElementDeclaration decl) {
         if (!elements.containsKey(element)) {
             elements.put(element, decl);
@@ -141,6 +197,18 @@ class DTDModel {
         }
         if (!attrs.containsKey(attrName)) {
             attrs.put(attrName, new AttDef(type, mode, rawDefault, enumeration, declaredExternally));
+            rules.remove(element);
+            if ("ID".equals(type) || "NOTATION".equals(type)) {
+                String key = element + ' ' + type;
+                List<String> names = typed.get(key);
+                if (names == null) {
+                    names = new ArrayList<String>(2);
+                    typed.put(key, names);
+                }
+                if (names.size() < 2) {
+                    names.add(attrName);
+                }
+            }
             return true;
         }
         return false;
@@ -190,16 +258,8 @@ class DTDModel {
      *  (Section 3.3.1), checked by {@link Scanner} just before declaring a
      *  new attribute of that same type. */
     boolean hasAttributeOfType(String element, String type, String excludeName) {
-        LinkedHashMap<String, AttDef> attrs = attlists.get(element);
-        if (attrs == null) {
-            return false;
-        }
-        for (Map.Entry<String, AttDef> entry : attrs.entrySet()) {
-            if (!entry.getKey().equals(excludeName) && type.equals(entry.getValue().type)) {
-                return true;
-            }
-        }
-        return false;
+        List<String> names = typed.get(element + ' ' + type);
+        return names != null && (names.size() > 1 || !names.get(0).equals(excludeName));
     }
 
     /** True if any attribute of any element has a non-null default value -

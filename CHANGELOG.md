@@ -41,6 +41,21 @@ All notable changes to Gonzalez will be documented in this file.
   nesting limit as `parse-json()`, and rejects a number of more than 1000
   characters.
 
+- **DTD parsing and validation no longer take time that grows with the square
+  of the document.** A declaration that arrived in pieces was parsed again
+  from its start with each piece; every declared attribute was visited for
+  every element; duplicate names, enumerated values, ID attributes and the
+  alternatives of a content model were searched one by one. A megabyte could
+  take a minute. Declarations are now parsed once, when all of each has
+  arrived, which also stops their events and validity errors being repeated.
+  A parameter entity reference in the internal subset is held to the name
+  length limit.
+
+- **Error messages for missing required attributes and undeclared mixed
+  content are shortened** where the lists are long. Ten missing attributes are
+  named and the rest counted, and a mixed content error names ten of the
+  allowed elements.
+
 - **JSON output no longer writes `NaN` or `Infinity`,** which are not JSON.
   `serialize()` and the `json` output method now raise SERE0020.
 

@@ -4240,6 +4240,7 @@ class Scanner implements Locator2 {
      */
     private int scanEnumerationList(int p, boolean requireNameStartChar) throws SAXException {
         ArrayList<String> values = new ArrayList<String>();
+        HashSet<String> distinct = validationEnabled ? new HashSet<String>() : null;
         int q = p + 1;
         while (true) {
             q = skipOptionalWhitespace(q);
@@ -4260,7 +4261,7 @@ class Scanner implements Locator2 {
                 checkNameStartChar(tokenStart);
             }
             String token = new String(buf, tokenStart, q - tokenStart);
-            if (validationEnabled && values.contains(token)) {
+            if (validationEnabled && !distinct.add(token)) {
                 handler.error("Validity Constraint: No Duplicate Types (Section 3.3.1). \"" + token
                         + "\" appears more than once in this attribute's enumerated type.");
             }
@@ -4560,6 +4561,7 @@ class Scanner implements Locator2 {
                 children.add(new ElementDeclaration.ContentModel(ElementDeclaration.ContentModel.NodeType.PCDATA,
                         (String) null, ElementDeclaration.ContentModel.Occurrence.ONCE));
                 cmPos = skipCmWhitespace(cmPos);
+                HashSet<String> mixedNames = validationEnabled ? new HashSet<String>() : null;
                 while (cmPos < cmEnd && buf[cmPos] == '|') {
                     cmPos++;
                     cmPos = skipCmWhitespace(cmPos);
@@ -4572,14 +4574,9 @@ class Scanner implements Locator2 {
                     }
                     checkNameStartChar(nameStart);
                     String mixedName = new String(buf, nameStart, cmPos - nameStart);
-                    if (validationEnabled) {
-                        for (int i = 1; i < children.size(); i++) {
-                            if (mixedName.equals(children.get(i).elementName)) {
-                                handler.error("Validity Constraint: No Duplicate Types (Section 3.3.1). \""
-                                        + mixedName + "\" appears more than once in this mixed-content declaration.");
-                                break;
-                            }
-                        }
+                    if (validationEnabled && !mixedNames.add(mixedName)) {
+                        handler.error("Validity Constraint: No Duplicate Types (Section 3.3.1). \""
+                                + mixedName + "\" appears more than once in this mixed-content declaration.");
                     }
                     children.add(new ElementDeclaration.ContentModel(ElementDeclaration.ContentModel.NodeType.ELEMENT,
                             mixedName, ElementDeclaration.ContentModel.Occurrence.ONCE));
@@ -4657,19 +4654,13 @@ class Scanner implements Locator2 {
                 // syntax alone, with no need to cross-reference anything
                 // elsewhere in the DTD, so every processor can and does
                 // catch it regardless of validation mode.
+                HashSet<String> names = new HashSet<String>();
                 for (int i = 0; i < children.size(); i++) {
                     ElementDeclaration.ContentModel child = children.get(i);
-                    if (child.type != ElementDeclaration.ContentModel.NodeType.ELEMENT) {
-                        continue;
-                    }
-                    for (int j = 0; j < i; j++) {
-                        ElementDeclaration.ContentModel other = children.get(j);
-                        if (other.type == ElementDeclaration.ContentModel.NodeType.ELEMENT
-                                && child.elementName.equals(other.elementName)) {
-                            handler.error("Validity Constraint: No Duplicate Types (Section 3.3.1). \""
-                                    + child.elementName + "\" appears more than once in this choice group.");
-                            break;
-                        }
+                    if (child.type == ElementDeclaration.ContentModel.NodeType.ELEMENT
+                            && !names.add(child.elementName)) {
+                        handler.error("Validity Constraint: No Duplicate Types (Section 3.3.1). \""
+                                + child.elementName + "\" appears more than once in this choice group.");
                     }
                 }
             }
@@ -5004,6 +4995,13 @@ class Scanner implements Locator2 {
                     + "\"http://apache.org/xml/features/disallow-doctype-decl\" is set to true");
         }
 
+        // Up to its end or its internal subset, the declaration is parsed
+        // only once all of it is here.
+        pos = tagStart;
+        if (!declarationHasArrived(true)) {
+            return false;
+        }
+
         int p = tagStart + DOCTYPE_MARKER.length;
         int ws = p;
         p = skipOptionalWhitespace(p);
@@ -5205,6 +5203,72 @@ class Scanner implements Locator2 {
     }
 
     /**
+     * Parses the {@code <!ENTITY>}, {@code <!ATTLIST>}, {@code <!ELEMENT>}
+     * or {@code <!NOTATION>} declaration at {@link #pos} in the internal
+     * subset, all of which has arrived. Returns the position past it, or -1
+     * if it has no end where one should be.
+     */
+    private int scanSubsetDeclaration() throws SAXException {
+        int em = matchKeyword(pos, ENTITY_MARKER);
+        if (em == KW_MATCH) {
+            return scanEntityDeclaration(pos + ENTITY_MARKER.length, doctypePendingEntities,
+                    doctypePendingExternalNames, doctypePendingParamEntities,
+                    doctypePendingParamExternalNames);
+        }
+        int am = matchKeyword(pos, ATTLIST_MARKER);
+        if (am == KW_MATCH) {
+            return scanAttlistDeclaration(pos + ATTLIST_MARKER.length, doctypePendingEntities,
+                    doctypePendingExternalNames, doctypePendingParamEntities,
+                    doctypePendingParamExternalNames);
+        }
+        int elm = matchKeyword(pos, ELEMENT_MARKER);
+        if (elm == KW_MATCH) {
+            return scanElementDeclaration(pos + ELEMENT_MARKER.length,
+                    doctypePendingParamEntities, doctypePendingParamExternalNames);
+        }
+        if (matchKeyword(pos, NOTATION_MARKER) != KW_MATCH) {
+            throw handler.fatalError(
+                    "Expected an element, attribute-list, entity, or notation declaration");
+        }
+        return scanNotationDeclaration(pos + NOTATION_MARKER.length);
+    }
+
+    /** How far past {@link #pos} the declaration there has been searched
+     *  for its end. */
+    private int declarationSearched;
+
+    /** The quote that the search is inside, or zero if it is in none. */
+    private char declarationQuote;
+
+    /**
+     * Looks for the end of the declaration that starts at {@link #pos}: a
+     * {@code '>'} outside quotes, or for the DOCTYPE declaration a
+     * {@code '['}. A declaration is only parsed once all of it is here, so
+     * that it is parsed once, however many pieces it arrives in. The search
+     * carries on from where it last stopped.
+     *
+     * @param doctype whether a '[' ends the declaration too
+     * @return true if the end has arrived
+     */
+    private boolean declarationHasArrived(boolean doctype) {
+        for (int q = pos + declarationSearched; q < limit; q++) {
+            char c = buf[q];
+            if (declarationQuote != 0) {
+                if (c == declarationQuote) {
+                    declarationQuote = 0;
+                }
+            } else if (c == '"' || c == '\'') {
+                declarationQuote = c;
+            } else if (c == '>' || (doctype && c == '[')) {
+                declarationSearched = 0;
+                return true;
+            }
+        }
+        declarationSearched = limit - pos;
+        return false;
+    }
+
+    /**
      * Resumable scan of the internal subset's declarations, from just past
      * the opening '[' up to and including the closing '&gt;'. Called both
      * fresh (from {@link #scanDoctype}, right after seeing '[') and again by
@@ -5280,6 +5344,7 @@ class Scanner implements Locator2 {
                     while (q < limit && isNameChar(buf[q])) {
                         q++;
                     }
+                    checkNameLength(pos + 1, q);
                     if (q >= limit) {
                         return false;
                     }
@@ -5314,60 +5379,14 @@ class Scanner implements Locator2 {
                             return false;
                         }
                     } else {
-                        int em = matchKeyword(pos, ENTITY_MARKER);
-                        if (em == KW_NEED_MORE) {
+                        if (!declarationHasArrived(false)) {
                             return false;
                         }
-                        if (em == KW_MATCH) {
-                            int r = scanEntityDeclaration(pos + ENTITY_MARKER.length, doctypePendingEntities,
-                                    doctypePendingExternalNames, doctypePendingParamEntities,
-                                    doctypePendingParamExternalNames);
-                            if (r < 0) {
-                                return false;
-                            }
-                            pos = r;
-                        } else {
-                            int am = matchKeyword(pos, ATTLIST_MARKER);
-                            if (am == KW_NEED_MORE) {
-                                return false;
-                            }
-                            if (am == KW_MATCH) {
-                                int r = scanAttlistDeclaration(pos + ATTLIST_MARKER.length, doctypePendingEntities,
-                                        doctypePendingExternalNames, doctypePendingParamEntities,
-                                        doctypePendingParamExternalNames);
-                                if (r < 0) {
-                                    return false;
-                                }
-                                pos = r;
-                            } else {
-                                int elm = matchKeyword(pos, ELEMENT_MARKER);
-                                if (elm == KW_NEED_MORE) {
-                                    return false;
-                                }
-                                if (elm == KW_MATCH) {
-                                    int r = scanElementDeclaration(pos + ELEMENT_MARKER.length,
-                                            doctypePendingParamEntities, doctypePendingParamExternalNames);
-                                    if (r < 0) {
-                                        return false;
-                                    }
-                                    pos = r;
-                                } else {
-                                    int nm = matchKeyword(pos, NOTATION_MARKER);
-                                    if (nm == KW_NEED_MORE) {
-                                        return false;
-                                    }
-                                    if (nm != KW_MATCH) {
-                                        throw handler.fatalError(
-                                                "Expected an element, attribute-list, entity, or notation declaration");
-                                    }
-                                    int r = scanNotationDeclaration(pos + NOTATION_MARKER.length);
-                                    if (r < 0) {
-                                        return false;
-                                    }
-                                    pos = r;
-                                }
-                            }
+                        int r = scanSubsetDeclaration();
+                        if (r < 0) {
+                            throw handler.fatalError("Malformed markup declaration");
                         }
+                        pos = r;
                     }
                 } else {
                     throw handler.fatalError("Malformed internal DTD subset");
@@ -6705,21 +6724,17 @@ class Scanner implements Locator2 {
      * the common case of an element with no ATTLIST declaration at all.
      */
     private void applyAttributeDefaults(String elementName) throws SAXException {
-        Map<String, DTDModel.AttDef> declared = dtdModel.getAttributes(elementName);
-        if (declared == null) {
+        DTDModel.AttributeRules rules = dtdModel.getAttributeRules(elementName);
+        if (rules == null) {
             return;
         }
-        for (Map.Entry<String, DTDModel.AttDef> entry : declared.entrySet()) {
+        if (validationEnabled && !rules.required.isEmpty()) {
+            checkRequiredAttributes(elementName, rules);
+        }
+        for (Map.Entry<String, DTDModel.AttDef> entry : rules.defaulted) {
             String name = entry.getKey();
             DTDModel.AttDef def = entry.getValue();
             if (wasAttributeSeen(name)) {
-                continue;
-            }
-            if (validationEnabled && def.mode == DTDModel.Mode.REQUIRED) {
-                handler.error("Validity Constraint: Required Attribute (Section 3.3.2). Attribute \"" + name
-                        + "\" is required on element \"" + elementName + "\" but was not specified.");
-            }
-            if (def.defaultValue == null) {
                 continue;
             }
             if (validationEnabled && standalone && def.declaredExternally) {
@@ -6730,6 +6745,39 @@ class Scanner implements Locator2 {
             }
             handler.startAttribute(name, def.type, true, false);
             handler.attributeValueContent(CharBuffer.wrap(def.defaultValue), true);
+        }
+    }
+
+    /** How many missing required attributes of one element are named. */
+    private static final int MISSING_ATTRIBUTES_NAMED = 10;
+
+    /**
+     * VC "Required Attribute" (Section 3.3.2). The work is in proportion to
+     * the attributes given, not to those declared, which an element that
+     * gives none of them would otherwise pay for in full.
+     */
+    private void checkRequiredAttributes(String elementName, DTDModel.AttributeRules rules)
+            throws SAXException {
+        Map<String, DTDModel.AttDef> declared = dtdModel.getAttributes(elementName);
+        int missing = rules.required.size();
+        for (int i = 0; i < seenAttributeNameCount; i++) {
+            DTDModel.AttDef def = declared.get(seenAttributeNames[i]);
+            if (def != null && def.mode == DTDModel.Mode.REQUIRED) {
+                missing--;
+            }
+        }
+        int named = Math.min(missing, MISSING_ATTRIBUTES_NAMED);
+        for (int i = 0, n = 0; n < named; i++) {
+            String name = rules.required.get(i);
+            if (!wasAttributeSeen(name)) {
+                handler.error("Validity Constraint: Required Attribute (Section 3.3.2). Attribute \"" + name
+                        + "\" is required on element \"" + elementName + "\" but was not specified.");
+                n++;
+            }
+        }
+        if (missing > named) {
+            handler.error("Validity Constraint: Required Attribute (Section 3.3.2). " + (missing - named)
+                    + " more required attributes of element \"" + elementName + "\" were not specified.");
         }
     }
 
@@ -6932,7 +6980,7 @@ class Scanner implements Locator2 {
     private void checkEnumerationMembership(String elementName, String attrName, String type, String value)
             throws SAXException {
         DTDModel.AttDef def = attributeDefOf(elementName, attrName);
-        if (def == null || def.enumeration == null || def.enumeration.contains(value)) {
+        if (def == null || def.enumeration == null || def.isEnumerated(value)) {
             return;
         }
         handler.error("Validity Constraint: " + ("NOTATION".equals(type) ? "Notation Attributes" : "Enumeration")
@@ -6998,7 +7046,7 @@ class Scanner implements Locator2 {
                 break;
             case "ENUMERATION":
             case "NOTATION":
-                if (def.enumeration != null && !def.enumeration.contains(value)) {
+                if (def.enumeration != null && !def.isEnumerated(value)) {
                     handler.error("Validity Constraint: Attribute Default Legal (Section 3.3.2). Default value \""
                             + value + "\" of attribute \"" + attrName
                             + "\" is not one of its declared enumerated values.");

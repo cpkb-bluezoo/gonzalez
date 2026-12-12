@@ -187,26 +187,37 @@ class ContentModelValidator {
         
         // Mixed content: (#PCDATA | elem1 | elem2 | ...)*
         // Check if childName is in the list of allowed elements
-        for (ContentModel child : model.children) {
-            if (child.type == NodeType.ELEMENT && childName.equals(child.elementName)) {
-                return null; // Found it, valid
-            }
+        if (model.namesElement(childName)) {
+            return null;
         }
-        
-        // Build list of allowed elements for error message
+
+        // Name some of the allowed elements in the error message: naming
+        // all of a long list for each child would cost as their product
         StringBuilder allowed = new StringBuilder();
+        int named = 0;
+        int more = 0;
         for (ContentModel child : model.children) {
             if (child.type == NodeType.ELEMENT) {
-                if (allowed.length() > 0) {
+                if (named == ALLOWED_NAMED) {
+                    more++;
+                    continue;
+                }
+                if (named++ > 0) {
                     allowed.append(", ");
                 }
                 allowed.append(child.elementName);
             }
         }
-        
+        if (more > 0) {
+            allowed.append(" and ").append(more).append(" more");
+        }
+
         return "Element '" + childName + "' not allowed in content of '" + elementDecl.name + 
                "'. Allowed: " + allowed;
     }
+
+    /** How many allowed elements an error message names. */
+    private static final int ALLOWED_NAMED = 10;
     
     /**
      * Validates element content structure.
@@ -415,6 +426,21 @@ class ContentModelValidator {
     }
     
     /**
+     * Returns the furthest position reached by any of the alternatives that
+     * consumes children from {@code start}, or {@code best} if further.
+     */
+    private int longestMatch(List<ContentModel> alternatives, List<String> children,
+            int start, int best) {
+        for (ContentModel child : alternatives) {
+            MatchResult result = matchContentModel(child, children, start);
+            if (result.matched && result.position > best) {
+                best = result.position;
+            }
+        }
+        return best;
+    }
+
+    /**
      * Matches a choice (a | b | c).
      */
     private MatchResult matchChoice(ContentModel model, List<String> children, int start) {
@@ -430,14 +456,14 @@ class ContentModelValidator {
             boolean matchedAny = false;
             int bestPosition = position;
             
-            // Try each alternative in the choice
-            for (ContentModel child : model.children) {
-                MatchResult result = matchContentModel(child, children, position);
-                if (result.matched && result.position > position) {
-                    // This alternative matched and consumed children
-                    matchedAny = true;
-                    bestPosition = Math.max(bestPosition, result.position);
-                }
+            // Try each alternative that could consume the next child
+            if (position < children.size()) {
+                bestPosition = longestMatch(
+                        model.alternativesStartingWith(children.get(position)),
+                        children, position, bestPosition);
+                bestPosition = longestMatch(model.otherAlternatives(),
+                        children, position, bestPosition);
+                matchedAny = bestPosition > position;
             }
             
             if (!matchedAny) {
