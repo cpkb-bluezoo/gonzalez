@@ -785,8 +785,11 @@ public final class XMLWriterOutputHandler implements OutputHandler {
             writer.writeBoolean(value.asBoolean());
         } else if (value instanceof XPathNumber) {
             double d = value.asNumber();
+            if (Double.isNaN(d) || Double.isInfinite(d)) {
+                throw new IOException("SERE0020: JSON cannot represent " + value.asString());
+            }
             long longVal = (long) d;
-            if (d == longVal && !Double.isInfinite(d)) {
+            if (d == longVal) {
                 writer.writeNumber(longVal);
             } else {
                 writer.writeNumber(d);

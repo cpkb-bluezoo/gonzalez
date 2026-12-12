@@ -10,6 +10,10 @@
   To deploy to GitHub Packages:
     ant dist
     mvn deploy
+
+  The jsonparser version is set here and nowhere else: build.xml, the
+  benchmark scripts and the POMs published to Maven Central all read it
+  from this file, so that a Dependabot update of it reaches them.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -36,7 +40,16 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- The Ant-built jar to deploy -->
         <ant.jar>${basedir}/dist/gonzalez-${project.version}.jar</ant.jar>
+        <jsonparser.version>2.0.0</jsonparser.version>
     </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.bluezoo</groupId>
+            <artifactId>jsonparser</artifactId>
+            <version>${jsonparser.version}</version>
+        </dependency>
+    </dependencies>
 
     <build>
         <plugins>

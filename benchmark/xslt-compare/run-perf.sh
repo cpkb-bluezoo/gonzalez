@@ -22,7 +22,8 @@ for jar in "$SAXON_JAR" "$XMLRESOLVER_JAR" "$XMLRESOLVER_DATA_JAR"; do
     fi
 done
 
-JSONPARSER_JAR="${REPO_ROOT}/lib/jsonparser-1.3.jar"
+JSONPARSER_VERSION=$(sed -n 's:.*<jsonparser.version>\(.*\)</jsonparser.version>.*:\1:p' "${REPO_ROOT}/pom.xml")
+JSONPARSER_JAR="${REPO_ROOT}/lib/jsonparser-${JSONPARSER_VERSION}.jar"
 WORK="${REPO_ROOT}/benchmark/xslt-compare/classes"
 rm -rf "$WORK"
 mkdir -p "$WORK"

@@ -100,7 +100,8 @@ final class JsonFunctions {
                 }
             }
             try {
-                return JsonXmlConverter.jsonToXml(json, escape, duplicates);
+                return JsonXmlConverter.jsonToXml(json, escape, duplicates,
+                    context.getAccessPolicy().getMaxJsonDepth());
             } catch (org.xml.sax.SAXException e) {
                 throw new XPathException(e.getMessage());
             }

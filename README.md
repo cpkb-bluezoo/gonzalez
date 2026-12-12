@@ -262,8 +262,8 @@ official release.
 - **gonzalez-core** — Zero external dependencies.
 - **gonzalez-xslt** — Requires `gonzalez-core` and [**jsonparser**](https://github.com/cpkb-bluezoo/jsonparser) (org.bluezoo.json). The jsonparser
   library is used for XML-to-JSON and JSON-to-XML translation (`xml-to-json`, `json-to-xml`,
-  `parse-json`). The build downloads the jsonparser jar from [GitHub Releases](https://github.com/cpkb-bluezoo/jsonparser/releases)
-  via the `resolve-deps` target.
+  `parse-json`). The build downloads the jsonparser jar from Maven Central
+  via the `resolve-deps` target. Its version is set in `pom.xml`.
 
 For Java 9+, Gonzalez provides JPMS modules:
 

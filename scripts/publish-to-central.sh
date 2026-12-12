@@ -95,6 +95,14 @@ for pom in central/gonzalez-core-pom.xml central/gonzalez-xslt-pom.xml central/g
     fi
 done
 
+# The jsonparser version is set in the root pom.xml; the Central POMs have a
+# placeholder for it.
+JSONPARSER_VERSION=$(sed -n 's:.*<jsonparser.version>\(.*\)</jsonparser.version>.*:\1:p' pom.xml)
+if [ -z "$JSONPARSER_VERSION" ]; then
+    echo "error: no jsonparser.version property in pom.xml" >&2
+    exit 1
+fi
+
 PUBLISHING_TYPE="${PUBLISHING_TYPE:-AUTOMATIC}"
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
@@ -125,7 +133,8 @@ for entry in "${ARTIFACTS[@]}"; do
     BUNDLE_DIR="$WORKDIR/bundle/org/bluezoo/$ARTIFACT_ID/$VERSION"
     mkdir -p "$BUNDLE_DIR"
 
-    cp "$POM_FILE" "$BUNDLE_DIR/$ARTIFACT_ID-$VERSION.pom"
+    sed "s/@jsonparser.version@/$JSONPARSER_VERSION/g" "$POM_FILE" \
+        > "$BUNDLE_DIR/$ARTIFACT_ID-$VERSION.pom"
     cp "dist/$ARTIFACT_ID-$VERSION.jar" "$BUNDLE_DIR/"
     cp "dist/$ARTIFACT_ID-$VERSION-sources.jar" "$BUNDLE_DIR/"
     cp "$SHARED_JAVADOC_JAR" "$BUNDLE_DIR/$ARTIFACT_ID-$VERSION-javadoc.jar"

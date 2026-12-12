@@ -1,0 +1,14 @@
+# Opens a pull request when jsonparser has a new release. The version is the
+# jsonparser.version property of pom.xml, which the Ant build and the
+# publishing scripts read, so merging the pull request updates them all.
+version: 2
+updates:
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    allow:
+      - dependency-name: "org.bluezoo:jsonparser"
+    commit-message:
+      prefix: "build"
+      include: "scope"

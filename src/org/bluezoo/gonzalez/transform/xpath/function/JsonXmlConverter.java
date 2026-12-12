@@ -78,10 +78,13 @@ final class JsonXmlConverter {
      * @param json the JSON text to parse
      * @param escape if true, backslash-escaped characters are preserved
      * @param duplicates handling mode: "use-first", "use-last", or "reject"
+     * @param maxDepth how deeply arrays and objects may nest; zero or less
+     *        for no limit
      * @return a document node containing the XML representation
      * @throws SAXException wrapping FOJS0001 if the JSON is invalid
      */
-    static XPathValue jsonToXml(String json, boolean escape, String duplicates) throws SAXException {
+    static XPathValue jsonToXml(String json, boolean escape, String duplicates, int maxDepth)
+            throws SAXException {
         SAXEventBuffer buffer = new SAXEventBuffer();
         try {
             buffer.startDocument();
@@ -90,6 +93,9 @@ final class JsonXmlConverter {
             JsonToSaxHandler handler = new JsonToSaxHandler(buffer, duplicates);
             JSONParser parser = new JSONParser();
             parser.setContentHandler(handler);
+            parser.setMaxNestingDepth(maxDepth);
+            // the text is in memory already, so a long key costs no more
+            parser.setMaxNameLength(0);
 
             byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
             ByteBuffer data = ByteBuffer.wrap(bytes);
@@ -513,6 +519,7 @@ final class JsonXmlConverter {
         private final String duplicates;
         private final Deque<Boolean> inObject = new ArrayDeque<Boolean>();
         private final Deque<Set<String>> seenKeys = new ArrayDeque<Set<String>>();
+        private final StringBuilder string = new StringBuilder();
         private String pendingKey;
         private int skipDepth;
 
@@ -618,14 +625,26 @@ final class JsonXmlConverter {
         }
 
         @Override
-        public void stringValue(String value) throws JSONException {
+        public void startStringValue() throws JSONException {
+            string.setLength(0);
+        }
+
+        @Override
+        public void stringValueContent(CharSequence content) throws JSONException {
+            if (!isSkipping()) {
+                string.append(content);
+            }
+        }
+
+        @Override
+        public void endStringValue() throws JSONException {
             if (isSkipping()) {
                 if (skipDepth == 1) {
                     skipDepth = 0;
                 }
                 return;
             }
-            emitSimpleElement("string", value);
+            emitSimpleElement("string", string.toString());
         }
 
         @Override

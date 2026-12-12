@@ -36,6 +36,14 @@ All notable changes to Gonzalez will be documented in this file.
   transformer factory attribute described in SECURE-CONFIGURATION.md. Input
   beyond a limit is rejected with a fatal error.
 
+- **jsonparser 2.0.0** (was 1.3). Its release changes the API, so the XSLT
+  module no longer runs with 1.3. `json-to-xml()` now follows the same
+  nesting limit as `parse-json()`, and rejects a number of more than 1000
+  characters.
+
+- **JSON output no longer writes `NaN` or `Infinity`,** which are not JSON.
+  `serialize()` and the `json` output method now raise SERE0020.
+
 ### Added
 
 - **A limit on the total size of entity expansions.** The limit on the number

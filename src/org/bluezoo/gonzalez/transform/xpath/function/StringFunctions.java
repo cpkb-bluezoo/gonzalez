@@ -1167,6 +1167,8 @@ public final class StringFunctions {
                 serializeJsonValue(arg, writer);
                 writer.close();
                 return XPathString.of(baos.toString("UTF-8"));
+            } catch (XPathException e) {
+                throw e;
             } catch (Exception e) {
                 throw new XPathException("Error serializing value as JSON: " + e.getMessage());
             }
@@ -1193,8 +1195,11 @@ public final class StringFunctions {
                 writer.writeBoolean(value.asBoolean());
             } else if (value instanceof XPathNumber) {
                 double d = value.asNumber();
+                if (Double.isNaN(d) || Double.isInfinite(d)) {
+                    throw new XPathException("SERE0020: JSON cannot represent " + value.asString());
+                }
                 long longVal = (long) d;
-                if (d == longVal && !Double.isInfinite(d)) {
+                if (d == longVal) {
                     writer.writeNumber(longVal);
                 } else {
                     writer.writeNumber(d);

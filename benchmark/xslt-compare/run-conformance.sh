@@ -21,7 +21,8 @@ XMLRESOLVER_VERSION=5.3.3
 SAXON_JAR="${REPO_ROOT}/lib/Saxon-HE-${SAXON_VERSION}.jar"
 XMLRESOLVER_JAR="${REPO_ROOT}/lib/xmlresolver-${XMLRESOLVER_VERSION}.jar"
 XMLRESOLVER_DATA_JAR="${REPO_ROOT}/lib/xmlresolver-${XMLRESOLVER_VERSION}-data.jar"
-JSONPARSER_JAR="${REPO_ROOT}/lib/jsonparser-1.3.jar"
+JSONPARSER_VERSION=$(sed -n 's:.*<jsonparser.version>\(.*\)</jsonparser.version>.*:\1:p' "${REPO_ROOT}/pom.xml")
+JSONPARSER_JAR="${REPO_ROOT}/lib/jsonparser-${JSONPARSER_VERSION}.jar"
 
 echo "Downloading Saxon-HE (skipexisting) and building Gonzalez..."
 ant -q download-saxon build
