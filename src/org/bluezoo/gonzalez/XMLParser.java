@@ -74,8 +74,11 @@ import org.xml.sax.SAXException;
  * ({@link #setMaxElementDepth}), how long a name is
  * ({@link #setMaxNameLength}) and how many attributes one element has
  * ({@link #setMaxAttributesPerElement}), alongside the limit on entity
- * expansion ({@link #setEntityExpansionLimit}). A document that exceeds
- * one is rejected with a fatal error at the point where it does so.
+ * expansion ({@link #setEntityExpansionLimit}). What it follows by
+ * recursion is bounded too: how deeply entities refer to one another
+ * ({@link #setMaxEntityDepth}) and how deeply content model groups and
+ * conditional sections nest ({@link #setMaxDeclarationDepth}). A document
+ * that exceeds one is rejected with a fatal error at the point where it does so.
  * Each has a default suited to untrusted input, and zero or a negative
  * value removes it. Text, attribute values, comments and processing
  * instruction data need no limit: they are passed to the handler in
@@ -143,6 +146,8 @@ public final class XMLParser {
     private String accessExternalDTD = "";
     private int entityExpansionLimit = ScannerSettings.DEFAULT_EXPANSION_LIMIT;
     private int maxElementDepth = ScannerSettings.DEFAULT_MAX_ELEMENT_DEPTH;
+    private int maxEntityDepth = ScannerSettings.DEFAULT_MAX_ENTITY_DEPTH;
+    private int maxDeclarationDepth = ScannerSettings.DEFAULT_MAX_DECLARATION_DEPTH;
     private int maxNameLength = ScannerSettings.DEFAULT_MAX_NAME_LENGTH;
     private int scanBufferSize = ScannerStorage.DEFAULT_SCAN_BUFFER;
     private int decodeBufferSize = ScannerStorage.DEFAULT_DECODE_BUFFER;
@@ -503,6 +508,49 @@ public final class XMLParser {
      */
     public void setMaxElementDepth(int maxElementDepth) {
         this.maxElementDepth = maxElementDepth;
+    }
+
+    /**
+     * Returns how deeply entities may refer to one another.
+     *
+     * @return the limit; zero or negative means unlimited
+     */
+    public int getMaxEntityDepth() {
+        return maxEntityDepth;
+    }
+
+    /**
+     * Sets how deeply entities may refer to one another: a reference to an
+     * entity whose replacement text refers to none is at depth 1. It applies
+     * to general and to parameter entities. The parser follows such a chain
+     * by recursion, so a large value can exhaust the stack of the calling
+     * thread. Zero or a negative value means unlimited.
+     *
+     * @param maxEntityDepth the limit, or zero for none
+     */
+    public void setMaxEntityDepth(int maxEntityDepth) {
+        this.maxEntityDepth = maxEntityDepth;
+    }
+
+    /**
+     * Returns how deeply the parts of a declaration may nest.
+     *
+     * @return the limit; zero or negative means unlimited
+     */
+    public int getMaxDeclarationDepth() {
+        return maxDeclarationDepth;
+    }
+
+    /**
+     * Sets how deeply the groups of a content model, and the conditional
+     * sections of a DTD, may nest. Both are followed by recursion, so a
+     * large value can exhaust the stack of the calling thread. Zero or a
+     * negative value means unlimited.
+     *
+     * @param maxDeclarationDepth the limit, or zero for none
+     */
+    public void setMaxDeclarationDepth(int maxDeclarationDepth) {
+        this.maxDeclarationDepth = maxDeclarationDepth;
     }
 
     /**
@@ -1066,7 +1114,8 @@ public final class XMLParser {
         ScannerSettings settings = new ScannerSettings(externalGeneralEntities,
                 externalParameterEntities, disallowDoctypeDecl, resolveDTDURIs,
                 accessExternalDTD, entityExpansionLimit, maxElementDepth, maxNameLength,
-                maxAttributesPerElement, totalEntitySizeLimit);
+                maxAttributesPerElement, totalEntitySizeLimit, maxEntityDepth,
+                maxDeclarationDepth);
         if (storage == null || !storage.hasSizes(scanBufferSize, decodeBufferSize, nameTableSize)) {
             storage = new ScannerStorage(scanBufferSize, decodeBufferSize, nameTableSize);
         }

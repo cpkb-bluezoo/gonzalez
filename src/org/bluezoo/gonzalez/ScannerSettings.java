@@ -50,6 +50,21 @@ final class ScannerSettings {
     static final int DEFAULT_TOTAL_ENTITY_SIZE_LIMIT = 50000000;
 
     /**
+     * Default limit on how deeply entities may refer to one another. Each
+     * level of general or parameter entity expansion is a level of
+     * recursion, and 64 is far beyond what document type definitions use
+     * while staying well within the smallest of thread stacks.
+     */
+    static final int DEFAULT_MAX_ENTITY_DEPTH = 64;
+
+    /**
+     * Default limit on how deeply content model groups, and conditional
+     * sections, may nest. Each is parsed, and a content model validated, by
+     * recursion.
+     */
+    static final int DEFAULT_MAX_DECLARATION_DEPTH = 256;
+
+    /**
      * Default limit on how deeply elements may nest. The stack of open
      * element names is the one structure well-formedness checking cannot
      * do without, so this is what bounds it. The JDK had no such limit
@@ -80,7 +95,7 @@ final class ScannerSettings {
      * effectively unlimited entity expansion budget, and no other limits.
      */
     static final ScannerSettings PERMISSIVE =
-            new ScannerSettings(true, true, false, true, "all", Integer.MAX_VALUE, 0, 0, 0, 0);
+            new ScannerSettings(true, true, false, true, "all", Integer.MAX_VALUE, 0, 0, 0, 0, 0, 0);
 
     /** Whether external general entities may be fetched and included. */
     final boolean externalGeneralEntities;
@@ -109,6 +124,13 @@ final class ScannerSettings {
      *  document. */
     final int totalEntitySizeLimit;
 
+    /** Maximum number of entities that may be being expanded at once. */
+    final int maxEntityDepth;
+
+    /** Maximum nesting of content model groups, and of conditional
+     *  sections. */
+    final int maxDeclarationDepth;
+
     /** Maximum number of elements that may be open at once. */
     final int maxElementDepth;
 
@@ -123,7 +145,8 @@ final class ScannerSettings {
     ScannerSettings(boolean externalGeneralEntities, boolean externalParameterEntities,
             boolean disallowDoctypeDecl, boolean resolveDTDURIs, String accessExternalDTD,
             int entityExpansionLimit, int maxElementDepth, int maxNameLength,
-            int maxAttributesPerElement, int totalEntitySizeLimit) {
+            int maxAttributesPerElement, int totalEntitySizeLimit,
+            int maxEntityDepth, int maxDeclarationDepth) {
         this.externalGeneralEntities = externalGeneralEntities;
         this.externalParameterEntities = externalParameterEntities;
         this.disallowDoctypeDecl = disallowDoctypeDecl;
@@ -131,6 +154,8 @@ final class ScannerSettings {
         this.accessExternalDTD = (accessExternalDTD != null) ? accessExternalDTD : "";
         this.entityExpansionLimit = entityExpansionLimit;
         this.totalEntitySizeLimit = totalEntitySizeLimit;
+        this.maxEntityDepth = maxEntityDepth;
+        this.maxDeclarationDepth = maxDeclarationDepth;
         this.maxElementDepth = maxElementDepth;
         this.maxNameLength = maxNameLength;
         this.maxAttributesPerElement = maxAttributesPerElement;

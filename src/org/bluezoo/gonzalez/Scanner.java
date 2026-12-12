@@ -658,6 +658,24 @@ class Scanner implements Locator2 {
         }
     }
 
+    /** Checks that one more entity may be expanded inside those in
+     *  {@code open}, against {@link ScannerSettings#maxEntityDepth}. */
+    private void checkEntityDepth(int open) throws SAXException {
+        int depthLimit = settings.maxEntityDepth;
+        if (depthLimit > 0 && open >= depthLimit) {
+            throw handler.fatalError("Entity nesting limit (" + depthLimit + ") exceeded");
+        }
+    }
+
+    /** Checks the depth of a content model group or conditional section
+     *  against {@link ScannerSettings#maxDeclarationDepth}. */
+    private void checkDeclarationDepth(int depth) throws SAXException {
+        int depthLimit = settings.maxDeclarationDepth;
+        if (depthLimit > 0 && depth > depthLimit) {
+            throw handler.fatalError("Declaration nesting limit (" + depthLimit + ") exceeded");
+        }
+    }
+
     /** Counts the replacement text of one expansion against {@link
      *  ScannerSettings#totalEntitySizeLimit}. */
     private void checkTotalEntitySizeLimit(int length) throws SAXException {
@@ -4402,7 +4420,7 @@ class Scanner implements Locator2 {
                 // reject it, not just a validating one.
                 cmPos = modelStart;
                 cmEnd = p;
-                model = parseContentModelGroup(true);
+                model = parseContentModelGroup(true, 1);
             }
         }
 
@@ -4481,7 +4499,7 @@ class Scanner implements Locator2 {
      *  discipline {@link #pos} uses for the rest of this class, {@link
      *  #cmEnd} playing {@link #limit}'s role (a fixed bound, not itself
      *  advanced). */
-    private ElementDeclaration.ContentModel parseContentModelParticle() throws SAXException {
+    private ElementDeclaration.ContentModel parseContentModelParticle(int depth) throws SAXException {
         cmPos = skipCmWhitespace(cmPos);
         if (cmPos < cmEnd && buf[cmPos] == '(') {
             // false: a cp's own nested group is always element content
@@ -4489,7 +4507,7 @@ class Scanner implements Locator2 {
             // legal only as an ELEMENT declaration's own outermost group,
             // never nested inside another one (cp ::= (Name | choice |
             // seq) ...; Mixed is not itself a cp production).
-            return parseContentModelGroup(false);
+            return parseContentModelGroup(false, depth + 1);
         }
         int nameStart = cmPos;
         while (cmPos < cmEnd && isNameChar(buf[cmPos])) {
@@ -4523,7 +4541,9 @@ class Scanner implements Locator2 {
      * paren - it only ever reads up to whichever comes first, its own
      * matching ')' or {@link #cmEnd}).
      */
-    private ElementDeclaration.ContentModel parseContentModelGroup(boolean allowMixed) throws SAXException {
+    private ElementDeclaration.ContentModel parseContentModelGroup(boolean allowMixed, int depth)
+            throws SAXException {
+        checkDeclarationDepth(depth);
         cmPos++; // consume '('
         {
             cmPos = skipCmWhitespace(cmPos);
@@ -4599,7 +4619,7 @@ class Scanner implements Locator2 {
             }
 
             ArrayList<ElementDeclaration.ContentModel> children = new ArrayList<ElementDeclaration.ContentModel>();
-            children.add(parseContentModelParticle());
+            children.add(parseContentModelParticle(depth));
             cmPos = skipCmWhitespace(cmPos);
             char separator = 0;
             while (cmPos < cmEnd && (buf[cmPos] == ',' || buf[cmPos] == '|')) {
@@ -4612,7 +4632,7 @@ class Scanner implements Locator2 {
                 }
                 cmPos++;
                 cmPos = skipCmWhitespace(cmPos);
-                children.add(parseContentModelParticle());
+                children.add(parseContentModelParticle(depth));
                 cmPos = skipCmWhitespace(cmPos);
             }
             if (cmPos >= cmEnd || buf[cmPos] != ')') {
@@ -5548,6 +5568,7 @@ class Scanner implements Locator2 {
         // fetched, which is both what its own relative references resolve
         // against and what the locator reports while it is being scanned.
         String entityBaseSystemId = externalIds != null ? lastResolvedSystemId : null;
+        checkEntityDepth(entityExpansionStack.size());
         entityExpansionStack.add(name);
         char[] savedBuf = buf;
         int savedPos = pos;
@@ -5629,6 +5650,7 @@ class Scanner implements Locator2 {
         }
         String replacement = generalEntities.get(name);
         checkTotalEntitySizeLimit(replacement.length());
+        checkEntityDepth(entityExpansionStack.size());
         entityExpansionStack.add(name);
         try {
             char[] rbuf = replacement.toCharArray();
@@ -6206,12 +6228,20 @@ class Scanner implements Locator2 {
         boolean openerFromSplice = pos < lastSpliceEnd;
         pos++;
         if (include) {
-            parseMarkupDeclSeq(true, openerFromSplice, pendingEntities, pendingExternalNames, pendingParamEntities,
-                    pendingParamExternalNames);
+            checkDeclarationDepth(++conditionalSectionDepth);
+            try {
+                parseMarkupDeclSeq(true, openerFromSplice, pendingEntities, pendingExternalNames,
+                        pendingParamEntities, pendingParamExternalNames);
+            } finally {
+                conditionalSectionDepth--;
+            }
         } else {
             skipIgnoredSection();
         }
     }
+
+    /** How many INCLUDE sections are being parsed, one inside another. */
+    private int conditionalSectionDepth;
 
     /**
      * Skips an IGNORE conditional section's content from {@link #pos} (just
@@ -6287,6 +6317,7 @@ class Scanner implements Locator2 {
             throw handler.fatalError("Recursive parameter entity reference: %" + name + ";");
         }
         checkEntityExpansionLimit();
+        checkEntityDepth(parameterEntityExpansionStack.size());
         parameterEntityExpansionStack.add(name);
         char[] savedBuf = buf;
         int savedLimit = limit;

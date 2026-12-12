@@ -26,6 +26,16 @@ All notable changes to Gonzalez will be documented in this file.
   `xsl:result-document`. Environment variables are visible only when secure
   processing is turned off.
 
+- **Deeply nested input no longer exhausts the stack.** A few kilobytes of
+  nested content model groups, conditional sections, chained general or
+  parameter entities, or JSON given to `parse-json()` ended in a
+  `StackOverflowError`. Each is now limited: entities may refer to one another
+  64 deep, declarations may nest 256 deep, and JSON 256 deep. The first two
+  are settings (`XMLParser.setMaxEntityDepth`,
+  `XMLParser.setMaxDeclarationDepth`, and the properties described in
+  SECURE-CONFIGURATION.md). A document beyond a limit is rejected with a fatal
+  error.
+
 ### Added
 
 - **A limit on the total size of entity expansions.** The limit on the number

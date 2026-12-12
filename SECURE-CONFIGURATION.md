@@ -111,6 +111,28 @@ to 50,000,000 characters by default. Adjust it with
 property; zero removes the limit. Where documents have no business carrying a
 DTD, refusing one with `disallow-doctype-decl` is safer than either limit.
 
+## Nesting Limits
+
+Some of what the parser reads it follows by recursion, and input nested deeply
+enough would exhaust the stack of the calling thread, which surfaces as a
+`StackOverflowError` rather than a `SAXException`. Two limits prevent that:
+
+| Property, under `http://www.nongnu.org/gonzalez/properties/` | Default | Limits |
+|---|---|---|
+| `max-entity-depth` | 64 | Entities referring to entities, general or parameter |
+| `max-declaration-depth` | 256 | Nested groups in a content model, and nested conditional sections |
+
+Raise them only for documents you trust, or on threads given a larger stack.
+They are also `XMLParser.setMaxEntityDepth` and `setMaxDeclarationDepth`.
+
+In XSLT, `parse-json()` accepts arrays and objects nested up to 256 deep.
+
+The transformer processes a document tree by recursion too, and no limit of
+its own covers that. A stylesheet that walks an untrusted document can exhaust
+a small stack well within the default element depth of 1000. Either run the
+transformation on a thread with a larger stack, or pass the document in a
+`SAXSource` with a parser whose `jdk.xml.maxElementDepth` is lower.
+
 ## Structural Limits
 
 Text, attribute values, comments and processing instruction data are passed
@@ -193,4 +215,3 @@ smaller one is refused.
 A parser that is made for one document and discarded allocates these buffers
 for that document. To parse many documents, keep the parser and call `reset()`
 between them.
-

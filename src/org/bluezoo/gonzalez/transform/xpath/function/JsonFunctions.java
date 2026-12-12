@@ -295,8 +295,13 @@ final class JsonFunctions {
      * Recursive-descent JSON parser producing XDM maps, arrays, and atomic values.
      */
     private static class JsonParser {
+        /** How deeply arrays and objects may nest; each level is a level
+         *  of recursion, here and in what is done with the result. */
+        private static final int MAX_DEPTH = 256;
+
         private final String input;
         private int pos;
+        private int depth;
 
         JsonParser(String input) {
             this.input = input;
@@ -309,11 +314,14 @@ final class JsonFunctions {
                 throw new XPathException("FOJS0001: Unexpected end of JSON input");
             }
             char c = input.charAt(pos);
-            if (c == '{') {
-                return parseObject();
-            }
-            if (c == '[') {
-                return parseArray();
+            if (c == '{' || c == '[') {
+                if (++depth > MAX_DEPTH) {
+                    throw new XPathException("FOJS0001: JSON nesting limit (" + MAX_DEPTH
+                        + ") exceeded");
+                }
+                XPathValue value = (c == '{') ? parseObject() : parseArray();
+                depth--;
+                return value;
             }
             if (c == '"') {
                 return XPathString.of(parseString());

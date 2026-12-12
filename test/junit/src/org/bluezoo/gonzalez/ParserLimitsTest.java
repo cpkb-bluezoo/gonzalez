@@ -27,6 +27,7 @@ import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXNotRecognizedException;
 import org.xml.sax.SAXNotSupportedException;
+import org.xml.sax.ext.DefaultHandler2;
 import org.xml.sax.helpers.DefaultHandler;
 
 import static org.junit.Assert.assertEquals;
@@ -34,9 +35,10 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * Tests the parser's limits: the total size of entity expansions, and those
- * that bound what it must remember, which are element depth, name length and
- * attributes per element. Each is tested at the
+ * Tests the parser's limits: the total size of entity expansions, those that
+ * bound how deeply it recurses, which are entity depth and declaration depth,
+ * and those that bound what it must remember, which are element depth, name
+ * length and attributes per element. Each is tested at the
  * limit (accepted) and one beyond it (rejected), through the typed
  * settings of {@link XMLParser} and through the JDK property names that
  * {@link Parser} maps onto them.
@@ -136,6 +138,199 @@ public class ParserLimitsTest {
     @Test
     public void testTotalEntitySizeUnlimited() throws Exception {
         saxAccept(limitedTo(0), withEntity(100000, references(501)));
+    }
+
+    // ===== Entity and declaration depth =====
+
+    private static final String ENTITY_DEPTH = "Entity nesting limit";
+    private static final String DECLARATION_DEPTH = "Declaration nesting limit";
+
+    private static final String PROPERTIES = "http://www.nongnu.org/gonzalez/properties/";
+
+    /** A chain of {@code depth} general entities, referenced by the body. */
+    private static String entityChain(int depth, String declarations, String body) {
+        StringBuilder sb = new StringBuilder("<!DOCTYPE r [<!ENTITY e1 \"x\">");
+        for (int i = 2; i <= depth; i++) {
+            sb.append("<!ENTITY e").append(i).append(" \"&e").append(i - 1).append(";\">");
+        }
+        String last = "&e" + depth + ";";
+        sb.append(declarations.replace("REF", last)).append("]>");
+        return sb.append(body.replace("REF", last)).toString();
+    }
+
+    /** A chain of {@code depth} parameter entities. */
+    private static String parameterChain(int depth) {
+        StringBuilder sb = new StringBuilder("<!DOCTYPE r [<!ENTITY % p1 \"<!ELEMENT r ANY>\">");
+        for (int i = 2; i <= depth; i++) {
+            sb.append("<!ENTITY % p").append(i).append(" \"&#37;p").append(i - 1).append(";\">");
+        }
+        return sb.append("%p").append(depth).append(";]><r/>").toString();
+    }
+
+    /** Every way a chain of general entities is followed, and the other. */
+    private static String[] entityDocuments(int depth) {
+        return new String[] {
+            entityChain(depth, "", "<r>REF</r>"),
+            entityChain(depth, "", "<r a=\"REF\"/>"),
+            entityChain(depth, "<!ATTLIST r a CDATA \"REF\">", "<r/>"),
+            parameterChain(depth),
+        };
+    }
+
+    /** A content model of {@code depth} groups, one inside the next. */
+    private static String groups(int depth) {
+        StringBuilder open = new StringBuilder(depth);
+        StringBuilder close = new StringBuilder(depth);
+        for (int i = 0; i < depth; i++) {
+            open.append('(');
+            close.append(')');
+        }
+        return "<!DOCTYPE r [<!ELEMENT r " + open + "a" + close + "><!ELEMENT a EMPTY>]><r><a/></r>";
+    }
+
+    /** An external subset of {@code depth} sections, one inside the next. */
+    private static String sections(int depth) {
+        StringBuilder open = new StringBuilder(depth * 11);
+        StringBuilder close = new StringBuilder(depth * 3);
+        for (int i = 0; i < depth; i++) {
+            open.append("<![INCLUDE[");
+            close.append("]]>");
+        }
+        return open + "<!ELEMENT r ANY>" + close;
+    }
+
+    private static Parser withExternalSubset(final String subset) throws Exception {
+        Parser parser = new Parser();
+        parser.setProperty("http://javax.xml.XMLConstants/property/accessExternalDTD", "all");
+        parser.setFeature("http://xml.org/sax/features/external-parameter-entities", true);
+        parser.setEntityResolver(new DefaultHandler2() {
+            @Override
+            public InputSource resolveEntity(String name, String publicId,
+                    String baseURI, String systemId) {
+                return new InputSource(new ByteArrayInputStream(
+                        subset.getBytes(StandardCharsets.UTF_8)));
+            }
+        });
+        return parser;
+    }
+
+    private static final String EXTERNAL = "<!DOCTYPE r SYSTEM \"r.dtd\"><r/>";
+
+    /**
+     * The point of these limits: input a few thousand levels deep must be
+     * rejected with a SAXException, and not exhaust the stack of a thread
+     * with less of it than the usual.
+     */
+    @Test
+    public void testDeepInputDoesNotExhaustTheStack() throws Throwable {
+        onSmallStack(new Case() {
+            @Override
+            public void run() throws Exception {
+                for (String document : entityDocuments(5000)) {
+                    saxReject(new Parser(), document, ENTITY_DEPTH);
+                }
+                saxReject(new Parser(), groups(20000), DECLARATION_DEPTH);
+                saxReject(withExternalSubset(sections(20000)), EXTERNAL, DECLARATION_DEPTH);
+            }
+        });
+    }
+
+    /** What the defaults allow must itself fit on that stack. */
+    @Test
+    public void testDefaultEntityAndDeclarationDepth() throws Throwable {
+        onSmallStack(new Case() {
+            @Override
+            public void run() throws Exception {
+                for (String document : entityDocuments(64)) {
+                    saxAccept(new Parser(), document);
+                }
+                for (String document : entityDocuments(65)) {
+                    saxReject(new Parser(), document, ENTITY_DEPTH);
+                }
+                Parser validating = new Parser();
+                validating.setFeature("http://xml.org/sax/features/validation", true);
+                saxAccept(validating, groups(256));
+                saxReject(new Parser(), groups(257), DECLARATION_DEPTH);
+                saxAccept(withExternalSubset(sections(256)), EXTERNAL);
+                saxReject(withExternalSubset(sections(257)), EXTERNAL, DECLARATION_DEPTH);
+            }
+        });
+    }
+
+    @Test
+    public void testEntityDepthProperty() throws Exception {
+        String name = PROPERTIES + "max-entity-depth";
+        for (String document : entityDocuments(4)) {
+            Parser parser = new Parser();
+            parser.setProperty(name, Integer.valueOf(3));
+            assertEquals(Integer.valueOf(3), parser.getProperty(name));
+            saxReject(parser, document, ENTITY_DEPTH);
+        }
+        for (String document : entityDocuments(3)) {
+            Parser parser = new Parser();
+            parser.setProperty(name, "3");
+            saxAccept(parser, document);
+        }
+        Parser unlimited = new Parser();
+        unlimited.setProperty(name, Integer.valueOf(0));
+        saxAccept(unlimited, entityDocuments(100)[0]);
+    }
+
+    /** Depth is not the number of references: siblings do not add up. */
+    @Test
+    public void testEntityDepthIsNotACount() throws Exception {
+        Parser parser = new Parser();
+        parser.setProperty(PROPERTIES + "max-entity-depth", Integer.valueOf(2));
+        saxAccept(parser, entityChain(2, "", "<r a=\"REFREFREF\">REFREFREF</r>"));
+    }
+
+    @Test
+    public void testDeclarationDepthProperty() throws Exception {
+        String name = PROPERTIES + "max-declaration-depth";
+        Parser parser = new Parser();
+        parser.setProperty(name, Integer.valueOf(3));
+        assertEquals(Integer.valueOf(3), parser.getProperty(name));
+        saxReject(parser, groups(4), DECLARATION_DEPTH);
+
+        parser = new Parser();
+        parser.setProperty(name, "3");
+        saxAccept(parser, groups(3));
+
+        parser = withExternalSubset(sections(4));
+        parser.setProperty(name, Integer.valueOf(3));
+        saxReject(parser, EXTERNAL, DECLARATION_DEPTH);
+
+        // Sections and groups that follow one another do not add up.
+        parser = withExternalSubset(sections(3) + "<!ELEMENT a (((b)),((b)))>" + sections(3));
+        parser.setProperty(name, Integer.valueOf(3));
+        saxAccept(parser, EXTERNAL);
+
+        parser = new Parser();
+        parser.setProperty(name, Integer.valueOf(0));
+        saxAccept(parser, groups(1000));
+    }
+
+    private interface Case {
+        void run() throws Exception;
+    }
+
+    private static void onSmallStack(final Case test) throws Throwable {
+        final Throwable[] thrown = new Throwable[1];
+        Thread thread = new Thread(null, new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    test.run();
+                } catch (Throwable t) {
+                    thrown[0] = t;
+                }
+            }
+        }, "small-stack", 512 * 1024);
+        thread.start();
+        thread.join();
+        if (thrown[0] != null) {
+            throw thrown[0];
+        }
     }
 
     // ===== Element depth =====

@@ -747,6 +747,15 @@ public class Parser implements XMLReader, PSVIProvider {
      *     <td>{@link Integer}</td>
      *     <td>Maximum entity expansions per document; 64,000 by default and
      *     zero for unlimited</td></tr>
+     * <tr><td>{@code http://www.nongnu.org/gonzalez/properties/max-entity-depth}</td>
+     *     <td>{@link Integer}</td>
+     *     <td>How deeply entities may refer to one another; 64 by default.
+     *     See {@link XMLParser#setMaxEntityDepth}</td></tr>
+     * <tr><td>{@code http://www.nongnu.org/gonzalez/properties/max-declaration-depth}</td>
+     *     <td>{@link Integer}</td>
+     *     <td>How deeply content model groups and conditional sections may
+     *     nest; 256 by default. See
+     *     {@link XMLParser#setMaxDeclarationDepth}</td></tr>
      * <tr><td>{@code http://www.nongnu.org/gonzalez/properties/scan-buffer-size}</td>
      *     <td>{@link Integer}</td>
      *     <td>Size of the scan buffer in characters; 8192 by default. See
@@ -813,6 +822,10 @@ public class Parser implements XMLReader, PSVIProvider {
         }
         if (name != null && name.startsWith(MEMORY_PROPERTY_PREFIX)) {
             switch (name.substring(MEMORY_PROPERTY_PREFIX.length())) {
+                case "max-entity-depth":
+                    return core.getMaxEntityDepth();
+                case "max-declaration-depth":
+                    return core.getMaxDeclarationDepth();
                 case "scan-buffer-size":
                     return core.getScanBufferSize();
                 case "decode-buffer-size":
@@ -962,6 +975,14 @@ public class Parser implements XMLReader, PSVIProvider {
         }
         if (name != null && name.startsWith(MEMORY_PROPERTY_PREFIX)) {
             String which = name.substring(MEMORY_PROPERTY_PREFIX.length());
+            if ("max-entity-depth".equals(which)) {
+                core.setMaxEntityDepth(limitValue(name, value));
+                return;
+            }
+            if ("max-declaration-depth".equals(which)) {
+                core.setMaxDeclarationDepth(limitValue(name, value));
+                return;
+            }
             if ("scan-buffer-size".equals(which) || "decode-buffer-size".equals(which)
                     || "name-table-size".equals(which) || "input-buffer-size".equals(which)) {
                 int size = limitValue(name, value);
