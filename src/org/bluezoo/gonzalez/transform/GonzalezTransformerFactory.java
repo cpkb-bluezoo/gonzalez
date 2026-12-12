@@ -182,6 +182,8 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
             return templates;
         } catch (SAXException | IOException e) {
             throw new TransformerConfigurationException("Failed to compile stylesheet", e);
+        } catch (StackOverflowError e) {
+            throw new TransformerConfigurationException(GonzalezTransformer.TOO_DEEP, e);
         }
     }
 

@@ -357,6 +357,11 @@ public class GonzalezTransformHandler extends DefaultHandler
             executeTransformation();
         } catch (Exception e) {
             throw new SAXException("Transformation error", e);
+        } catch (StackOverflowError e) {
+            // By here the stack has unwound, so there is room to report it
+            SAXException failure = new SAXException(GonzalezTransformer.TOO_DEEP);
+            failure.initCause(e);
+            throw failure;
         }
     }
 

@@ -83,6 +83,16 @@ import java.util.Set;
  */
 public class GonzalezTransformer extends Transformer {
 
+    /**
+     * What is reported when the recursion that compiling or running a
+     * stylesheet takes outgrows the stack of the calling thread. How deep it
+     * can go depends on that stack, so there is no one limit to give.
+     */
+    static final String TOO_DEEP = "Templates, functions or expressions are nested too deeply "
+            + "for the stack of this thread. Either the stylesheet recurses without end, or it "
+            + "needs a larger stack (the -Xss option, or a Thread created with a larger stack size)";
+
+
     /** The compiled XSLT stylesheet, or null for identity transform. */
     private final CompiledStylesheet stylesheet;
     
@@ -164,6 +174,8 @@ public class GonzalezTransformer extends Transformer {
             }
         } catch (SAXException | IOException e) {
             throw new TransformerException(e);
+        } catch (StackOverflowError e) {
+            throw new TransformerException(TOO_DEEP, e);
         }
     }
 

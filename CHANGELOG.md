@@ -60,6 +60,13 @@ All notable changes to Gonzalez will be documented in this file.
   64 places in it (`max-content-model-ambiguity`); beyond that the document is
   rejected. The wording of the error messages has changed.
 
+- **XSLT recursion that outgrows the stack is reported as an exception.** An
+  identity transform of a document a few hundred elements deep on a small
+  thread stack, a stylesheet that recursed without end, or a very long XPath
+  expression ended in a `StackOverflowError`. Compiling and transforming now
+  fail with a `TransformerException`, or a `SAXException` on the SAX
+  interfaces, that says so.
+
 - **Attribute defaults can no longer multiply a small document without
   limit.** A DTD that gave each element many or long default attributes turned
   80 KB into 16 million of them. What is supplied by default may now come to

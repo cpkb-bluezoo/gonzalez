@@ -94,6 +94,8 @@ public class GonzalezTemplatesHandler implements TemplatesHandler {
                     "http://javax.xml.XMLConstants/property/accessExternalDTD"));
             } catch (javax.xml.transform.TransformerConfigurationException e) {
                 throw new RuntimeException("Stylesheet validation failed: " + e.getMessage(), e);
+            } catch (StackOverflowError e) {
+                throw new RuntimeException(GonzalezTransformer.TOO_DEEP, e);
             }
         }
         return templates;
@@ -154,7 +156,18 @@ public class GonzalezTemplatesHandler implements TemplatesHandler {
      */
     @Override
     public void endDocument() throws SAXException {
-        getCompiler().endDocument();
+        try {
+            getCompiler().endDocument();
+        } catch (StackOverflowError e) {
+            throw tooDeep(e);
+        }
+    }
+
+    /** The exception that reports running out of stack while compiling. */
+    private static SAXException tooDeep(StackOverflowError e) {
+        SAXException failure = new SAXException(GonzalezTransformer.TOO_DEEP);
+        failure.initCause(e);
+        return failure;
     }
 
     /**
@@ -192,7 +205,11 @@ public class GonzalezTemplatesHandler implements TemplatesHandler {
     @Override
     public void startElement(String uri, String localName, String qName, Attributes atts) 
             throws SAXException {
-        getCompiler().startElement(uri, localName, qName, atts);
+        try {
+            getCompiler().startElement(uri, localName, qName, atts);
+        } catch (StackOverflowError e) {
+            throw tooDeep(e);
+        }
     }
 
     /**
@@ -205,7 +222,11 @@ public class GonzalezTemplatesHandler implements TemplatesHandler {
      */
     @Override
     public void endElement(String uri, String localName, String qName) throws SAXException {
-        getCompiler().endElement(uri, localName, qName);
+        try {
+            getCompiler().endElement(uri, localName, qName);
+        } catch (StackOverflowError e) {
+            throw tooDeep(e);
+        }
     }
 
     /**

@@ -155,6 +155,15 @@ a small stack well within the default element depth of 1000. Either run the
 transformation on a thread with a larger stack, or pass the document in a
 `SAXSource` with a parser whose `jdk.xml.maxElementDepth` is lower.
 
+XSLT recursion has no fixed limit: templates, functions and the expressions of
+a stylesheet can nest as deeply as the stack of the calling thread allows,
+which also bounds how deep a document a recursive template can walk. Beyond
+that, compiling or transforming fails with a `TransformerException` (or, on the
+SAX interfaces, a `SAXException`) rather than a `StackOverflowError`. To go
+deeper, give the thread a larger stack with `-Xss` or the `stackSize` argument
+of `Thread`. A stylesheet that recurses without end runs until the stack is
+full, so do not run untrusted stylesheets on threads with very large stacks.
+
 ## Structural Limits
 
 Text, attribute values, comments and processing instruction data are passed
