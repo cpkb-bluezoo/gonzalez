@@ -35,6 +35,7 @@ import org.bluezoo.gonzalez.transform.xpath.type.XPathValue;
 import org.bluezoo.json.JSONWriter;
 import org.xml.sax.SAXException;
 import java.io.ByteArrayOutputStream;
+import java.io.CharConversionException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.channels.Channels;
@@ -239,7 +240,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
                     "version=\"" + outputProperties.getVersion() + "\" encoding=\"" + encoding + "\"" + standaloneAttr);
             }
         } catch (IOException e) {
-            throw new SAXException("Error writing XML declaration", e);
+            throw failed("Error writing XML declaration", e);
         }
     }
 
@@ -249,7 +250,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         try {
             writer.close();
         } catch (IOException e) {
-            throw new SAXException("Error closing output", e);
+            throw failed("Error closing output", e);
         }
     }
 
@@ -282,7 +283,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         try {
             writer.writeEndElement();
         } catch (IOException e) {
-            throw new SAXException("Error writing end element", e);
+            throw failed("Error writing end element", e);
         }
         elementDepth--;
         if (inheritUndeclarePrefixes != null) {
@@ -370,7 +371,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
                 writeCharactersWithMapping(text);
             }
         } catch (IOException e) {
-            throw new SAXException("Error writing characters", e);
+            throw failed("Error writing characters", e);
         }
     }
     
@@ -412,7 +413,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         try {
             writer.writeRaw(text);
         } catch (IOException e) {
-            throw new SAXException("Error writing raw characters", e);
+            throw failed("Error writing raw characters", e);
         }
     }
 
@@ -423,7 +424,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         try {
             writer.writeComment(text);
         } catch (IOException e) {
-            throw new SAXException("Error writing comment", e);
+            throw failed("Error writing comment", e);
         }
     }
 
@@ -434,7 +435,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         try {
             writer.writeProcessingInstruction(target, data);
         } catch (IOException e) {
-            throw new SAXException("Error writing processing instruction", e);
+            throw failed("Error writing processing instruction", e);
         }
     }
 
@@ -444,7 +445,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         try {
             writer.flush();
         } catch (IOException e) {
-            throw new SAXException("Error flushing output", e);
+            throw failed("Error flushing output", e);
         }
     }
 
@@ -663,7 +664,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
             
             inPendingElement = false;
         } catch (IOException e) {
-            throw new SAXException("Error writing start element", e);
+            throw failed("Error writing start element", e);
         }
     }
     
@@ -752,7 +753,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
             writer.close();
             return baos.toString("UTF-8");
         } catch (IOException e) {
-            throw new SAXException("Error serializing JSON: " + e.getMessage(), e);
+            throw failed("Error serializing JSON", e);
         }
     }
 
@@ -826,5 +827,13 @@ public final class XMLWriterOutputHandler implements OutputHandler {
     @Override
     public boolean isClaimedByResultDocument() {
         return claimedByResultDocument;
+    }
+    /**
+     * The exception for a failure to write, with the XSLT error code when
+     * what failed is that the result has a character XML does not allow.
+     */
+    private static SAXException failed(String what, IOException e) {
+        String code = (e instanceof CharConversionException) ? "SERE0006: " : "";
+        return new SAXException(code + what + ": " + e.getMessage(), e);
     }
 }

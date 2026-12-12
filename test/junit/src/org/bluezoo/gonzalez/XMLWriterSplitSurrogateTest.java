@@ -19,6 +19,7 @@
 package org.bluezoo.gonzalez;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
@@ -26,6 +27,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
 /**
  * Character data may be written in as many calls as the caller likes, and
@@ -121,37 +123,36 @@ public class XMLWriterSplitSurrogateTest {
 
     /**
      * A high surrogate with nothing to pair with is not a character, and
-     * splitting the text does not change what is made of it: it comes out
-     * where it was, as it would have in one call.
+     * splitting the text does not change what is made of it: it is
+     * refused, as it would have been in one call.
      */
     @Test
-    public void testUnpairedSurrogateIsWrittenWhereItWas() throws Exception {
+    public void testUnpairedSurrogateIsRefused() throws Exception {
         String high = EMOJI.substring(0, 1);
         String[] texts = { "a" + high + "b", "a" + high, high };
         for (int t = 0; t < texts.length; t++) {
             String text = texts[t];
             for (int form = STRING; form <= SHARED_ARRAY; form++) {
-                byte[] whole = write(StandardCharsets.UTF_8, form, false, text, text.length());
-                for (int split = 1; split < text.length(); split++) {
-                    assertArrayEquals("form " + form + " split at " + split, whole,
-                            write(StandardCharsets.UTF_8, form, false, text, split));
+                for (int split = 1; split <= text.length(); split++) {
+                    try {
+                        write(StandardCharsets.UTF_8, form, false, text, split);
+                        fail("form " + form + " split at " + split);
+                    } catch (IOException e) {
+                        // expected
+                    }
                 }
             }
         }
         // Followed by markup and not by more text.
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        XMLWriter writer = new XMLWriter(out);
+        XMLWriter writer = new XMLWriter(new ByteArrayOutputStream());
         writer.writeStartElement("r");
         writer.writeCharacters("a" + high);
-        writer.writeStartElement("s");
-        writer.writeEndElement();
-        writer.writeCharacters(EMOJI.substring(1));
-        writer.writeEndElement();
-        writer.close();
-        String written = new String(out.toByteArray(), StandardCharsets.ISO_8859_1);
-        assertEquals("The element comes after the first half and before the second: " + written,
-                true, written.indexOf("<s/>") > written.indexOf('a') + 1
-                        && written.indexOf("<s/>") + 4 < written.indexOf("</r>"));
+        try {
+            writer.writeStartElement("s");
+            fail("The element cannot come between the halves");
+        } catch (IOException e) {
+            // expected
+        }
     }
 
     // ===== Helpers =====

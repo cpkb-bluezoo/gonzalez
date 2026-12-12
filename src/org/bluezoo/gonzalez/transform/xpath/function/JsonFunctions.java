@@ -287,8 +287,13 @@ final class JsonFunctions {
             if (json == null) {
                 return XPathSequence.EMPTY;
             }
+            boolean escape = false;
+            if (args.size() > 1 && args.get(1) instanceof XPathMap) {
+                XPathValue option = ((XPathMap) args.get(1)).get("escape");
+                escape = option != null && option.asBoolean();
+            }
             JsonParser parser = new JsonParser(json,
-                context.getAccessPolicy().getMaxJsonDepth());
+                context.getAccessPolicy().getMaxJsonDepth(), escape);
             return parser.parseValue();
         }
     }
@@ -301,12 +306,14 @@ final class JsonFunctions {
         /** How deeply arrays and objects may nest; zero or less for no
          *  limit. */
         private final int maxDepth;
+        private final boolean escape;
         private int pos;
         private int depth;
 
-        JsonParser(String input, int maxDepth) {
+        JsonParser(String input, int maxDepth, boolean escape) {
             this.input = input;
             this.maxDepth = maxDepth;
+            this.escape = escape;
             this.pos = 0;
         }
 
@@ -412,7 +419,7 @@ final class JsonFunctions {
                 char c = input.charAt(pos);
                 if (c == '"') {
                     pos++;
-                    return sb.toString();
+                    return JsonXmlConverter.represent(sb.toString(), escape);
                 }
                 if (c == '\\') {
                     pos++;

@@ -1609,7 +1609,7 @@ class Scanner implements Locator2 {
      * Extender} ranges beyond what the current spec text requires; not
      * ported here, since it isn't required.
      */
-    private static boolean isNameChar(char c) {
+    static boolean isNameChar(char c) {
         return NAME_CHAR_TABLE[c];
     }
 
@@ -1634,7 +1634,7 @@ class Scanner implements Locator2 {
      * not code points), matching every other per-{@code char} scan in this
      * file.
      */
-    private static boolean isNameStartChar(char c) {
+    static boolean isNameStartChar(char c) {
         return NAME_START_CHAR_TABLE[c];
     }
 

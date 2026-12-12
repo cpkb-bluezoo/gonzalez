@@ -376,6 +376,7 @@ public class XSLTConformanceTest {
         private List<String> anyOfExpectedXmls;
         private String expectedError;
         private boolean expectsError;
+        private boolean allowsError;
         private Map<String, String> namespacePrefixes = new HashMap<>();
         private boolean inNot;
         private boolean inAnyOf;
@@ -521,6 +522,7 @@ public class XSLTConformanceTest {
                 anyOfExpectedXmls = null;
                 expectedError = null;
                 expectsError = false;
+                allowsError = false;
                 inAnyOf = false;
                 anyOfAcceptsSuccess = false;
                 requiresErrorOnMultipleMatch = false;
@@ -808,6 +810,8 @@ public class XSLTConformanceTest {
                         // File not found or unreadable
                     }
                 }
+            } else if ("assert-serialization-error".equals(localName) && inResult && !inNot) {
+                allowsError = true;
             } else if ("error".equals(localName) && inResult && !inNot) {
                 expectsError = true;
                 expectedError = attrs.getValue("code");
@@ -932,6 +936,7 @@ public class XSLTConformanceTest {
                     currentTest.expectedXml = expectedXml;
                     currentTest.anyOfExpectedXmls = anyOfExpectedXmls;
                     currentTest.expectsError = expectsError;
+                    currentTest.allowsError = allowsError;
                     currentTest.anyOfAcceptsSuccess = anyOfAcceptsSuccess;
                     currentTest.expectedError = expectedError;
                     currentTest.expectedResultDocuments = expectedResultDocuments;
@@ -1089,7 +1094,7 @@ public class XSLTConformanceTest {
             try {
                 templates = factory.newTemplates(stylesheetSource);
             } catch (TransformerException e) {
-                if (testCase.expectsError) {
+                if (testCase.expectsError || testCase.allowsError) {
                     result.passed = true;
                     result.actualResult = "Compilation error (expected)";
                 } else {
@@ -1353,7 +1358,7 @@ public class XSLTConformanceTest {
                     }
                 }
             } catch (TransformerException e) {
-                if (testCase.expectsError) {
+                if (testCase.expectsError || testCase.allowsError) {
                     result.passed = true;
                     result.actualResult = "Error (expected): " + e.getMessage();
                 } else {
@@ -1671,6 +1676,9 @@ public class XSLTConformanceTest {
         String expectedXml;
         List<String> anyOfExpectedXmls;
         boolean expectsError;
+        // A serialisation error is a correct result. Its absence is not yet
+        // treated as a failure.
+        boolean allowsError;
         boolean anyOfAcceptsSuccess;
         String expectedError;
         Map<String, String> expectedResultDocuments;

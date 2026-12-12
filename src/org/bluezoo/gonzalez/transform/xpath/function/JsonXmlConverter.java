@@ -90,7 +90,7 @@ final class JsonXmlConverter {
             buffer.startDocument();
             buffer.startPrefixMapping(J_PREFIX, FN_NS);
 
-            JsonToSaxHandler handler = new JsonToSaxHandler(buffer, duplicates);
+            JsonToSaxHandler handler = new JsonToSaxHandler(buffer, duplicates, escape);
             JSONParser parser = new JSONParser();
             parser.setContentHandler(handler);
             parser.setMaxNestingDepth(maxDepth);
@@ -109,6 +109,71 @@ final class JsonXmlConverter {
         }
 
         return new XPathResultTreeFragment(buffer);
+    }
+
+    /**
+     * Represents a string read from JSON as it is to appear in a result,
+     * as defined for json-to-xml. Without escaping, what XML does not
+     * allow is replaced by U+FFFD. With it, backslashes, control
+     * characters and what XML does not allow are written as JSON escapes.
+     *
+     * @param s the string, with the escapes of the JSON text undone
+     * @param escape the value of the escape option
+     * @return the string for the result
+     */
+    static String represent(String s, boolean escape) {
+        StringBuilder sb = null;
+        int length = s.length();
+        int i = 0;
+        while (i < length) {
+            int codePoint = s.codePointAt(i);
+            boolean character = isXmlCharacter(codePoint);
+            String replacement = null;
+            if (!escape) {
+                if (!character) {
+                    replacement = "\uFFFD";
+                }
+            } else if (codePoint == '\\') {
+                replacement = "\\\\";
+            } else if (!character || codePoint < 0x20 || (codePoint >= 0x7F && codePoint <= 0x9F)) {
+                replacement = jsonEscape(codePoint);
+            }
+            if (replacement != null) {
+                if (sb == null) {
+                    sb = new StringBuilder(s.substring(0, i));
+                }
+                sb.append(replacement);
+            } else if (sb != null) {
+                sb.appendCodePoint(codePoint);
+            }
+            i += Character.charCount(codePoint);
+        }
+        return (sb == null) ? s : sb.toString();
+    }
+
+    /** The XML 1.0 Char production. */
+    private static boolean isXmlCharacter(int c) {
+        if (c < 0x20) {
+            return c == '\t' || c == '\n' || c == '\r';
+        }
+        return (c < 0xD800 || c > 0xDFFF) && c != 0xFFFE && c != 0xFFFF;
+    }
+
+    private static String jsonEscape(int c) {
+        switch (c) {
+            case '\b':
+                return "\\b";
+            case '\f':
+                return "\\f";
+            case '\n':
+                return "\\n";
+            case '\r':
+                return "\\r";
+            case '\t':
+                return "\\t";
+            default:
+                return String.format("\\u%04X", Integer.valueOf(c));
+        }
     }
 
     /**
@@ -165,6 +230,8 @@ final class JsonXmlConverter {
             String text = element.getStringValue();
             if (escaped) {
                 validateEscapedContent(text);
+                // the writer escapes it again
+                text = unescapeJsonString(text);
             }
             writer.writeString(text);
         } else if ("number".equals(localName)) {
@@ -223,7 +290,7 @@ final class JsonXmlConverter {
                 if (!seenKeys.add(compareKey)) {
                     throw new SAXException("FOJS0006: Duplicate key in map: '" + key + "'");
                 }
-                writer.writeKey(key);
+                writer.writeKey(escapedKey ? compareKey : key);
                 writeJsonValue(child, writer);
             }
         }
@@ -517,15 +584,17 @@ final class JsonXmlConverter {
 
         private final SAXEventBuffer sax;
         private final String duplicates;
+        private final boolean escape;
         private final Deque<Boolean> inObject = new ArrayDeque<Boolean>();
         private final Deque<Set<String>> seenKeys = new ArrayDeque<Set<String>>();
         private final StringBuilder string = new StringBuilder();
         private String pendingKey;
         private int skipDepth;
 
-        JsonToSaxHandler(SAXEventBuffer sax, String duplicates) {
+        JsonToSaxHandler(SAXEventBuffer sax, String duplicates, boolean escape) {
             this.sax = sax;
             this.duplicates = duplicates;
+            this.escape = escape;
         }
 
         private boolean isSkipping() {
@@ -621,7 +690,7 @@ final class JsonXmlConverter {
                 }
                 currentKeys.add(key);
             }
-            pendingKey = key;
+            pendingKey = represent(key, escape);
         }
 
         @Override
@@ -644,7 +713,7 @@ final class JsonXmlConverter {
                 }
                 return;
             }
-            emitSimpleElement("string", string.toString());
+            emitSimpleElement("string", represent(string.toString(), escape));
         }
 
         @Override
@@ -697,6 +766,9 @@ final class JsonXmlConverter {
             try {
                 String qName = "j:" + localName;
                 AttributesImpl attrs = makeAttrs();
+                if (escape && "string".equals(localName) && text.indexOf('\\') >= 0) {
+                    attrs.addAttribute("", "escaped", "escaped", CDATA, "true");
+                }
                 sax.startElement(FN_NS, localName, qName, attrs);
                 char[] chars = text.toCharArray();
                 sax.characters(chars, 0, chars.length);
@@ -711,6 +783,9 @@ final class JsonXmlConverter {
             AttributesImpl attrs = new AttributesImpl();
             if (pendingKey != null) {
                 attrs.addAttribute("", "key", "key", CDATA, pendingKey);
+                if (escape && pendingKey.indexOf('\\') >= 0) {
+                    attrs.addAttribute("", "escaped-key", "escaped-key", CDATA, "true");
+                }
             }
             return attrs;
         }

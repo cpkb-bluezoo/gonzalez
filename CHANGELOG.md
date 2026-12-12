@@ -386,6 +386,30 @@ All notable changes to Gonzalez will be documented in this file.
   failed in this way in about half of its runs. Each copy now has its own
   record.
 
+- **`XMLWriter` no longer writes documents that are not well-formed.** Names
+  were written without being checked, and U+0000, other characters that XML
+  does not allow and unpaired surrogates were written as they were or as
+  character references such as `&#0;`, which no parser accepts. The writer now
+  throws an `IOException` for a name that is not an XML name or a processing
+  instruction target of `xml`, and a `java.io.CharConversionException` for a
+  character that is not allowed. `writeRaw` still checks nothing.
+
+  **Output that used to be produced is now refused.** In particular, a writer
+  in XML 1.0 mode refuses control characters other than tab, line feed and
+  carriage return. To write XML 1.1, call `setXml11(true)` and write the XML
+  declaration.
+
+  In XSLT the error is SERE0006, the serialisation error for a result that
+  cannot be written.
+
+- **The JSON functions no longer put characters that XML does not allow into
+  a result.** `json-to-xml()` and `parse-json()` replace them with U+FFFD, as
+  XPath and XQuery Functions requires. The `escape` option, which was
+  ignored, now writes them as JSON escapes instead, along with backslashes
+  and control characters, and `json-to-xml()` marks those strings `escaped`
+  or `escaped-key`. `xml-to-json()` no longer escapes such strings a second
+  time.
+
 ## [1.3.0] - 2026-11-15
 
 ### Changed

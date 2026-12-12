@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez;
 
+import java.io.CharConversionException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
@@ -103,6 +104,15 @@ import java.util.Map;
  * and does not grow with the content. It is replaced by a larger one only
  * for a single item, such as a name, that would not fit in it empty.
  *
+ * <h2>What Is Refused</h2>
+ * <p>
+ * The writer does not write what would make the document ill-formed. An
+ * {@code IOException} is thrown for a name that is not an XML name, and a
+ * {@link java.io.CharConversionException} for a character that XML does not
+ * allow where it is being written, such as U+0000 or an unpaired surrogate. A refused name leaves the writer as it
+ * was. A refused character may follow output already produced, and the
+ * document should then be abandoned. {@link #writeRaw} checks nothing.
+ *
  * <h2>DTD Output</h2>
  * <p>
  * The writer can serialize complete DOCTYPE declarations including element,
@@ -178,6 +188,12 @@ public class XMLWriter {
      * begins the next call's. Zero when there is none.
      */
     private char pendingHighSurrogate;
+
+    /**
+     * Names that have been checked. A document uses few names many times,
+     * and finding one here costs less than looking at its characters again.
+     */
+    private final String[] checkedNames = new String[64];
 
     // What is being written in pieces, between a writeStart and a writeEnd
     private static final int OPEN_NONE = 0;
@@ -380,6 +396,7 @@ public class XMLWriter {
      * @throws IOException if there is an error writing data
      */
     public void writeStartElement(String localName) throws IOException {
+        checkName(localName);
         closePendingStartTag(false);
 
         if (indentConfig != null && !atDocumentStart) {
@@ -412,6 +429,7 @@ public class XMLWriter {
      * @throws IOException if there is an error writing data
      */
     public void writeStartElement(String namespaceURI, String localName) throws IOException {
+        checkName(localName);
         closePendingStartTag(false);
 
         if (indentConfig != null && !atDocumentStart) {
@@ -464,6 +482,7 @@ public class XMLWriter {
      */
     public void writeStartElement(String prefix, String localName, String namespaceURI)
             throws IOException {
+        checkName(prefix, localName);
         closePendingStartTag(false);
 
         if (indentConfig != null && !atDocumentStart) {
@@ -555,6 +574,7 @@ public class XMLWriter {
             throw new IOException("writeAttribute() called outside of start element");
         }
         checkNothingOpen();
+        checkName(localName);
         writeAttributeOutput(localName, value);
         sendIfNeeded();
     }
@@ -579,6 +599,7 @@ public class XMLWriter {
             throw new IOException("writeAttribute() called outside of start element");
         }
         checkNothingOpen();
+        checkName(localName);
 
         String prefix = null;
         if (namespaceURI != null && !namespaceURI.isEmpty()) {
@@ -616,6 +637,7 @@ public class XMLWriter {
             throw new IOException("writeAttribute() called outside of start element");
         }
         checkNothingOpen();
+        checkName(prefix, localName);
 
         String qName;
         if (prefix != null && !prefix.isEmpty()) {
@@ -647,6 +669,7 @@ public class XMLWriter {
             throw new IOException("writeStartAttribute() called outside of start element");
         }
         checkNothingOpen();
+        checkName(name);
         writeRawString(" ");
         writeRawString(name);
         writeRawString("=\"");
@@ -711,6 +734,10 @@ public class XMLWriter {
         if (prefix == null || prefix.isEmpty()) {
             writeDefaultNamespace(namespaceURI);
             return;
+        }
+        checkName(prefix);
+        if (prefix.indexOf(':') >= 0) {
+            throw new IOException("Not a namespace prefix: " + prefix);
         }
         writeNamespaceDeclaration(prefix, namespaceURI);
         mutableNamespaceScope().put(prefix, namespaceURI != null ? namespaceURI : "");
@@ -1020,6 +1047,12 @@ public class XMLWriter {
      */
     public void writeStartProcessingInstruction(String target) throws IOException {
         checkNothingOpen();
+        checkName(target);
+        // The XML declaration is written this way, and only it may use the name
+        if ("xml".equalsIgnoreCase(target)
+                && !("xml".equals(target) && atDocumentStart && !inDTD)) {
+            throw new IOException("Reserved processing instruction target: " + target);
+        }
         skipping = inDTD && !shouldWriteDeclaration();
         if (!skipping) {
             closePendingStartTag(true);
@@ -1116,6 +1149,7 @@ public class XMLWriter {
      * @throws IOException if there is an error writing data
      */
     public void writeEntityRef(String name) throws IOException {
+        checkName(name);
         closePendingStartTag(true);
         writeRawString("&");
         writeRawString(name);
@@ -1161,6 +1195,7 @@ public class XMLWriter {
      * @since 1.1
      */
     public void writeStartDTD(String name, String publicId, String systemId) throws IOException {
+        checkName(name);
         inDTD = true;
         dtdInternalSubsetOpen = false;
         inExternalSubset = false;
@@ -1216,6 +1251,8 @@ public class XMLWriter {
         if (!shouldWriteDeclaration()) {
             return;
         }
+        checkName(name);
+        checkLiteral(model);
         openInternalSubsetIfNeeded();
 
         writeRawString("  <!ELEMENT ");
@@ -1241,6 +1278,12 @@ public class XMLWriter {
             String mode, String value) throws IOException {
         if (!shouldWriteDeclaration()) {
             return;
+        }
+        checkName(eName);
+        checkName(aName);
+        checkLiteral(type);
+        if (mode != null) {
+            checkLiteral(mode);
         }
         openInternalSubsetIfNeeded();
 
@@ -1276,6 +1319,7 @@ public class XMLWriter {
         if (!shouldWriteDeclaration()) {
             return;
         }
+        checkEntityName(name);
         openInternalSubsetIfNeeded();
 
         if (name.startsWith("%")) {
@@ -1305,6 +1349,7 @@ public class XMLWriter {
         if (!shouldWriteDeclaration()) {
             return;
         }
+        checkEntityName(name);
         openInternalSubsetIfNeeded();
 
         if (name.startsWith("%")) {
@@ -1341,6 +1386,7 @@ public class XMLWriter {
         if (!shouldWriteDeclaration()) {
             return;
         }
+        checkName(name);
         openInternalSubsetIfNeeded();
 
         writeRawString("  <!NOTATION ");
@@ -1375,6 +1421,8 @@ public class XMLWriter {
         if (!shouldWriteDeclaration()) {
             return;
         }
+        checkName(name);
+        checkName(notationName);
         openInternalSubsetIfNeeded();
 
         writeRawString("  <!ENTITY ");
@@ -1942,7 +1990,107 @@ public class XMLWriter {
                 checkCDATACodePoint(codePoint);
                 break;
         }
+        if (codePoint < 0x20 || codePoint >= 0x7F) {
+            checkLiteralCharacter(codePoint);
+        }
         writeRawCodePoint(codePoint);
+    }
+
+    /**
+     * Whether XML allows a code point, at least as a character reference.
+     * XML 1.1 allows every control but U+0000 that way. An unpaired
+     * surrogate is not a character in either version.
+     */
+    private boolean isCharacter(int codePoint) {
+        if (codePoint < 0x20) {
+            return codePoint == '\t' || codePoint == '\n' || codePoint == '\r'
+                    || (xml11 && codePoint != 0);
+        }
+        return (codePoint < 0xD800 || codePoint > 0xDFFF)
+                && codePoint != 0xFFFE && codePoint != 0xFFFF;
+    }
+
+    private void checkCharacter(int codePoint) throws IOException {
+        if (!isCharacter(codePoint)) {
+            throw illegalCharacter(codePoint);
+        }
+    }
+
+    /**
+     * Checks a code point that is to be written as itself, where XML 1.1
+     * does not allow the controls that it allows as references.
+     */
+    private void checkLiteralCharacter(int codePoint) throws IOException {
+        checkCharacter(codePoint);
+        if (xml11 && ((codePoint < 0x20 && codePoint != '\t' && codePoint != '\n'
+                && codePoint != '\r')
+                || (codePoint >= 0x7F && codePoint <= 0x9F && codePoint != 0x85))) {
+            throw illegalCharacter(codePoint);
+        }
+    }
+
+    /** Checks a string that is to be written as it is. */
+    private void checkLiteral(String text) throws IOException {
+        for (int i = 0; i < text.length(); ) {
+            int codePoint = text.codePointAt(i);
+            checkLiteralCharacter(codePoint);
+            i += Character.charCount(codePoint);
+        }
+    }
+
+    private static IOException illegalCharacter(int codePoint) {
+        return new CharConversionException(String.format("The character U+%04X is not allowed here in XML",
+                Integer.valueOf(codePoint)));
+    }
+
+    /**
+     * Checks that a string is a Name (XML 2.3), which may contain colons.
+     */
+    private void checkName(String name) throws IOException {
+        int slot = name.hashCode() & 63;
+        if (checkedNames[slot] == name) {
+            return;
+        }
+        checkNewName(name);
+        checkedNames[slot] = name;
+    }
+
+    private static void checkNewName(String name) throws IOException {
+        int length = name.length();
+        if (length == 0 || !Scanner.isNameStartChar(name.charAt(0))) {
+            throw notAName(name);
+        }
+        for (int i = 0; i < length; i++) {
+            char c = name.charAt(i);
+            if (!Scanner.isNameChar(c)) {
+                throw notAName(name);
+            }
+            if (c >= 0xD800 && c <= 0xDFFF) {
+                // A surrogate is part of a name only as one of a pair
+                if (!Character.isHighSurrogate(c) || i + 1 == length
+                        || !Character.isLowSurrogate(name.charAt(i + 1))) {
+                    throw notAName(name);
+                }
+                i++;
+            }
+        }
+    }
+
+    private static IOException notAName(String name) {
+        return new IOException("Not an XML name: \"" + name + "\"");
+    }
+
+    /** Checks the two parts of a qualified name, of which the prefix is optional. */
+    private void checkName(String prefix, String localName) throws IOException {
+        if (prefix != null && !prefix.isEmpty()) {
+            checkName(prefix);
+        }
+        checkName(localName);
+    }
+
+    /** Checks an entity name, where a leading '%' marks a parameter entity. */
+    private void checkEntityName(String name) throws IOException {
+        checkName(name.startsWith("%") ? name.substring(1) : name);
     }
 
     /**
@@ -2053,6 +2201,7 @@ public class XMLWriter {
             }
             quote = "'";
         }
+        checkLiteral(id);
         writeRawString(quote);
         writeRawString(id);
         writeRawString(quote);
@@ -2128,6 +2277,7 @@ public class XMLWriter {
             // Including a carriage return, in either version of XML: one
             // written as it is would be read as the end of a line, and so
             // as a line feed (XML 2.11).
+            checkCharacter(codePoint);
             writeCharacterReference(codePoint);
         } else if (codePoint < 0x80) {
             ensureCapacity(maxAsciiBytes);
@@ -2137,6 +2287,9 @@ public class XMLWriter {
         } else if (xml11 && codePoint == 0x2028) {
             writeCharacterReference(codePoint);
         } else {
+            if (codePoint >= 0xD800) {
+                checkCharacter(codePoint);
+            }
             writeEncodedCodePoint(codePoint);
         }
     }
@@ -2218,6 +2371,7 @@ public class XMLWriter {
         } else if (codePoint == '\r') {
             writeDecimalCharacterReference(codePoint);
         } else if (codePoint < 0x20) {
+            checkCharacter(codePoint);
             writeCharacterReference(codePoint);
         } else if (codePoint < 0x80) {
             ensureCapacity(maxAsciiBytes);
@@ -2227,6 +2381,9 @@ public class XMLWriter {
         } else if (xml11 && codePoint == 0x2028) {
             writeCharacterReference(codePoint);
         } else {
+            if (codePoint >= 0xD800) {
+                checkCharacter(codePoint);
+            }
             writeEncodedCodePoint(codePoint);
         }
     }
@@ -2253,11 +2410,15 @@ public class XMLWriter {
             if (codePoint == '&' || codePoint == '%' || codePoint == '"' || codePoint == '\r') {
                 writeDecimalCharacterReference(codePoint);
             } else if (codePoint < 0x20 && codePoint != '\t' && codePoint != '\n') {
+                checkCharacter(codePoint);
                 writeCharacterReference(codePoint);
             } else if (codePoint < 0x80) {
                 ensureCapacity(maxAsciiBytes);
                 writeAscii(codePoint);
             } else {
+                if (codePoint >= 0xD800) {
+                    checkCharacter(codePoint);
+                }
                 writeEncodedCodePoint(codePoint);
             }
 
@@ -2287,10 +2448,13 @@ public class XMLWriter {
                 // Including tab, line feed and carriage return: this is
                 // an attribute value, where each would be read as a space
                 // (XML 3.3.3).
+                checkCharacter(codePoint);
                 writeCharacterReference(codePoint);
             } else if (codePoint < 0x80) {
                 ensureCapacity(maxAsciiBytes);
                 writeAscii(codePoint);
+            } else if (codePoint >= 0xD800 && !isCharacter(codePoint)) {
+                throw illegalCharacter(codePoint);
             } else if (xml11) {
                 writeHexCharacterReference(codePoint);
             } else {

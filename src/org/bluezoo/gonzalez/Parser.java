@@ -1616,6 +1616,9 @@ public class Parser implements XMLReader, PSVIProvider {
 
         @Override
         public void skippedEntity(String name) throws SAXException {
+            if (name.startsWith("%") || "[dtd]".equals(name)) {
+                return;
+            }
             try {
                 writer.writeEntityRef(name);
             } catch (IOException e) {

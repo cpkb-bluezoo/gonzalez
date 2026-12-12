@@ -72,6 +72,10 @@ public class XMLWriterStreamingTest {
         "?>", "a?>b", "??>>", "a?", "?", ">",
         "]]", "]] >", "a]b]",
         "x" + EMOJI + EMOJI + "y" + (char) 0xE9 + (char) 0x20AC + EMOJI,
+    };
+
+    /** Half of a surrogate pair, which is not a character. */
+    private static final String[] UNPAIRED = {
         EMOJI.substring(0, 1) + "x", "x" + EMOJI.substring(0, 1), EMOJI.substring(1),
     };
 
@@ -110,6 +114,28 @@ public class XMLWriterStreamingTest {
                 assertArrayEquals(KIND_NAMES[kind] + " content " + k,
                         writeWhole(StandardCharsets.UTF_8, kind, content, true),
                         writePieces(StandardCharsets.UTF_8, kind, content, everyChar(content.length()), true));
+            }
+        }
+    }
+
+    @Test
+    public void testUnpairedSurrogateIsRefusedHoweverDivided() throws Exception {
+        for (int kind = 0; kind < KINDS; kind++) {
+            for (int k = 0; k < UNPAIRED.length; k++) {
+                String content = UNPAIRED[k];
+                String label = KIND_NAMES[kind] + " content " + k;
+                try {
+                    writeWhole(StandardCharsets.UTF_8, kind, content, false);
+                    fail(label);
+                } catch (IOException e) {
+                    // expected
+                }
+                try {
+                    writePieces(StandardCharsets.UTF_8, kind, content, everyChar(content.length()), false);
+                    fail(label + " in pieces");
+                } catch (IOException e) {
+                    // expected
+                }
             }
         }
     }
