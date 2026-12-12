@@ -25,15 +25,23 @@ import java.net.MalformedURLException;
 import java.net.URL;
 
 /**
- * What a stylesheet may reach outside itself, both while it is compiled and
- * while it runs. A policy is taken from the transformer factory's settings
- * when the stylesheet is compiled.
+ * The restrictions on a stylesheet, both while it is compiled and while it
+ * runs: what it may reach outside itself, and how deeply the JSON it parses
+ * may nest. A policy is taken from the transformer factory's settings when
+ * the stylesheet is compiled.
  *
  * <p>Each of the protocol lists is as for the JAXP
  * {@code accessExternalStylesheet} property: comma-separated protocol names,
  * {@code "all"}, or the empty string for none.
  */
 public final class AccessPolicy {
+
+    /**
+     * Default limit on how deeply the arrays and objects given to
+     * {@code parse-json()} may nest. Each level is a level of recursion,
+     * in the parser and in what is done with its result.
+     */
+    public static final int DEFAULT_MAX_JSON_DEPTH = 256;
 
     /** Allows nothing. The policy where none has been given. */
     public static final AccessPolicy NONE = new AccessPolicy("", "", "", false);
@@ -42,6 +50,7 @@ public final class AccessPolicy {
     private final String dtdProtocols;
     private final String outputProtocols;
     private final boolean environment;
+    private final int maxJsonDepth;
 
     /**
      * Creates a policy.
@@ -55,6 +64,25 @@ public final class AccessPolicy {
      */
     public AccessPolicy(String readProtocols, String dtdProtocols,
             String outputProtocols, boolean environment) {
+        this(readProtocols, dtdProtocols, outputProtocols, environment,
+            DEFAULT_MAX_JSON_DEPTH);
+    }
+
+    /**
+     * Creates a policy with a limit on the nesting of JSON.
+     *
+     * @param readProtocols protocols by which stylesheets, documents, text
+     *        and schemas may be read
+     * @param dtdProtocols protocols by which DTDs may be read
+     * @param outputProtocols protocols to which result documents may be
+     *        written
+     * @param environment whether environment variables are visible
+     * @param maxJsonDepth how deeply JSON may nest; zero or less for no
+     *        limit
+     */
+    public AccessPolicy(String readProtocols, String dtdProtocols,
+            String outputProtocols, boolean environment, int maxJsonDepth) {
+        this.maxJsonDepth = maxJsonDepth;
         this.readProtocols = (readProtocols != null) ? readProtocols : "";
         this.dtdProtocols = (dtdProtocols != null) ? dtdProtocols : "";
         this.outputProtocols = (outputProtocols != null) ? outputProtocols : "";
@@ -95,6 +123,15 @@ public final class AccessPolicy {
      */
     public boolean allowsEnvironment() {
         return environment;
+    }
+
+    /**
+     * Returns how deeply the JSON given to {@code parse-json()} may nest.
+     *
+     * @return the limit; zero or less means no limit
+     */
+    public int getMaxJsonDepth() {
+        return maxJsonDepth;
     }
 
     /**

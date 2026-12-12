@@ -571,6 +571,9 @@ final class HigherOrderFunctions {
                 factory.setAttribute(
                     "http://www.nongnu.org/gonzalez/properties/access-external-output",
                     policy.getOutputProtocols());
+                factory.setAttribute(
+                    "http://www.nongnu.org/gonzalez/properties/max-json-depth",
+                    Integer.valueOf(policy.getMaxJsonDepth()));
                 // Propagate package resolver from calling context
                 if (context instanceof TransformContext) {
                     CompiledStylesheet callerSheet =

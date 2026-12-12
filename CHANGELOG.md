@@ -30,11 +30,11 @@ All notable changes to Gonzalez will be documented in this file.
   nested content model groups, conditional sections, chained general or
   parameter entities, or JSON given to `parse-json()` ended in a
   `StackOverflowError`. Each is now limited: entities may refer to one another
-  64 deep, declarations may nest 256 deep, and JSON 256 deep. The first two
-  are settings (`XMLParser.setMaxEntityDepth`,
-  `XMLParser.setMaxDeclarationDepth`, and the properties described in
-  SECURE-CONFIGURATION.md). A document beyond a limit is rejected with a fatal
-  error.
+  64 deep, declarations may nest 256 deep, and JSON 256 deep. All three are
+  settings: `XMLParser.setMaxEntityDepth`,
+  `XMLParser.setMaxDeclarationDepth`, and the parser properties and
+  transformer factory attribute described in SECURE-CONFIGURATION.md. Input
+  beyond a limit is rejected with a fatal error.
 
 ### Added
 

@@ -125,7 +125,10 @@ enough would exhaust the stack of the calling thread, which surfaces as a
 Raise them only for documents you trust, or on threads given a larger stack.
 They are also `XMLParser.setMaxEntityDepth` and `setMaxDeclarationDepth`.
 
-In XSLT, `parse-json()` accepts arrays and objects nested up to 256 deep.
+In XSLT, `parse-json()` accepts arrays and objects nested up to 256 deep. That
+is the factory attribute
+`http://www.nongnu.org/gonzalez/properties/max-json-depth`, an `Integer` or
+numeric `String`; zero removes the limit.
 
 The transformer processes a document tree by recursion too, and no limit of
 its own covers that. A stylesheet that walks an untrusted document can exhaust

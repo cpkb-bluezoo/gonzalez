@@ -185,12 +185,18 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
         }
     }
 
+    private static final String MAX_JSON_DEPTH =
+        "http://www.nongnu.org/gonzalez/properties/max-json-depth";
+
+    /** How deeply parse-json() accepts arrays and objects nested. */
+    private int maxJsonDepth = AccessPolicy.DEFAULT_MAX_JSON_DEPTH;
+
     /** Applies the access settings of this factory to a resolver. */
     void configure(StylesheetResolver resolver) {
         resolver.setAllowedProtocols(accessExternalStylesheet);
         resolver.setAccessExternalDTD(accessExternalDTD);
         resolver.setAccessPolicy(new AccessPolicy(accessExternalStylesheet,
-            accessExternalDTD, accessExternalOutput, !secureProcessing));
+            accessExternalDTD, accessExternalOutput, !secureProcessing, maxJsonDepth));
     }
 
     private CompiledStylesheet compileStylesheet(Source source) throws SAXException, IOException {
@@ -550,6 +556,16 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
             } else {
                 throw new IllegalArgumentException("Value must be a String");
             }
+        } else if (MAX_JSON_DEPTH.equals(name)) {
+            if (value instanceof Integer) {
+                this.maxJsonDepth = ((Integer) value).intValue();
+            } else if (value instanceof String) {
+                // NumberFormatException is an IllegalArgumentException
+                this.maxJsonDepth = Integer.parseInt(((String) value).trim());
+            } else {
+                throw new IllegalArgumentException(
+                    "Value must be an Integer or a numeric String");
+            }
         } else if (ACCESS_EXTERNAL_OUTPUT.equals(name)) {
             if (value instanceof String) {
                 this.accessExternalOutput = (String) value;
@@ -577,6 +593,9 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
         }
         if (ACCESS_EXTERNAL_OUTPUT.equals(name)) {
             return accessExternalOutput;
+        }
+        if (MAX_JSON_DEPTH.equals(name)) {
+            return Integer.valueOf(maxJsonDepth);
         }
         return attributes.get(name);
     }

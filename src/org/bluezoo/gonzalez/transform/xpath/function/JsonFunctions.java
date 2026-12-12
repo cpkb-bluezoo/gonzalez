@@ -286,7 +286,8 @@ final class JsonFunctions {
             if (json == null) {
                 return XPathSequence.EMPTY;
             }
-            JsonParser parser = new JsonParser(json);
+            JsonParser parser = new JsonParser(json,
+                context.getAccessPolicy().getMaxJsonDepth());
             return parser.parseValue();
         }
     }
@@ -295,16 +296,16 @@ final class JsonFunctions {
      * Recursive-descent JSON parser producing XDM maps, arrays, and atomic values.
      */
     private static class JsonParser {
-        /** How deeply arrays and objects may nest; each level is a level
-         *  of recursion, here and in what is done with the result. */
-        private static final int MAX_DEPTH = 256;
-
         private final String input;
+        /** How deeply arrays and objects may nest; zero or less for no
+         *  limit. */
+        private final int maxDepth;
         private int pos;
         private int depth;
 
-        JsonParser(String input) {
+        JsonParser(String input, int maxDepth) {
             this.input = input;
+            this.maxDepth = maxDepth;
             this.pos = 0;
         }
 
@@ -315,8 +316,8 @@ final class JsonFunctions {
             }
             char c = input.charAt(pos);
             if (c == '{' || c == '[') {
-                if (++depth > MAX_DEPTH) {
-                    throw new XPathException("FOJS0001: JSON nesting limit (" + MAX_DEPTH
+                if (++depth > maxDepth && maxDepth > 0) {
+                    throw new XPathException("FOJS0001: JSON nesting limit (" + maxDepth
                         + ") exceeded");
                 }
                 XPathValue value = (c == '{') ? parseObject() : parseArray();
