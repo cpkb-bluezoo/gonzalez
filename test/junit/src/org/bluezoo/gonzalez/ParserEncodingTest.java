@@ -76,9 +76,9 @@ public class ParserEncodingTest {
     @Test
     public void testMixedAsciiAndMultibyteUtf8() throws Exception {
         String text = parseAndCollectText(
-                "<?xml version=\"1.0\" encoding=\"UTF-8\"?><doc>café 日本語 back to ascii</doc>"
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?><doc>caf\u00E9 \u65E5\u672C\u8A9E back to ascii</doc>"
                         .getBytes("UTF-8"));
-        assertEquals("café 日本語 back to ascii", text);
+        assertEquals("caf\u00E9 \u65E5\u672C\u8A9E back to ascii", text);
     }
 
     @Test
@@ -93,8 +93,8 @@ public class ParserEncodingTest {
         // High-byte (>=0x80) Latin-1 characters must still fall through to the
         // real decoder correctly - the fast path only ever widens bytes <0x80.
         String text = parseAndCollectText(
-                "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><doc>naïve café</doc>".getBytes("ISO-8859-1"));
-        assertEquals("naïve café", text);
+                "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><doc>na\u00EFve caf\u00E9</doc>".getBytes("ISO-8859-1"));
+        assertEquals("na\u00EFve caf\u00E9", text);
     }
 
     @Test
@@ -102,7 +102,7 @@ public class ParserEncodingTest {
         // A direct (non-array-backed) ByteBuffer can't be widened by the fast
         // path at all; it must gracefully no-op and fall through to the normal
         // decoder rather than error or behave incorrectly.
-        byte[] bytes = "<?xml version=\"1.0\"?><doc>direct café 日本語</doc>".getBytes("UTF-8");
+        byte[] bytes = "<?xml version=\"1.0\"?><doc>direct caf\u00E9 \u65E5\u672C\u8A9E</doc>".getBytes("UTF-8");
         ByteBuffer direct = ByteBuffer.allocateDirect(bytes.length);
         direct.put(bytes);
         direct.flip();
@@ -113,7 +113,7 @@ public class ParserEncodingTest {
         parser.receive(direct);
         parser.close();
 
-        assertEquals("direct café 日本語", handler.text.toString());
+        assertEquals("direct caf\u00E9 \u65E5\u672C\u8A9E", handler.text.toString());
     }
 
     // ========== Malformed / truncated input must error, never hang ==========
@@ -182,7 +182,7 @@ public class ParserEncodingTest {
         // ending right at EOF fail: the LAST character of content is itself a
         // multi-byte sequence, fully present, followed only by closing markup.
         String text = parseAndCollectText(
-                "<?xml version=\"1.0\"?><doc>café</doc>".getBytes("UTF-8"));
-        assertEquals("café", text);
+                "<?xml version=\"1.0\"?><doc>caf\u00E9</doc>".getBytes("UTF-8"));
+        assertEquals("caf\u00E9", text);
     }
 }

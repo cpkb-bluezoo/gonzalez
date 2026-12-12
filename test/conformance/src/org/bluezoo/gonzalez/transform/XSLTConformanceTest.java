@@ -1083,7 +1083,7 @@ public class XSLTConformanceTest {
                 factory.setMaxXsltVersion(-1);
             }
 
-            // Enable streaming fallback for tests that require it (§19.10)
+            // Enable streaming fallback for tests that require it (\u00A719.10)
             factory.setStreamingFallback(testCase.streamingFallback);
 
             // Compile stylesheet - use FileChannel for NIO-native input
@@ -1192,7 +1192,7 @@ public class XSLTConformanceTest {
                 }
             }
 
-            // Disable assertions if the test requires it (§19.2)
+            // Disable assertions if the test requires it (\u00A719.2)
             if (testCase.assertionsDisabled && transformer instanceof GonzalezTransformer) {
                 ((GonzalezTransformer) transformer).setAssertionsEnabled(false);
             }
@@ -1251,7 +1251,7 @@ public class XSLTConformanceTest {
                 try {
                     transformer.transform(source, streamResult);
                 } catch (TransformerException e0) {
-                    // XSLT 3.0 §2.4: if the initial named template doesn't exist
+                    // XSLT 3.0 \u00A72.4: if the initial named template doesn't exist
                     // and an initial match selection is provided, fall back to
                     // apply-templates. Only retry when the test expects success;
                     // tests that expect XTDE0040 should see the error.

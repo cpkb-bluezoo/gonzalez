@@ -43,16 +43,16 @@ final class BenchmarkCorpora {
     private static String japaneseDocument(String encoding) {
         StringBuilder xml = new StringBuilder(700000);
         xml.append("<?xml version=\"1.0\" encoding=\"").append(encoding).append("\"?>\n");
-        xml.append("<記事一覧 発行者=\"青空出版\">\n");
+        xml.append("<\u8A18\u4E8B\u4E00\u89A7 \u767A\u884C\u8005=\"\u9752\u7A7A\u51FA\u7248\">\n");
         for (int i = 0; i < JAPANESE_ARTICLES; i++) {
-            xml.append("  <記事 番号=\"").append(i).append("\" 分類=\"技術\">\n");
-            xml.append("    <表題>日本語文書の解析性能を測定する記事 ").append(i).append("</表題>\n");
-            xml.append("    <概要>この資料は文字コード変換と構文解析の速度を公平に比較します。</概要>\n");
-            xml.append("    <本文>東京と大阪の開発者が、大規模な情報交換文書を継続して処理します。")
-                    .append("要素名、属性値、文章には日本語を使い、実際の業務データに近い負荷を作ります。</本文>\n");
-            xml.append("  </記事>\n");
+            xml.append("  <\u8A18\u4E8B \u756A\u53F7=\"").append(i).append("\" \u5206\u985E=\"\u6280\u8853\">\n");
+            xml.append("    <\u8868\u984C>\u65E5\u672C\u8A9E\u6587\u66F8\u306E\u89E3\u6790\u6027\u80FD\u3092\u6E2C\u5B9A\u3059\u308B\u8A18\u4E8B ").append(i).append("</\u8868\u984C>\n");
+            xml.append("    <\u6982\u8981>\u3053\u306E\u8CC7\u6599\u306F\u6587\u5B57\u30B3\u30FC\u30C9\u5909\u63DB\u3068\u69CB\u6587\u89E3\u6790\u306E\u901F\u5EA6\u3092\u516C\u5E73\u306B\u6BD4\u8F03\u3057\u307E\u3059\u3002</\u6982\u8981>\n");
+            xml.append("    <\u672C\u6587>\u6771\u4EAC\u3068\u5927\u962A\u306E\u958B\u767A\u8005\u304C\u3001\u5927\u898F\u6A21\u306A\u60C5\u5831\u4EA4\u63DB\u6587\u66F8\u3092\u7D99\u7D9A\u3057\u3066\u51E6\u7406\u3057\u307E\u3059\u3002")
+                    .append("\u8981\u7D20\u540D\u3001\u5C5E\u6027\u5024\u3001\u6587\u7AE0\u306B\u306F\u65E5\u672C\u8A9E\u3092\u4F7F\u3044\u3001\u5B9F\u969B\u306E\u696D\u52D9\u30C7\u30FC\u30BF\u306B\u8FD1\u3044\u8CA0\u8377\u3092\u4F5C\u308A\u307E\u3059\u3002</\u672C\u6587>\n");
+            xml.append("  </\u8A18\u4E8B>\n");
         }
-        xml.append("</記事一覧>\n");
+        xml.append("</\u8A18\u4E8B\u4E00\u89A7>\n");
         return xml.toString();
     }
 
@@ -126,7 +126,7 @@ final class BenchmarkCorpora {
         xml.append("<p>Self-contained XHTML with a parsed internal subset.</p></header><main>\n");
         for (int i = 0; i < XHTML_ARTICLES; i++) {
             xml.append("<article id=\"article-").append(i).append("\" class=\"benchmark-entry\">");
-            xml.append("<h2>Report ").append(i).append(" — streaming XML</h2>");
+            xml.append("<h2>Report ").append(i).append(" \u2014 streaming XML</h2>");
             xml.append("<p>A substantial document exercises <strong>elements</strong>, ")
                     .append("<em>attributes</em>, declared character entities, and ")
                     .append("<a href=\"/reports/").append(i).append("\">namespace-aware names</a>.</p>");
@@ -142,7 +142,7 @@ final class BenchmarkCorpora {
                     .append("\" name=\"q\"/><button type=\"submit\">Search</button></form>");
             xml.append("</article>\n");
         }
-        xml.append("</main><footer><p>Copyright © XML benchmark project.</p></footer></body></html>\n");
+        xml.append("</main><footer><p>Copyright \u00A9 XML benchmark project.</p></footer></body></html>\n");
         return xml.toString().getBytes(StandardCharsets.UTF_8);
     }
 

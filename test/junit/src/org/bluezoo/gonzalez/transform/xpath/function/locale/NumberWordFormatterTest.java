@@ -135,7 +135,7 @@ public class NumberWordFormatterTest {
     public void testFrenchZero() {
         NumberWordFormatter formatter = getFormatter(Locale.FRENCH);
         String result = formatter.format(0);
-        assertEquals("zéro", result);
+        assertEquals("z\u00E9ro", result);
     }
 
     @Test
@@ -184,7 +184,7 @@ public class NumberWordFormatterTest {
     public void testFrenchOrdinalSecond() {
         NumberWordFormatter formatter = getFormatter(Locale.FRENCH);
         String result = formatter.formatOrdinal(2);
-        assertEquals("deuxième", result);
+        assertEquals("deuxi\u00E8me", result);
     }
 
     // --- German ---
@@ -214,7 +214,7 @@ public class NumberWordFormatterTest {
     public void testGermanFortyFive() {
         NumberWordFormatter formatter = getFormatter(Locale.GERMAN);
         String result = formatter.format(45);
-        assertEquals("fünfundvierzig", result);
+        assertEquals("f\u00FCnfundvierzig", result);
     }
 
     @Test
