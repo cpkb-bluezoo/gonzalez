@@ -22,11 +22,8 @@
 package org.bluezoo.gonzalez;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -76,6 +73,16 @@ class ElementDeclaration {
      * For MIXED and ELEMENT content, this is the root of the content model tree.
      */
     ContentModel contentModel;
+
+    private ContentAutomaton automaton;
+
+    /** The automaton of the element content model, made when first needed. */
+    ContentAutomaton automaton() {
+        if (automaton == null) {
+            automaton = new ContentAutomaton(contentModel);
+        }
+        return automaton;
+    }
 
     /**
      * Whether this element was declared in the external DTD subset.
@@ -174,15 +181,9 @@ class ElementDeclaration {
             this.occurrence = occurrence;
         }
         
-        // The indexes of a choice are made when first looked in, by which
-        // time the whole declaration has been parsed.
-
-        /** The element names that are children of this node. */
+        /** The element names that are children of this node, made when first
+         *  looked in, by which time the whole declaration has been parsed. */
         private Set<String> childNames;
-        /** Alternatives of a choice, by the name each has to start with. */
-        private Map<String, List<ContentModel>> alternativesByName;
-        /** Alternatives of a choice that no one name has to start. */
-        private List<ContentModel> otherAlternatives;
 
         /** Whether {@code name} is directly one of the names of this group. */
         boolean namesElement(String name) {
@@ -195,61 +196,6 @@ class ElementDeclaration {
                 }
             }
             return childNames.contains(name);
-        }
-
-        /**
-         * Returns the alternatives of this choice that can only match
-         * starting with an element called {@code name}. Together with
-         * {@link #otherAlternatives} these are all that could match there.
-         */
-        List<ContentModel> alternativesStartingWith(String name) {
-            index();
-            List<ContentModel> found = alternativesByName.get(name);
-            return found != null ? found : Collections.<ContentModel>emptyList();
-        }
-
-        /** Returns the alternatives of this choice that have to be tried whatever comes next. */
-        List<ContentModel> otherAlternatives() {
-            index();
-            return otherAlternatives;
-        }
-
-        private void index() {
-            if (alternativesByName != null) {
-                return;
-            }
-            alternativesByName = new HashMap<String, List<ContentModel>>();
-            otherAlternatives = new ArrayList<ContentModel>();
-            for (ContentModel child : children) {
-                String name = firstName(child);
-                if (name == null) {
-                    otherAlternatives.add(child);
-                } else {
-                    List<ContentModel> list = alternativesByName.get(name);
-                    if (list == null) {
-                        list = new ArrayList<ContentModel>(1);
-                        alternativesByName.put(name, list);
-                    }
-                    list.add(child);
-                }
-            }
-        }
-
-        /**
-         * The name of the element that a match of {@code model} consuming
-         * anything must start with, or null if there is no one such name: an
-         * element name itself, or that which a sequence requires first.
-         */
-        private static String firstName(ContentModel model) {
-            while (model.type == NodeType.SEQUENCE && model.children != null
-                    && !model.children.isEmpty()) {
-                ContentModel first = model.children.get(0);
-                if (first.occurrence != Occurrence.ONCE && first.occurrence != Occurrence.ONE_OR_MORE) {
-                    return null;
-                }
-                model = first;
-            }
-            return model.type == NodeType.ELEMENT ? model.elementName : null;
         }
 
         /**

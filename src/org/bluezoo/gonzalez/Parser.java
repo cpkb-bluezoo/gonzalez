@@ -756,6 +756,11 @@ public class Parser implements XMLReader, PSVIProvider {
      *     <td>How deeply content model groups and conditional sections may
      *     nest; 256 by default. See
      *     {@link XMLParser#setMaxDeclarationDepth}</td></tr>
+     * <tr><td>{@code http://www.nongnu.org/gonzalez/properties/max-content-model-ambiguity}</td>
+     *     <td>{@link Integer}</td>
+     *     <td>How many places in a content model a child may be matched at
+     *     when validating; 64 by default. See
+     *     {@link XMLParser#setMaxContentModelAmbiguity}</td></tr>
      * <tr><td>{@code http://www.nongnu.org/gonzalez/properties/scan-buffer-size}</td>
      *     <td>{@link Integer}</td>
      *     <td>Size of the scan buffer in characters; 8192 by default. See
@@ -826,6 +831,8 @@ public class Parser implements XMLReader, PSVIProvider {
                     return core.getMaxEntityDepth();
                 case "max-declaration-depth":
                     return core.getMaxDeclarationDepth();
+                case "max-content-model-ambiguity":
+                    return core.getMaxContentModelAmbiguity();
                 case "scan-buffer-size":
                     return core.getScanBufferSize();
                 case "decode-buffer-size":
@@ -981,6 +988,10 @@ public class Parser implements XMLReader, PSVIProvider {
             }
             if ("max-declaration-depth".equals(which)) {
                 core.setMaxDeclarationDepth(limitValue(name, value));
+                return;
+            }
+            if ("max-content-model-ambiguity".equals(which)) {
+                core.setMaxContentModelAmbiguity(limitValue(name, value));
                 return;
             }
             if ("scan-buffer-size".equals(which) || "decode-buffer-size".equals(which)

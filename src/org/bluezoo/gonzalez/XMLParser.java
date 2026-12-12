@@ -77,7 +77,9 @@ import org.xml.sax.SAXException;
  * expansion ({@link #setEntityExpansionLimit}). What it follows by
  * recursion is bounded too: how deeply entities refer to one another
  * ({@link #setMaxEntityDepth}) and how deeply content model groups and
- * conditional sections nest ({@link #setMaxDeclarationDepth}). A document
+ * conditional sections nest ({@link #setMaxDeclarationDepth}). Validation
+ * is bounded by how ambiguous a content model may be
+ * ({@link #setMaxContentModelAmbiguity}). A document
  * that exceeds one is rejected with a fatal error at the point where it does so.
  * Each has a default suited to untrusted input, and zero or a negative
  * value removes it. Text, attribute values, comments and processing
@@ -148,6 +150,7 @@ public final class XMLParser {
     private int maxElementDepth = ScannerSettings.DEFAULT_MAX_ELEMENT_DEPTH;
     private int maxEntityDepth = ScannerSettings.DEFAULT_MAX_ENTITY_DEPTH;
     private int maxDeclarationDepth = ScannerSettings.DEFAULT_MAX_DECLARATION_DEPTH;
+    private int maxContentModelAmbiguity = ScannerSettings.DEFAULT_MAX_CONTENT_MODEL_AMBIGUITY;
     private int maxNameLength = ScannerSettings.DEFAULT_MAX_NAME_LENGTH;
     private int scanBufferSize = ScannerStorage.DEFAULT_SCAN_BUFFER;
     private int decodeBufferSize = ScannerStorage.DEFAULT_DECODE_BUFFER;
@@ -551,6 +554,28 @@ public final class XMLParser {
      */
     public void setMaxDeclarationDepth(int maxDeclarationDepth) {
         this.maxDeclarationDepth = maxDeclarationDepth;
+    }
+
+    /**
+     * Returns how ambiguous a content model may be.
+     *
+     * @return the limit; zero or negative means unlimited
+     */
+    public int getMaxContentModelAmbiguity() {
+        return maxContentModelAmbiguity;
+    }
+
+    /**
+     * Sets how many places in a content model one child element may be
+     * matched at, when validating. XML requires content models to be
+     * deterministic, which leaves one; a model that is not is still matched
+     * correctly up to this limit, at a cost for each child in proportion to
+     * the number. Zero or a negative value means unlimited.
+     *
+     * @param maxContentModelAmbiguity the limit, or zero for none
+     */
+    public void setMaxContentModelAmbiguity(int maxContentModelAmbiguity) {
+        this.maxContentModelAmbiguity = maxContentModelAmbiguity;
     }
 
     /**
@@ -1115,7 +1140,7 @@ public final class XMLParser {
                 externalParameterEntities, disallowDoctypeDecl, resolveDTDURIs,
                 accessExternalDTD, entityExpansionLimit, maxElementDepth, maxNameLength,
                 maxAttributesPerElement, totalEntitySizeLimit, maxEntityDepth,
-                maxDeclarationDepth);
+                maxDeclarationDepth, maxContentModelAmbiguity);
         if (storage == null || !storage.hasSizes(scanBufferSize, decodeBufferSize, nameTableSize)) {
             storage = new ScannerStorage(scanBufferSize, decodeBufferSize, nameTableSize);
         }

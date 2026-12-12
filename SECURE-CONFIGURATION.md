@@ -125,6 +125,13 @@ enough would exhaust the stack of the calling thread, which surfaces as a
 Raise them only for documents you trust, or on threads given a larger stack.
 They are also `XMLParser.setMaxEntityDepth` and `setMaxDeclarationDepth`.
 
+A third limit applies only when validating. XML requires a content model to be
+deterministic, so that each child element can be matched at just one place in
+it. A model that is not is still matched correctly, but each child costs more
+the more places are left open, so `max-content-model-ambiguity` (64 by
+default, `XMLParser.setMaxContentModelAmbiguity`) rejects a document that
+leaves more than that many.
+
 In XSLT, `parse-json()` accepts arrays and objects nested up to 256 deep. That
 is the factory attribute
 `http://www.nongnu.org/gonzalez/properties/max-json-depth`, an `Integer` or

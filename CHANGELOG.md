@@ -51,6 +51,15 @@ All notable changes to Gonzalez will be documented in this file.
   A parameter entity reference in the internal subset is held to the name
   length limit.
 
+- **Validation of element content against a DTD is correct and takes linear
+  time.** A repeated group that was only partly there was accepted: `(a,b)*`
+  allowed `a b a`. An element that a choice allowed to be empty, such as
+  `(a+|a*)`, was rejected. Content models are now matched with an automaton
+  as the children arrive, which are no longer kept. A model that is not
+  deterministic is matched correctly while no child can be matched at more than
+  64 places in it (`max-content-model-ambiguity`); beyond that the document is
+  rejected. The wording of the error messages has changed.
+
 - **Error messages for missing required attributes and undeclared mixed
   content are shortened** where the lists are long. Ten missing attributes are
   named and the rest counted, and a mixed content error names ten of the

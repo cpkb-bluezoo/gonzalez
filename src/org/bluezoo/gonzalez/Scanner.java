@@ -342,9 +342,14 @@ class Scanner implements Locator2 {
             validatorStack = new ArrayList<ContentModelValidator>();
         }
         if (!validatorStack.isEmpty()) {
-            String error = validatorStack.get(validatorStack.size() - 1).addChildElement(qName);
+            ContentModelValidator parent = validatorStack.get(validatorStack.size() - 1);
+            String error = parent.addChildElement(qName);
             if (error != null) {
                 handler.error(error);
+            }
+            if (parent.isTooAmbiguous()) {
+                throw limitExceeded("Content model ambiguity limit",
+                        settings.maxContentModelAmbiguity, elementNames[validatorStack.size() - 1]);
             }
         }
         ElementDeclaration decl = dtdModel.getElementDeclaration(qName);
@@ -355,7 +360,7 @@ class Scanner implements Locator2 {
             decl.name = qName;
             decl.contentType = ElementDeclaration.ContentType.ANY;
         }
-        validatorStack.add(new ContentModelValidator(decl));
+        validatorStack.add(new ContentModelValidator(decl, settings.maxContentModelAmbiguity));
     }
 
     /** Pops and validates the completed element's content - called from

@@ -65,6 +65,14 @@ final class ScannerSettings {
     static final int DEFAULT_MAX_DECLARATION_DEPTH = 256;
 
     /**
+     * Default limit on how many places in a content model one child may be
+     * matched at. A deterministic model, which is what XML requires, never
+     * leaves more than one; the cost of each child of a model that is not
+     * grows with the number.
+     */
+    static final int DEFAULT_MAX_CONTENT_MODEL_AMBIGUITY = 64;
+
+    /**
      * Default limit on how deeply elements may nest. The stack of open
      * element names is the one structure well-formedness checking cannot
      * do without, so this is what bounds it. The JDK had no such limit
@@ -95,7 +103,7 @@ final class ScannerSettings {
      * effectively unlimited entity expansion budget, and no other limits.
      */
     static final ScannerSettings PERMISSIVE =
-            new ScannerSettings(true, true, false, true, "all", Integer.MAX_VALUE, 0, 0, 0, 0, 0, 0);
+            new ScannerSettings(true, true, false, true, "all", Integer.MAX_VALUE, 0, 0, 0, 0, 0, 0, 0);
 
     /** Whether external general entities may be fetched and included. */
     final boolean externalGeneralEntities;
@@ -131,6 +139,10 @@ final class ScannerSettings {
      *  sections. */
     final int maxDeclarationDepth;
 
+    /** Maximum number of places in a content model that a child element may
+     *  be matched at, when validating. */
+    final int maxContentModelAmbiguity;
+
     /** Maximum number of elements that may be open at once. */
     final int maxElementDepth;
 
@@ -146,7 +158,8 @@ final class ScannerSettings {
             boolean disallowDoctypeDecl, boolean resolveDTDURIs, String accessExternalDTD,
             int entityExpansionLimit, int maxElementDepth, int maxNameLength,
             int maxAttributesPerElement, int totalEntitySizeLimit,
-            int maxEntityDepth, int maxDeclarationDepth) {
+            int maxEntityDepth, int maxDeclarationDepth,
+            int maxContentModelAmbiguity) {
         this.externalGeneralEntities = externalGeneralEntities;
         this.externalParameterEntities = externalParameterEntities;
         this.disallowDoctypeDecl = disallowDoctypeDecl;
@@ -156,6 +169,7 @@ final class ScannerSettings {
         this.totalEntitySizeLimit = totalEntitySizeLimit;
         this.maxEntityDepth = maxEntityDepth;
         this.maxDeclarationDepth = maxDeclarationDepth;
+        this.maxContentModelAmbiguity = maxContentModelAmbiguity;
         this.maxElementDepth = maxElementDepth;
         this.maxNameLength = maxNameLength;
         this.maxAttributesPerElement = maxAttributesPerElement;
