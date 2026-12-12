@@ -38,7 +38,6 @@ import org.xml.sax.SAXException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -359,34 +358,12 @@ public final class IterateNode implements XSLTNode, ExpressionHolder {
     private TransformContext createIterationContext(TransformContext parent, XPathValue item,
                                                      int position, int size,
                                                      Map<String, XPathValue> iterParams) {
-        TransformContext ctx;
-        if (item instanceof XPathNode) {
-            XPathNode node = (XPathNode) item;
-            ctx = parent.withContextNode(node)
-                        .withPositionAndSize(position, size)
-                        .pushVariableScope();
-        } else if (item.isNodeSet()) {
-            XPathNodeSet ns = item.asNodeSet();
-            Iterator<XPathNode> iter = ns.iterator();
-            if (iter.hasNext()) {
-                XPathNode node = iter.next();
-                ctx = parent.withContextNode(node)
-                            .withPositionAndSize(position, size)
-                            .pushVariableScope();
-            } else {
-                ctx = parent.withPositionAndSize(position, size)
-                            .pushVariableScope();
-            }
-        } else {
-            if (parent instanceof BasicTransformContext) {
-                ctx = ((BasicTransformContext) parent).withContextItem(item)
-                            .withPositionAndSize(position, size)
-                            .pushVariableScope();
-            } else {
-                ctx = parent.withPositionAndSize(position, size)
-                            .pushVariableScope();
-            }
+        TransformContext focus = parent;
+        if (parent instanceof BasicTransformContext) {
+            focus = ((BasicTransformContext) parent).withCurrentItem(item);
         }
+        TransformContext ctx = focus.withPositionAndSize(position, size)
+                                    .pushVariableScope();
         
         for (Map.Entry<String, XPathValue> entry : iterParams.entrySet()) {
             ctx.getVariableScope().bind(entry.getKey(), entry.getValue());

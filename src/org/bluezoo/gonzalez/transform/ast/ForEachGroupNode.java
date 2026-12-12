@@ -263,7 +263,7 @@ public final class ForEachGroupNode implements XSLTNode, ExpressionHolder {
                 if (firstNode != null) {
                     if (context instanceof BasicTransformContext) {
                         groupContext = ((BasicTransformContext) context)
-                            .withContextAndCurrentNodes(firstNode, firstNode)
+                            .withXsltCurrentNode(firstNode)
                             .withPositionAndSize(position, size);
                     } else {
                         groupContext = context.withContextNode(firstNode)
@@ -272,7 +272,7 @@ public final class ForEachGroupNode implements XSLTNode, ExpressionHolder {
                 } else {
                     if (context instanceof BasicTransformContext) {
                         groupContext = ((BasicTransformContext) context)
-                            .withContextItem(firstItem)
+                            .withCurrentItem(firstItem)
                             .withPositionAndSize(position, size);
                     } else {
                         groupContext = context.withPositionAndSize(position, size);
@@ -398,12 +398,17 @@ public final class ForEachGroupNode implements XSLTNode, ExpressionHolder {
                                          int position, int size) {
         XPathNode node = asNode(item);
         if (node != null) {
+            if (context instanceof BasicTransformContext) {
+                return ((BasicTransformContext) context)
+                    .withXsltCurrentNode(node)
+                    .withPositionAndSize(position, size);
+            }
             return context.withContextNode(node)
                 .withPositionAndSize(position, size);
         }
         if (context instanceof BasicTransformContext) {
             return ((BasicTransformContext) context)
-                .withContextItem(item)
+                .withCurrentItem(item)
                 .withPositionAndSize(position, size);
         }
         return context.withPositionAndSize(position, size);

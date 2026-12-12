@@ -691,7 +691,9 @@ public final class AccumulatorManager {
                                      XPathNode node) throws SAXException {
         String accName = state.getDefinition().getName();
         try {
-            TransformContext ruleContext = transformContext.withContextNode(node);
+            TransformContext ruleContext = transformContext instanceof BasicTransformContext
+                ? ((BasicTransformContext) transformContext).withXsltCurrentNode(node)
+                : transformContext.withContextNode(node);
             if (ruleContext instanceof BasicTransformContext) {
                 ((BasicTransformContext) ruleContext).setAccumulatorManager(this);
             }

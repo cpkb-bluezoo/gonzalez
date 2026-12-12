@@ -480,7 +480,7 @@ public final class StreamingTransformHandler implements ContentHandler, XMLHandl
         TransformContext parent = streamingContext.getParentContext();
         if (parent instanceof BasicTransformContext) {
             BasicTransformContext btc = (BasicTransformContext) parent;
-            TransformContext result = btc.withContextNode(node);
+            TransformContext result = btc.withXsltCurrentNode(node);
             if (result instanceof BasicTransformContext) {
                 ((BasicTransformContext) result).setAccumulatorManager(
                     streamingContext.getAccumulatorManager()

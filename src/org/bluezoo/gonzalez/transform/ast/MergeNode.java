@@ -265,8 +265,17 @@ public final class MergeNode implements XSLTNode, ExpressionHolder {
                 if (groupContext instanceof BasicTransformContext) {
                     BasicTransformContext btc =
                         (BasicTransformContext) groupContext;
+                    // The focus is on the first item of the merge group
+                    Object first = allGroupItems.get(0);
+                    if (first instanceof XPathNode) {
+                        btc = (BasicTransformContext)
+                            btc.withXsltCurrentNode((XPathNode) first);
+                    } else {
+                        btc = btc.withCurrentItem((XPathValue) first);
+                    }
                     btc.setInsideMergeAction(true);
                     btc.setContextItemUndefined(false);
+                    groupContext = btc;
                 }
                 action.execute(groupContext, output);
             }
@@ -352,13 +361,13 @@ public final class MergeNode implements XSLTNode, ExpressionHolder {
             TransformContext itemCtx;
             if (feItem instanceof XPathNode) {
                 if (context instanceof BasicTransformContext) {
-                    itemCtx = ((BasicTransformContext) context).withContextNode((XPathNode) feItem);
+                    itemCtx = ((BasicTransformContext) context).withXsltCurrentNode((XPathNode) feItem);
                 } else {
                     itemCtx = context.withContextNode((XPathNode) feItem);
                 }
             } else if (feItem instanceof XPathValue) {
                 if (context instanceof BasicTransformContext) {
-                    itemCtx = ((BasicTransformContext) context).withContextItem((XPathValue) feItem);
+                    itemCtx = ((BasicTransformContext) context).withCurrentItem((XPathValue) feItem);
                 } else {
                     continue;
                 }
@@ -420,7 +429,7 @@ public final class MergeNode implements XSLTNode, ExpressionHolder {
                 }
                 TransformContext docCtx;
                 if (context instanceof BasicTransformContext) {
-                    docCtx = ((BasicTransformContext) context).withContextNode(docNode);
+                    docCtx = ((BasicTransformContext) context).withXsltCurrentNode(docNode);
                 } else {
                     docCtx = context.withContextNode(docNode);
                 }
@@ -558,13 +567,13 @@ public final class MergeNode implements XSLTNode, ExpressionHolder {
         TransformContext itemCtx;
         if (item instanceof XPathNode) {
             if (context instanceof BasicTransformContext) {
-                itemCtx = ((BasicTransformContext) context).withContextNode((XPathNode) item);
+                itemCtx = ((BasicTransformContext) context).withXsltCurrentNode((XPathNode) item);
             } else {
                 itemCtx = context.withContextNode((XPathNode) item);
             }
         } else if (item instanceof XPathValue) {
             if (context instanceof BasicTransformContext) {
-                itemCtx = ((BasicTransformContext) context).withContextItem((XPathValue) item);
+                itemCtx = ((BasicTransformContext) context).withCurrentItem((XPathValue) item);
             } else {
                 itemCtx = context;
             }

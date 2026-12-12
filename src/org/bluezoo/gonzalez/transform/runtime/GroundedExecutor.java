@@ -103,12 +103,23 @@ public final class GroundedExecutor {
         XPathNode bufferedRoot = buildTreeFromBuffer(buffer);
         XPathNode targetNode = bufferedRoot;
         if (targetNode != null) {
-            TransformContext groundedCtx = parentContext.withContextNode(targetNode);
+            TransformContext groundedCtx = focusOn(targetNode);
             template.execute(groundedCtx, output);
         } else {
-            TransformContext groundedCtx = parentContext.withContextNode(contextNode);
+            TransformContext groundedCtx = focusOn(contextNode);
             template.execute(groundedCtx, output);
         }
+    }
+
+    /**
+     * The context for a template body run on a node, which becomes the
+     * current node.
+     */
+    private TransformContext focusOn(XPathNode node) {
+        if (parentContext instanceof BasicTransformContext) {
+            return ((BasicTransformContext) parentContext).withXsltCurrentNode(node);
+        }
+        return parentContext.withContextNode(node);
     }
 
     /**
@@ -124,7 +135,7 @@ public final class GroundedExecutor {
             return;
         }
         
-        TransformContext groundedCtx = parentContext.withContextNode(contextNode);
+        TransformContext groundedCtx = focusOn(contextNode);
         template.execute(groundedCtx, output);
     }
 

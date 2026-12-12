@@ -148,7 +148,7 @@ public class ApplyTemplatesNode extends XSLTInstruction implements ExpressionHol
                             if (rule != null) {
                                 // Execute the template with the atomic value as context item
                                 TransformContext atomicContext = btc
-                                    .withContextItem(atomicValue)
+                                    .withCurrentItem(atomicValue)
                                     .withPositionAndSize(atomicPosition, atomicSize)
                                     .pushVariableScope()
                                     .withMode(effectiveMode)
@@ -177,7 +177,7 @@ public class ApplyTemplatesNode extends XSLTInstruction implements ExpressionHol
                         TemplateRule rule = matcher.findMatchForAtomicValue(result, effectiveMode, context);
                         if (rule != null) {
                             TransformContext itemContext = btc
-                                .withContextItem(result)
+                                .withCurrentItem(result)
                                 .withPositionAndSize(1, 1)
                                 .pushVariableScope()
                                 .withMode(effectiveMode)
@@ -201,7 +201,7 @@ public class ApplyTemplatesNode extends XSLTInstruction implements ExpressionHol
                             result, effectiveMode, context);
                         if (rule != null) {
                             TransformContext itemContext = btc
-                                .withContextItem(result)
+                                .withCurrentItem(result)
                                 .withPositionAndSize(1, 1)
                                 .pushVariableScope()
                                 .withMode(effectiveMode)

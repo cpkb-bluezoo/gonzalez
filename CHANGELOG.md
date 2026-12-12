@@ -71,6 +71,12 @@ All notable changes to Gonzalez will be documented in this file.
   mode of the caller, which `mode="#current"`, `next-match`, `apply-imports`
   and the built-in rules then used.
 
+- **`current()` is the item that has the focus.** It returned the node
+  outside in the content of `xsl:iterate`, `xsl:copy select`,
+  `xsl:source-document`, `xsl:for-each-group` and `xsl:apply-templates` over
+  atomic values, and in accumulator rules. `xsl:merge-action` had no focus of
+  its own: its context item is now the first item of the merge group.
+
 - **XSLT recursion that outgrows the stack is reported as an exception.** An
   identity transform of a document a few hundred elements deep on a small
   thread stack, a stylesheet that recursed without end, or a very long XPath

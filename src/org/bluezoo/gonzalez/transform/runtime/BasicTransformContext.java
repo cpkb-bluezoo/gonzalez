@@ -485,6 +485,28 @@ public class BasicTransformContext implements TransformContext {
     }
     
     /**
+     * Creates a context for the content of an instruction that gives it a new
+     * focus: the item is the context item and also what current() returns.
+     * {@link #withContextItem} and {@link #withContextNode} move the focus
+     * within an expression, and leave current() alone.
+     *
+     * @param item the new context item
+     * @return a new context with the item as context and current item
+     */
+    public BasicTransformContext withCurrentItem(XPathValue item) {
+        if (item instanceof XPathNode) {
+            return (BasicTransformContext) withXsltCurrentNode((XPathNode) item);
+        }
+        if (item.isNodeSet() && !item.asNodeSet().isEmpty()) {
+            XPathNode node = item.asNodeSet().iterator().next();
+            return (BasicTransformContext) withXsltCurrentNode(node);
+        }
+        BasicTransformContext result = withContextItem(item);
+        result.xsltCurrentItem = item;
+        return result;
+    }
+
+    /**
      * Returns the context item (atomic value or node).
      * Returns null if there is no context item (only context node).
      *

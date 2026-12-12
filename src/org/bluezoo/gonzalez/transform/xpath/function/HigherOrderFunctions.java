@@ -806,11 +806,13 @@ final class HigherOrderFunctions {
 
             TransformContext execContext = context.pushVariableScope();
             if (sourceNode != null && sourceNode instanceof XPathNode) {
-                execContext = execContext.withContextNode((XPathNode) sourceNode);
+                execContext = ((BasicTransformContext) execContext)
+                    .withXsltCurrentNode((XPathNode) sourceNode);
             } else if (sourceNode != null && sourceNode instanceof XPathNodeSet) {
                 XPathNodeSet ns = (XPathNodeSet) sourceNode;
                 if (!ns.isEmpty()) {
-                    execContext = execContext.withContextNode(ns.getNodes().get(0));
+                    execContext = ((BasicTransformContext) execContext)
+                        .withXsltCurrentNode(ns.getNodes().get(0));
                 }
             } else {
                 execContext = execContext.withContextNode(null);
@@ -877,7 +879,7 @@ final class HigherOrderFunctions {
                     }
                 } else {
                     TransformContext atomicCtx = context
-                        .withContextItem(item)
+                        .withCurrentItem(item)
                         .withPositionAndSize(position, size);
                     TemplateRule rule = matcher.findMatchForAtomicValue(
                         item, null, atomicCtx);

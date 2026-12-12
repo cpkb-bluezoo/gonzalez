@@ -36,6 +36,7 @@ import org.bluezoo.gonzalez.transform.compiler.ExpressionHolder;
 import org.bluezoo.gonzalez.transform.compiler.AttributeValueTemplate;
 import org.bluezoo.gonzalez.transform.compiler.CompiledStylesheet;
 import org.bluezoo.gonzalez.transform.compiler.SequenceBuilderOutputHandler;
+import org.bluezoo.gonzalez.transform.runtime.BasicTransformContext;
 import org.bluezoo.gonzalez.transform.runtime.BufferOutputHandler;
 import org.bluezoo.gonzalez.transform.runtime.OutputHandlerUtils;
 import org.bluezoo.gonzalez.transform.runtime.OutputHandler;
@@ -346,7 +347,8 @@ public class CopyNode extends XSLTInstruction implements ExpressionHolder {
                         // content is evaluated with a singleton focus on
                         // the selected item (position=1, last=1).
                         if (selectExpr != null) {
-                            TransformContext focusCtx = context.withContextNode(node);
+                            TransformContext focusCtx = ((BasicTransformContext) context)
+                                .withXsltCurrentNode(node);
                             focusCtx = focusCtx.withPositionAndSize(1, 1);
                             content.execute(focusCtx, output);
                         } else {
@@ -413,7 +415,8 @@ public class CopyNode extends XSLTInstruction implements ExpressionHolder {
                 if (content != null) {
                     TransformContext docCtx = context;
                     if (selectExpr != null) {
-                        docCtx = context.withContextNode(node);
+                        docCtx = ((BasicTransformContext) context)
+                            .withXsltCurrentNode(node);
                         docCtx = docCtx.withPositionAndSize(1, 1);
                     }
                     content.execute(docCtx,

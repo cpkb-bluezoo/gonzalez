@@ -225,7 +225,7 @@ public final class SourceDocumentNode implements XSLTNode {
             TransformContext docContext;
             if (context instanceof BasicTransformContext) {
                 docContext = ((BasicTransformContext) context)
-                    .withContextNode(documentNode)
+                    .withXsltCurrentNode(documentNode)
                     .withPositionAndSize(1, 1);
             } else {
                 docContext = context.withContextNode(documentNode)
