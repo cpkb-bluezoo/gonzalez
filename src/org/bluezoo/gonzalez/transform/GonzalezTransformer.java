@@ -143,15 +143,7 @@ public class GonzalezTransformer extends Transformer {
      */
     public GonzalezTransformer(CompiledStylesheet stylesheet) {
         this.stylesheet = stylesheet;
-        this.outputProperties = new Properties();
-        
-        if (stylesheet != null) {
-            // Copy output properties from stylesheet
-            OutputProperties op = stylesheet.getOutputProperties();
-            outputProperties.setProperty("method", op.getMethod().name().toLowerCase());
-            outputProperties.setProperty("encoding", op.getEncoding());
-            outputProperties.setProperty("indent", op.isIndent() ? "yes" : "no");
-        }
+        this.outputProperties = GonzalezTemplates.outputPropertiesOf(stylesheet);
     }
 
     /**
@@ -561,8 +553,7 @@ public class GonzalezTransformer extends Transformer {
                     // XML/XHTML output: use XMLWriter for optimal serialization
                     // Note: adaptive/json also use XMLWriter but must not raise SENR0001 for maps
                     boolean strictXmlSerialization = !"adaptive".equals(method) && !"json".equals(method);
-                    OutputProperties props = stylesheet != null ? 
-                        stylesheet.getOutputProperties() : new OutputProperties();
+                    OutputProperties props = serializationProperties();
                     XMLWriterOutputHandler xmlHandler = new XMLWriterOutputHandler(channel, props);
                     xmlHandler.setStrictXmlSerialization(strictXmlSerialization);
                     
@@ -582,6 +573,42 @@ public class GonzalezTransformer extends Transformer {
         }
         
         throw new TransformerException("Unsupported result: " + result.getClass());
+    }
+
+    /**
+     * The settings to serialize with: those of the stylesheet, overridden by
+     * the output properties of this transformer.
+     */
+    private OutputProperties serializationProperties() {
+        OutputProperties props = new OutputProperties();
+        if (stylesheet != null) {
+            props.merge(stylesheet.getOutputProperties());
+        }
+        String value = outputProperties.getProperty(OutputKeys.METHOD);
+        if (value != null) {
+            props.setMethod(value);
+        }
+        value = outputProperties.getProperty(OutputKeys.VERSION);
+        if (value != null) {
+            props.setVersion(value);
+        }
+        value = outputProperties.getProperty(OutputKeys.ENCODING);
+        if (value != null) {
+            props.setEncoding(value);
+        }
+        value = outputProperties.getProperty(OutputKeys.INDENT);
+        if (value != null) {
+            props.setIndent("yes".equals(value));
+        }
+        value = outputProperties.getProperty(OutputKeys.OMIT_XML_DECLARATION);
+        if (value != null) {
+            props.setOmitXmlDeclaration("yes".equals(value));
+        }
+        value = outputProperties.getProperty(OutputKeys.STANDALONE);
+        if (value != null) {
+            props.setStandalone("yes".equals(value));
+        }
+        return props;
     }
 
     /**
@@ -670,9 +697,13 @@ public class GonzalezTransformer extends Transformer {
      */
     @Override
     public void setOutputProperties(Properties oformat) throws IllegalArgumentException {
-        this.outputProperties = new Properties();
+        this.outputProperties = GonzalezTemplates.outputPropertiesOf(stylesheet);
         if (oformat != null) {
-            this.outputProperties.putAll(oformat);
+            // stringPropertyNames includes the defaults that putAll would miss,
+            // which is where getOutputProperties puts everything
+            for (String name : oformat.stringPropertyNames()) {
+                this.outputProperties.setProperty(name, oformat.getProperty(name));
+            }
         }
     }
 

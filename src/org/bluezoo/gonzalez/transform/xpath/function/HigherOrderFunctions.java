@@ -527,11 +527,25 @@ final class HigherOrderFunctions {
                 return executeTransformation(stylesheet, initialTemplateVal,
                     initialMatchSelection, sourceNode, deliveryFormat,
                     baseUri, context);
-            } catch (SAXException e) {
-                throw new XPathException("FOXT0003: " + e.getMessage());
             } catch (Exception e) {
-                throw new XPathException("FOXT0003: Transform failed: " + e.getMessage());
+                throw new XPathException("FOXT0003: " + reason(e), e);
             }
+        }
+
+        /**
+         * What went wrong in a transformation: the message of the innermost
+         * cause that has one. The outer ones mostly say only that something
+         * failed.
+         */
+        private static String reason(Throwable e) {
+            String message = e.getClass().getSimpleName();
+            for (Throwable t = e; t != null && t.getCause() != t; t = t.getCause()) {
+                if (t.getMessage() != null && !t.getMessage().isEmpty()) {
+                    message = t.getMessage();
+                }
+            }
+            String prefix = "FOXT0003: ";
+            return message.startsWith(prefix) ? message.substring(prefix.length()) : message;
         }
 
         private static String stringOption(XPathMap options, String key) {

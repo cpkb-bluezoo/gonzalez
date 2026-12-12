@@ -262,6 +262,23 @@ public class TryNode extends XSLTInstruction {
     }
     
     /**
+     * The description of an error. An instruction that fails to evaluate an
+     * expression wraps the XPath error in a message that only says where, so
+     * unless the outer message names an error code, the XPath error's is used.
+     */
+    private String describe(Throwable e) {
+        String message = e.getMessage();
+        if (extractCodeFromMessage(message) == null) {
+            for (Throwable t = e; t != null && t.getCause() != t; t = t.getCause()) {
+                if (t instanceof XPathException && t.getMessage() != null) {
+                    return t.getMessage();
+                }
+            }
+        }
+        return message != null ? message : "";
+    }
+
+    /**
      * Extracts the error code from an exception, walking the cause chain.
      * Checks XPathException.getErrorCode() first, then falls back to
      * parsing error codes from exception messages.
@@ -401,7 +418,7 @@ public class TryNode extends XSLTInstruction {
                 TransformContext catchContext = context.pushVariableScope();
                 String errNs = "http://www.w3.org/2005/xqt-errors";
                 String codeStr = errorCode != null ? errorCode : "";
-                String desc = (e.getMessage() != null) ? e.getMessage() : "";
+                String desc = describe(e);
                 catchContext.getVariableScope().bind(errNs, "code", new XPathString(codeStr));
                 catchContext.getVariableScope().bind(errNs, "description", new XPathString(desc));
                 catchContext.getVariableScope().bind(errNs, "value", new XPathString(""));

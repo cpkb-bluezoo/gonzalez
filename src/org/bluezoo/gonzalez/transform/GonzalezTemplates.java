@@ -89,6 +89,16 @@ public class GonzalezTemplates implements Templates {
      */
     @Override
     public Properties getOutputProperties() {
+        return outputPropertiesOf(stylesheet);
+    }
+
+    /**
+     * The JAXP output properties that a stylesheet's xsl:output amounts to.
+     *
+     * @param stylesheet the stylesheet, or null for an identity transform
+     * @return a new set of properties
+     */
+    static Properties outputPropertiesOf(CompiledStylesheet stylesheet) {
         Properties props = new Properties();
         
         if (stylesheet != null) {

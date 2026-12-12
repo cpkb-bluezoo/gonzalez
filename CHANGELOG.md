@@ -355,6 +355,18 @@ All notable changes to Gonzalez will be documented in this file.
 
 ### Fixed
 
+- **`Transformer.setOutputProperty` takes effect.** XML output was serialized
+  with the stylesheet's `xsl:output` settings alone, so that
+  `omit-xml-declaration`, `indent`, `encoding`, `version` and `standalone` set
+  on a transformer did nothing. `getOutputProperty` now also reports all of
+  the stylesheet's settings, and `setOutputProperties` accepts what
+  `getOutputProperties` returns.
+
+- **Errors say what went wrong.** `fn:transform` reports the underlying error
+  of the stylesheet that it ran, still as FOXT0003. In `xsl:catch`,
+  `$err:description` is the message of the XPath error, where it used to be
+  only the name of the instruction that failed.
+
 - **Two kinds of circular definition are reported.** An attribute set that uses
   itself through `use-attribute-sets` is now a compile error (XTSE0720), even
   if nothing uses the set. A key whose `match` pattern leads back to the same
