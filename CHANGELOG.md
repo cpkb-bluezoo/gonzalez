@@ -60,6 +60,17 @@ All notable changes to Gonzalez will be documented in this file.
   64 places in it (`max-content-model-ambiguity`); beyond that the document is
   rejected. The wording of the error messages has changed.
 
+- **`xsl:next-match` and `xsl:apply-imports` no longer recurse without end.**
+  Where either one fell through to a built-in rule, the templates that rule
+  applied to children and attributes still had the parent as their current
+  node, so that their own `next-match` searched from the parent again.
+  `current()` in them was wrong too.
+
+- **`xsl:apply-templates` without a `mode` leaves the current mode behind.**
+  It matched templates in the unnamed mode, but they ran as if still in the
+  mode of the caller, which `mode="#current"`, `next-match`, `apply-imports`
+  and the built-in rules then used.
+
 - **XSLT recursion that outgrows the stack is reported as an exception.** An
   identity transform of a document a few hundred elements deep on a small
   thread stack, a stylesheet that recursed without end, or a very long XPath

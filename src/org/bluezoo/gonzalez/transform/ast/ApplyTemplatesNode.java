@@ -151,6 +151,7 @@ public class ApplyTemplatesNode extends XSLTInstruction implements ExpressionHol
                                     .withContextItem(atomicValue)
                                     .withPositionAndSize(atomicPosition, atomicSize)
                                     .pushVariableScope()
+                                    .withMode(effectiveMode)
                                     .withCurrentTemplateRule(rule);
                                 
                                 bindTemplateParams(rule, atomicContext, context, output);
@@ -179,6 +180,7 @@ public class ApplyTemplatesNode extends XSLTInstruction implements ExpressionHol
                                 .withContextItem(result)
                                 .withPositionAndSize(1, 1)
                                 .pushVariableScope()
+                                .withMode(effectiveMode)
                                 .withCurrentTemplateRule(rule);
                             bindTemplateParams(rule, itemContext, context, output);
                             rule.getBody().execute(itemContext, output);
@@ -202,6 +204,7 @@ public class ApplyTemplatesNode extends XSLTInstruction implements ExpressionHol
                                 .withContextItem(result)
                                 .withPositionAndSize(1, 1)
                                 .pushVariableScope()
+                                .withMode(effectiveMode)
                                 .withCurrentTemplateRule(rule);
                             bindTemplateParams(rule, itemContext, context, output);
                             rule.getBody().execute(itemContext, output);
@@ -275,9 +278,7 @@ public class ApplyTemplatesNode extends XSLTInstruction implements ExpressionHol
                     } else {
                         TransformContext nodeContext = context.withContextNode(node)
                             .withPositionAndSize(position, size);
-                        if (resolvedMode != null) {
-                            nodeContext = nodeContext.withMode(resolvedMode);
-                        }
+                        nodeContext = nodeContext.withMode(resolvedMode);
                         execContext = nodeContext.pushVariableScope()
                             .withCurrentTemplateRule(rule);
                     }

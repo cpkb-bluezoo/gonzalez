@@ -215,6 +215,18 @@ public class ApplyImportsNode extends XSLTInstruction {
         importedRule.getBody().execute(execContext, output);
     }
     
+    /**
+     * The context for the template that a built-in rule applies to a node.
+     * That node is then the current node, which is what xsl:next-match and
+     * xsl:apply-imports in that template go by.
+     */
+    private static TransformContext entering(TransformContext context, XPathNode node) {
+        if (context instanceof BasicTransformContext) {
+            return ((BasicTransformContext) context).withXsltCurrentNode(node);
+        }
+        return context.withContextNode(node);
+    }
+
     private void applyTemplatesToAttributes(XPathNode node, TransformContext context,
                                             OutputHandler output) throws SAXException {
         List<XPathNode> attrs = new ArrayList<>();
@@ -225,7 +237,7 @@ public class ApplyImportsNode extends XSLTInstruction {
         int size = attrs.size();
         int pos = 1;
         for (XPathNode attr : attrs) {
-            TransformContext attrContext = context.withContextNode(attr)
+            TransformContext attrContext = entering(context, attr)
                 .withPositionAndSize(pos++, size);
             TemplateMatcher matcher = context.getTemplateMatcher();
             TemplateRule rule = matcher.findMatch(attr, context.getCurrentMode(), attrContext);
@@ -256,7 +268,7 @@ public class ApplyImportsNode extends XSLTInstruction {
         int size = children.size();
         int pos = 1;
         for (XPathNode child : children) {
-            TransformContext childContext = context.withContextNode(child)
+            TransformContext childContext = entering(context, child)
                 .withPositionAndSize(pos++, size);
             TemplateMatcher matcher = context.getTemplateMatcher();
             TemplateRule rule = matcher.findMatch(child, context.getCurrentMode(), childContext);

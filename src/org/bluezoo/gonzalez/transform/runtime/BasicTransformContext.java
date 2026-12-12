@@ -403,7 +403,7 @@ public class BasicTransformContext implements TransformContext {
      * @param node the node being processed
      * @param position 1-based position among selected nodes
      * @param size size of the selected node list
-     * @param mode mode to set, or null to keep the current mode
+     * @param mode the mode the templates were applied in, null for the unnamed mode
      * @param rule the matched template rule
      * @param pushVariableScope true when the template has parameters or local variables
      * @return execution context for the template body
@@ -411,7 +411,6 @@ public class BasicTransformContext implements TransformContext {
     public TransformContext applyTemplates(XPathNode node, int position, int size,
                                            String mode, TemplateRule rule,
                                            boolean pushVariableScope) {
-        String useMode = mode != null ? mode : currentMode;
         VariableScope scope = pushVariableScope ? variableScope.push() : variableScope;
         CompiledStylesheet effectiveStylesheet = stylesheet;
         if (rule != null && rule.getDefiningStylesheet() != null) {
@@ -421,7 +420,7 @@ public class BasicTransformContext implements TransformContext {
         }
         BasicTransformContext result = inherit(new BasicTransformContext(
             effectiveStylesheet, node, node, XPathNodeSet.of(node), position, size,
-            useMode, scope, functionLibrary, templateMatcher,
+            mode, scope, functionLibrary, templateMatcher,
             outputHandler, accumulatorManager, errorListener, rule, staticBaseURI,
             runtimeValidator, regexMatcher, tunnelParameters, keysBeingEvaluated, keyIndexCache,
             variablesBeingEvaluated, usedResultUris, principalOutput));
