@@ -1715,6 +1715,30 @@ public final class CompiledStylesheet {
         }
 
         /**
+         * Follows the sets that an attribute set uses, depth first.
+         *
+         * @param setName the set to check, which is known to be declared
+         * @param path the sets on the way to this one
+         * @param acyclic the sets already found to lead to no cycle
+         */
+        private void checkAttributeSetCycle(String setName, Set<String> path,
+                Set<String> acyclic)
+                throws javax.xml.transform.TransformerConfigurationException {
+            if (acyclic.contains(setName)) {
+                return;
+            }
+            if (!path.add(setName)) {
+                throw new javax.xml.transform.TransformerConfigurationException(
+                    "XTSE0720: Attribute-set '" + setName + "' uses itself");
+            }
+            for (String refName : attributeSets.get(setName).getUseAttributeSets()) {
+                checkAttributeSetCycle(refName, path, acyclic);
+            }
+            path.remove(setName);
+            acyclic.add(setName);
+        }
+
+        /**
          * Builds the compiled stylesheet, optionally skipping cross-reference validation.
          * Sub-stylesheets (imported/included) skip validation since references may
          * target definitions in sibling or parent stylesheets.
@@ -1762,6 +1786,11 @@ public final class CompiledStylesheet {
                             }
                         }
                     }
+                }
+                // XTSE0720: no set may use itself, directly or indirectly
+                Set<String> acyclic = new HashSet<>();
+                for (String setName : attributeSets.keySet()) {
+                    checkAttributeSetCycle(setName, new HashSet<String>(), acyclic);
                 }
                 // Check references from instructions (xsl:copy, xsl:element, literal result elements)
                 for (String refName : attributeSetReferences) {

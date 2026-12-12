@@ -355,6 +355,11 @@ All notable changes to Gonzalez will be documented in this file.
 
 ### Fixed
 
+- **Two kinds of circular definition are reported.** An attribute set that uses
+  itself through `use-attribute-sets` is now a compile error (XTSE0720), even
+  if nothing uses the set. A key whose `match` pattern leads back to the same
+  key is reported as XTDE0640. Both used to recurse until the stack ran out.
+
 - **The artifact on GitHub Packages lists its dependency.** It was published
   with a generated POM that did not mention `jsonparser`. It now has the same
   POM as the one on Maven Central.

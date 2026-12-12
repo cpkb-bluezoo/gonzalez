@@ -187,15 +187,25 @@ abstract class AbstractPattern implements Pattern {
                 return result.asBoolean();
             }
         } catch (Exception e) {
-            Throwable cause = e;
-            while (cause != null) {
-                if (cause.getMessage() != null &&
-                    cause.getMessage().contains("XTDE0640")) {
-                    throw new RuntimeException(cause.getMessage(), cause);
-                }
-                cause = cause.getCause();
-            }
+            rethrowIfCircular(e);
             return false;
+        }
+    }
+
+    /**
+     * Rethrows the report of a circular definition (XTDE0640) met while
+     * matching a pattern. Other errors there only mean that there is no match.
+     *
+     * @param e the error that was caught
+     */
+    static void rethrowIfCircular(Exception e) {
+        Throwable cause = e;
+        while (cause != null) {
+            if (cause.getMessage() != null &&
+                cause.getMessage().contains("XTDE0640")) {
+                throw new RuntimeException(cause.getMessage(), cause);
+            }
+            cause = cause.getCause();
         }
     }
 

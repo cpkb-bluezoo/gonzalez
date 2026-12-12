@@ -77,6 +77,7 @@ final class KeyPattern extends AbstractPattern {
                     keyValues.add(varValue.asString());
                 }
             } catch (Exception e) {
+                rethrowIfCircular(e);
                 return false;
             }
         } else {
@@ -91,11 +92,21 @@ final class KeyPattern extends AbstractPattern {
 
         XPathNode root = node.getRoot();
         List<XPathNode> keyNodes = new ArrayList<>();
-        for (int d = 0; d < keyDefs.size(); d++) {
-            for (int v = 0; v < keyValues.size(); v++) {
-                collectKeyNodes(root, keyDefs.get(d), keyValues.get(v),
-                    keyNodes, context);
+        // The definitions of a key may use key() patterns themselves
+        BasicTransformContext btx = (BasicTransformContext) context;
+        if (btx.isKeyBeingEvaluated(keyName)) {
+            throw new RuntimeException("XTDE0640: Circular reference in key: " + keyName);
+        }
+        btx.startKeyEvaluation(keyName);
+        try {
+            for (int d = 0; d < keyDefs.size(); d++) {
+                for (int v = 0; v < keyValues.size(); v++) {
+                    collectKeyNodes(root, keyDefs.get(d), keyValues.get(v),
+                        keyNodes, context);
+                }
             }
+        } finally {
+            btx.endKeyEvaluation(keyName);
         }
 
         if (trailingAxis == null) {
@@ -170,7 +181,8 @@ final class KeyPattern extends AbstractPattern {
                 }
             }
         } catch (Exception e) {
-            // Ignore evaluation errors
+            rethrowIfCircular(e);
+            // Ignore other evaluation errors
         }
 
         Iterator<XPathNode> children = current.getChildren();
