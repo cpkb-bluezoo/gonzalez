@@ -106,6 +106,9 @@ public final class HTMLOutputHandler implements OutputHandler, ContentHandler {
     private String doctypePublic;
     private String doctypeSystem;
     private boolean doctypeWritten;
+    // HTML 4 and earlier cannot have the controls that HTML 5 writes as
+    // references
+    private boolean beforeHtml5;
     private boolean claimedByResultDocument = false;
 
     /**
@@ -260,7 +263,7 @@ public final class HTMLOutputHandler implements OutputHandler, ContentHandler {
                     (attrValue.isEmpty() || attrLower.equals(attrValue.toLowerCase()))) {
                     write(" " + attrName);
                 } else {
-                    write(" " + attrName + "=\"" + OutputHandlerUtils.escapeXmlAttribute(attrValue) + "\"");
+                    write(" " + attrName + "=\"" + referControls(OutputHandlerUtils.escapeXmlAttribute(attrValue)) + "\"");
                 }
             }
             pendingAttributes.clear();
@@ -325,6 +328,25 @@ public final class HTMLOutputHandler implements OutputHandler, ContentHandler {
         if ("head".equals(elemLower)) {
             inHead = true;
         }
+    }
+
+    /**
+     * Sets the version of HTML to write. The default is 5.
+     *
+     * @param version the version, or null for the default
+     */
+    public void setHtmlVersion(String version) {
+        double number = 5.0;
+        if (version != null) {
+            try {
+                number = Double.parseDouble(version.trim());
+            } catch (NumberFormatException e) {
+                // the default
+            }
+        }
+        // 1.0 is not a version of HTML: it is what an XSLT 1.0 style sheet
+        // may say, meaning nothing by it
+        this.beforeHtml5 = number >= 2.0 && number < 5.0;
     }
 
     /**
@@ -409,7 +431,7 @@ public final class HTMLOutputHandler implements OutputHandler, ContentHandler {
                         (attrValue.isEmpty() || attrLower.equals(attrValue.toLowerCase()))) {
                         write(" " + attrName);
                     } else {
-                        write(" " + attrName + "=\"" + OutputHandlerUtils.escapeXmlAttribute(attrValue) + "\"");
+                        write(" " + attrName + "=\"" + referControls(OutputHandlerUtils.escapeXmlAttribute(attrValue)) + "\"");
                     }
                 }
                 pendingAttributes.clear();
@@ -442,7 +464,7 @@ public final class HTMLOutputHandler implements OutputHandler, ContentHandler {
                     (attrValue.isEmpty() || attrLower.equals(attrValue.toLowerCase()))) {
                     write(" " + attrName);
                 } else {
-                    write(" " + attrName + "=\"" + OutputHandlerUtils.escapeXmlAttribute(attrValue) + "\"");
+                    write(" " + attrName + "=\"" + referControls(OutputHandlerUtils.escapeXmlAttribute(attrValue)) + "\"");
                 }
             }
             pendingAttributes.clear();
@@ -478,6 +500,7 @@ public final class HTMLOutputHandler implements OutputHandler, ContentHandler {
         if (!inStartTag) {
             throw new SAXException("attribute() called outside element start");
         }
+        checkCharacters(value);
         
         // Use lowercase key for HTML case-insensitive attribute matching
         String attrLower = qName.toLowerCase();
@@ -507,6 +530,7 @@ public final class HTMLOutputHandler implements OutputHandler, ContentHandler {
 
     @Override
     public void characters(String text) throws SAXException {
+        checkCharacters(text);
         contentReceived = true;
         flushStartTag();
         
@@ -514,8 +538,40 @@ public final class HTMLOutputHandler implements OutputHandler, ContentHandler {
             // Script/style content: no escaping
             write(text);
         } else {
-            write(OutputHandlerUtils.escapeXmlText(text));
+            write(referControls(OutputHandlerUtils.escapeXmlText(text)));
         }
+    }
+
+    /** HTML 4 does not allow the control characters from U+007F to U+009F. */
+    private void checkCharacters(String text) throws SAXException {
+        for (int i = 0; beforeHtml5 && i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c >= 0x7F && c <= 0x9F) {
+                throw new SAXException(String.format(
+                    "SERE0014: The character U+%04X is not allowed in HTML",
+                    Integer.valueOf(c)));
+            }
+        }
+    }
+
+    /**
+     * Writes the control characters from U+007F to U+009F as references, as
+     * HTML 5 output does.
+     */
+    private static String referControls(String text) {
+        StringBuilder sb = null;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c >= 0x7F && c <= 0x9F) {
+                if (sb == null) {
+                    sb = new StringBuilder(text.substring(0, i));
+                }
+                sb.append("&#").append((int) c).append(';');
+            } else if (sb != null) {
+                sb.append(c);
+            }
+        }
+        return (sb == null) ? text : sb.toString();
     }
 
     @Override
@@ -532,6 +588,10 @@ public final class HTMLOutputHandler implements OutputHandler, ContentHandler {
 
     @Override
     public void processingInstruction(String target, String data) throws SAXException {
+        if (data != null && data.indexOf('>') >= 0) {
+            throw new SAXException("SERE0015: A processing instruction cannot contain '>' "
+                + "in HTML: " + target);
+        }
         flushStartTag();
         // HTML allows PIs but they're uncommon
         if (data != null && !data.isEmpty()) {

@@ -31,6 +31,7 @@ import org.bluezoo.gonzalez.transform.runtime.HTMLOutputHandler;
 import org.bluezoo.gonzalez.transform.runtime.OutputHandler;
 import org.bluezoo.gonzalez.transform.runtime.TransformContext;
 import org.bluezoo.gonzalez.transform.runtime.SAXEventBuffer;
+import org.bluezoo.gonzalez.transform.runtime.SerializationChecks;
 import org.bluezoo.gonzalez.transform.runtime.TextOutputHandler;
 import org.bluezoo.gonzalez.transform.runtime.XMLWriterOutputHandler;
 import org.bluezoo.gonzalez.transform.xpath.expr.XPathException;
@@ -199,6 +200,10 @@ public final class ResultDocumentNode implements XSLTNode {
         // Determine output properties
         OutputProperties props = determineOutputProperties(context, format);
 
+        if (href != null && !href.isEmpty()) {
+            SerializationChecks.checkParameters(props);
+        }
+
         // Create output handler for secondary document
         OutputHandler secondaryOutput;
         OutputStream outputStream = null;
@@ -340,6 +345,7 @@ public final class ResultDocumentNode implements XSLTNode {
             case HTML:
                 HTMLOutputHandler html =
                     new HTMLOutputHandler(channel, props.getEncoding(), props.isIndent());
+                html.setHtmlVersion(props.getHtmlVersion());
                 html.setDoctype(props.getDoctypePublic(), props.getDoctypeSystem());
                 return html;
             default:

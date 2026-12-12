@@ -427,6 +427,21 @@ All notable changes to Gonzalez will be documented in this file.
 - **An indented document has no blank line after its DOCTYPE**, and the
   DOCTYPE starts a line of its own after the XML declaration.
 
+- **Serialisation errors are raised.** Output that cannot be produced as the
+  stylesheet asks used to be produced anyway, or differently. Transforming now
+  fails for an unsupported `encoding` (SESU0007), which used to fall back to
+  UTF-8, an unsupported `normalization-form` (SESU0011) or HTML version
+  (SESU0013), a `standalone` declaration or XML 1.1 DOCTYPE with the XML
+  declaration omitted (SEPM0009), `undeclare-prefixes` in XML 1.0
+  (SEPM0010), and a DOCTYPE or `standalone` declaration on a result with text
+  or several elements at the top (SEPM0004). In HTML, a processing
+  instruction containing `>` is an error (SERE0015), as are the characters
+  U+007F to U+009F before HTML 5 (SERE0014); HTML 5 output writes them as
+  references. Identity transforms are not checked, and follow JAXP.
+
+  `normalization-form` values of `NFC`, `NFD`, `NFKC` and `NFKD` are accepted,
+  but the output is still not normalised.
+
 ## [1.3.0] - 2026-11-15
 
 ### Changed

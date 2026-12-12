@@ -113,6 +113,9 @@ public final class XMLWriterOutputHandler implements OutputHandler {
     private boolean cdataOpen;
     private int cdataBrackets;
     private boolean doctypeWritten;
+    // Whether the output is declared to be a whole document
+    private final boolean documentEntity;
+    private boolean documentElementSeen;
 
     /** Buffered attribute. */
     private static class PendingAttribute {
@@ -187,6 +190,10 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         writer.setXml11(xml11);
         
         this.cdataElements = outputProperties.getCdataSectionElements();
+        String systemId = outputProperties.getDoctypeSystem();
+        this.documentEntity = outputProperties.getMethod() == OutputProperties.Method.XML
+            && (!"omit".equals(outputProperties.getStandalone())
+                || (systemId != null && !systemId.isEmpty()));
         this.encoder = charset.name().startsWith("UTF") ? null : charset.newEncoder();
         this.inPendingElement = false;
     }
@@ -281,6 +288,12 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         contentReceived = true;
         flushPendingElement();
         endCDataSection();
+        if (documentEntity && elementDepth == 0) {
+            if (documentElementSeen) {
+                throw notADocument("more than one element");
+            }
+            documentElementSeen = true;
+        }
         
         pendingUri = namespaceURI;
         pendingLocalName = localName;
@@ -386,6 +399,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         }
         contentReceived = true;
         flushPendingElement();
+        checkDocumentText(text);
         
         try {
             if (Boolean.TRUE.equals(cdataContent.peek())) {
@@ -436,6 +450,7 @@ public final class XMLWriterOutputHandler implements OutputHandler {
     @Override
     public void charactersRaw(String text) throws SAXException {
         flushPendingElement();
+        checkDocumentText(text);
         try {
             closeCData();
             writer.writeRaw(text);
@@ -706,6 +721,18 @@ public final class XMLWriterOutputHandler implements OutputHandler {
         }
     }
     
+    /** A document has no text outside its document element. */
+    private void checkDocumentText(String text) throws SAXException {
+        if (documentEntity && elementDepth == 0 && text.length() > 0) {
+            throw notADocument("text outside the document element");
+        }
+    }
+
+    private static SAXException notADocument(String what) {
+        return new SAXException("SEPM0004: The result has " + what
+            + ", so it cannot be given a DOCTYPE or a standalone declaration");
+    }
+
     /**
      * Writes the document type declaration, which goes before the first
      * element. It takes a system identifier: a public one alone is not

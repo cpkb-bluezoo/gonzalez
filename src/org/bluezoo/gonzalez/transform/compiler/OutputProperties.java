@@ -59,6 +59,9 @@ public final class OutputProperties {
     private String standalone;
     private String doctypePublic;
     private String doctypeSystem;
+    private Boolean undeclarePrefixes;
+    private String normalizationForm;
+    private String htmlVersion;
     private final Set<String> cdataSectionElements = new TreeSet<>();
     private Boolean indent;
     private String mediaType;
@@ -263,6 +266,61 @@ public final class OutputProperties {
     }
 
     /**
+     * Returns whether namespaces no longer in scope are to be undeclared.
+     *
+     * @return true if undeclare-prefixes was given
+     */
+    public boolean isUndeclarePrefixes() {
+        return Boolean.TRUE.equals(undeclarePrefixes);
+    }
+
+    /**
+     * Sets whether namespaces no longer in scope are to be undeclared.
+     *
+     * @param undeclarePrefixes the value of undeclare-prefixes
+     */
+    public void setUndeclarePrefixes(boolean undeclarePrefixes) {
+        this.undeclarePrefixes = Boolean.valueOf(undeclarePrefixes);
+    }
+
+    /**
+     * Returns the Unicode normalization form asked for.
+     *
+     * @return the form, or null if none was specified
+     */
+    public String getNormalizationForm() {
+        return normalizationForm;
+    }
+
+    /**
+     * Sets the Unicode normalization form asked for.
+     *
+     * @param normalizationForm the form
+     */
+    public void setNormalizationForm(String normalizationForm) {
+        this.normalizationForm = normalizationForm;
+    }
+
+    /**
+     * Returns the version of HTML for the HTML output method: html-version
+     * if that was specified, and otherwise version.
+     *
+     * @return the version, or null if neither was specified
+     */
+    public String getHtmlVersion() {
+        return (htmlVersion != null) ? htmlVersion : version;
+    }
+
+    /**
+     * Sets the value of html-version.
+     *
+     * @param htmlVersion the version of HTML
+     */
+    public void setHtmlVersion(String htmlVersion) {
+        this.htmlVersion = htmlVersion;
+    }
+
+    /**
      * Returns whether output should be indented.
      *
      * @return true if indentation is enabled
@@ -378,6 +436,15 @@ public final class OutputProperties {
             this.doctypeSystem = other.doctypeSystem;
         }
         this.cdataSectionElements.addAll(other.cdataSectionElements);
+        if (other.undeclarePrefixes != null) {
+            this.undeclarePrefixes = other.undeclarePrefixes;
+        }
+        if (other.normalizationForm != null) {
+            this.normalizationForm = other.normalizationForm;
+        }
+        if (other.htmlVersion != null) {
+            this.htmlVersion = other.htmlVersion;
+        }
         if (other.indent != null) {
             this.indent = other.indent;
         }

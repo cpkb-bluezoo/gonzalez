@@ -21,6 +21,7 @@
 
 package org.bluezoo.gonzalez.transform.xpath.function;
 
+import org.bluezoo.gonzalez.transform.runtime.SerializationChecks;
 import org.bluezoo.gonzalez.transform.runtime.AccessPolicy;
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
@@ -674,6 +675,7 @@ final class HigherOrderFunctions {
             if (serialized) {
                 serializedStream = new ByteArrayOutputStream();
                 OutputProperties props = stylesheet.getOutputProperties();
+                SerializationChecks.checkParameters(props);
                 primaryOutput = new XMLWriterOutputHandler(serializedStream, props);
             } else {
                 primaryOutput = seqOutput;

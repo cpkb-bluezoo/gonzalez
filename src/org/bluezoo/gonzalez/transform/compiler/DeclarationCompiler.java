@@ -1984,6 +1984,17 @@ final class DeclarationCompiler {
         if (mediaType != null) {
             props.setMediaType(mediaType);
         }
+        String undeclarePrefixes = yesOrNo(ctx.attributes.get("undeclare-prefixes"));
+        if (undeclarePrefixes != null) {
+            props.setUndeclarePrefixes("yes".equals(undeclarePrefixes));
+        }
+        String normalizationForm = ctx.attributes.get("normalization-form");
+        if (normalizationForm != null) {
+            props.setNormalizationForm(normalizationForm.trim());
+        }
+        if (htmlVersion != null && !htmlVersion.trim().isEmpty()) {
+            props.setHtmlVersion(htmlVersion.trim());
+        }
         String useCharacterMaps = ctx.attributes.get("use-character-maps");
         if (useCharacterMaps != null && !useCharacterMaps.isEmpty()) {
             String[] mapNames = useCharacterMaps.split("\\s+");
@@ -2129,6 +2140,12 @@ final class DeclarationCompiler {
                     }
                 } else if ("media-type".equals(localName)) {
                     props.setMediaType(value);
+                } else if ("normalization-form".equals(localName)) {
+                    props.setNormalizationForm(value);
+                } else if ("undeclare-prefixes".equals(localName)) {
+                    props.setUndeclarePrefixes("yes".equals(yesOrNo(value)));
+                } else if ("html-version".equals(localName)) {
+                    props.setHtmlVersion(value);
                 } else if ("standalone".equals(localName)) {
                     String standalone = "omit".equals(value) ? "omit" : yesOrNo(value);
                     if (standalone != null) {

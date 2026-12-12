@@ -31,6 +31,7 @@ import org.bluezoo.gonzalez.transform.xpath.type.XPathNumber;
 import org.bluezoo.gonzalez.transform.xpath.type.XPathString;
 import org.bluezoo.gonzalez.transform.xpath.type.XPathValue;
 import org.bluezoo.gonzalez.transform.compiler.OutputProperties;
+import org.bluezoo.gonzalez.transform.runtime.SerializationChecks;
 import org.bluezoo.gonzalez.transform.runtime.AccumulatorManager;
 import org.bluezoo.gonzalez.transform.runtime.BasicTransformContext;
 import org.bluezoo.gonzalez.transform.runtime.HTMLOutputHandler;
@@ -489,6 +490,15 @@ public class GonzalezTransformer extends Transformer {
 
     private OutputHandler getStreamOutputHandler(Result result) throws TransformerException, IOException {
         if (result instanceof StreamResult) {
+            // Before any file is created. An identity transform follows
+            // JAXP rather than the rules of XSLT.
+            if (stylesheet != null) {
+                try {
+                    SerializationChecks.checkParameters(serializationProperties());
+                } catch (SAXException e) {
+                    throw new TransformerException(e.getMessage(), e);
+                }
+            }
             StreamResult sr = (StreamResult) result;
             String method = outputProperties.getProperty("method", "xml").toLowerCase();
             String encoding = outputProperties.getProperty("encoding", "UTF-8");
@@ -549,6 +559,7 @@ public class GonzalezTransformer extends Transformer {
                     HTMLOutputHandler htmlHandler =
                         new HTMLOutputHandler(channel, encoding, indent);
                     OutputProperties htmlProps = serializationProperties();
+                    htmlHandler.setHtmlVersion(htmlProps.getHtmlVersion());
                     htmlHandler.setDoctype(htmlProps.getDoctypePublic(),
                         htmlProps.getDoctypeSystem());
                     return htmlHandler;
@@ -621,6 +632,18 @@ public class GonzalezTransformer extends Transformer {
         value = outputProperties.getProperty(OutputKeys.DOCTYPE_SYSTEM);
         if (value != null) {
             props.setDoctypeSystem(value);
+        }
+        value = outputProperties.getProperty("normalization-form");
+        if (value != null) {
+            props.setNormalizationForm(value);
+        }
+        value = outputProperties.getProperty("undeclare-prefixes");
+        if (value != null) {
+            props.setUndeclarePrefixes("yes".equals(value));
+        }
+        value = outputProperties.getProperty("html-version");
+        if (value != null) {
+            props.setHtmlVersion(value);
         }
         value = outputProperties.getProperty(OutputKeys.CDATA_SECTION_ELEMENTS);
         if (value != null) {
