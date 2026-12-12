@@ -45,6 +45,14 @@ public class ProcessingInstructionNode extends XSLTInstruction implements Expres
     private final AttributeValueTemplate nameAvt;
     private final XPathExpression selectExpr;
     private final SequenceNode content;
+    /**
+     * Creates an xsl:processing-instruction instruction.
+     *
+     * @param nameAvt the {@code name} attribute, giving the target
+     * @param selectExpr expression for the data, used in preference to the content,
+     *         or null
+     * @param content the sequence constructor, or null
+     */
     public ProcessingInstructionNode(AttributeValueTemplate nameAvt, XPathExpression selectExpr, SequenceNode content) {
         this.nameAvt = nameAvt;
         this.selectExpr = selectExpr;

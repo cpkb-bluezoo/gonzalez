@@ -75,6 +75,12 @@ import java.util.Map;
 public final class StreamabilityAnalyzer {
 
     /**
+     * Creates a streamability analyser.
+     */
+    public StreamabilityAnalyzer() {
+    }
+
+    /**
      * Streamability category for an expression.
      *
      * <p>Categories are ordered from most streamable (MOTIONLESS) to least
@@ -507,7 +513,7 @@ public final class StreamabilityAnalyzer {
             XPathExpression compiled = XPathExpression.compile(expr);
             return StreamingClassifier.classify(compiled);
         } catch (Exception e) {
-            // Parsing failed — fall back to conservative heuristic
+            // Parsing failed - fall back to conservative heuristic
         }
 
         // Fallback: string-based analysis for unparseable expressions

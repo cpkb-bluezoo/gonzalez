@@ -44,6 +44,13 @@ public class AccumulatorRuleNode implements XSLTNode, ExpressionHolder {
     private final XPathExpression newValue;
     private final XSLTNode body;
     
+    /**
+     * Creates a rule whose new value is given by a select expression.
+     *
+     * @param pattern the match pattern for the nodes that trigger the rule
+     * @param phase when the rule fires
+     * @param newValue the expression computing the new accumulator value
+     */
     public AccumulatorRuleNode(Pattern pattern, AccumulatorDefinition.Phase phase, 
                        XPathExpression newValue) {
         this.pattern = pattern;
@@ -52,6 +59,13 @@ public class AccumulatorRuleNode implements XSLTNode, ExpressionHolder {
         this.body = null;
     }
     
+    /**
+     * Creates a rule whose new value is computed by a sequence constructor.
+     *
+     * @param pattern the match pattern for the nodes that trigger the rule
+     * @param phase when the rule fires
+     * @param body the sequence constructor
+     */
     public AccumulatorRuleNode(Pattern pattern, AccumulatorDefinition.Phase phase,
                        XSLTNode body) {
         this.pattern = pattern;
@@ -60,8 +74,18 @@ public class AccumulatorRuleNode implements XSLTNode, ExpressionHolder {
         this.body = body;
     }
     
+    /**
+     * Returns the match pattern.
+     *
+     * @return the pattern
+     */
     public Pattern getPattern() { return pattern; }
 
+    /**
+     * Converts this compile-time node into the rule held by an accumulator definition.
+     *
+     * @return a new accumulator rule with the same pattern, phase and value or body
+     */
     public AccumulatorDefinition.AccumulatorRule toRule() {
         if (body != null) {
             return new AccumulatorDefinition.AccumulatorRule(pattern, phase, null, body);

@@ -27,8 +27,8 @@ package org.bluezoo.gonzalez.transform.xpath.expr;
  * <p>This exception is used for FODT* (Function/Operator Date/Time) error codes:
  * <ul>
  * <li>FODT0001 - Date/time value overflow (e.g., year out of supported range)
- * <li>FODT0002 - Invalid timezone value
- * <li>FODT0003 - Invalid duration value
+ * <li>FODT0002 - Duration value overflow
+ * <li>FODT0003 - Invalid timezone value
  * </ul>
  *
  * @author <a href="mailto:dog@gnu.org">Chris Burdess</a>
@@ -37,6 +37,7 @@ public class XPathDateTimeException extends XPathException {
 
     private static final long serialVersionUID = 1L;
 
+    /** The value that caused the error, or null. */
     private final String value;
 
     /**

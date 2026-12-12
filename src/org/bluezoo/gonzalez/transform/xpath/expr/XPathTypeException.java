@@ -40,7 +40,9 @@ public class XPathTypeException extends XPathException {
 
     private static final long serialVersionUID = 1L;
 
+    /** The type that was required, or null if not recorded. */
     private final String requiredType;
+    /** The type that was supplied, or null if not recorded. */
     private final String actualType;
 
     /**

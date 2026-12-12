@@ -45,6 +45,14 @@ public class NamespaceInstructionNode extends XSLTInstruction implements Express
     private final XPathExpression selectExpr;
     private final SequenceNode content;
     
+    /**
+     * Creates an xsl:namespace instruction.
+     *
+     * @param nameAvt the {@code name} attribute, giving the prefix
+     * @param selectExpr expression for the namespace URI, used in preference to the
+     *         content, or null
+     * @param content the sequence constructor, or null
+     */
     public NamespaceInstructionNode(AttributeValueTemplate nameAvt, XPathExpression selectExpr, 
                              SequenceNode content) {
         this.nameAvt = nameAvt;
@@ -129,7 +137,7 @@ public class NamespaceInstructionNode extends XSLTInstruction implements Express
         } catch (Exception e) {
             // java.net.URI is stricter than xs:anyURI. Per XSD 1.0,
             // xs:anyURI allows IRI characters that are implicitly
-            // percent-encoded when converting to a URI (XLink §5.4).
+            // percent-encoded when converting to a URI (XLink \u00A75.4).
             // Encode non-URI characters and re-validate structure.
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < s.length(); i++) {

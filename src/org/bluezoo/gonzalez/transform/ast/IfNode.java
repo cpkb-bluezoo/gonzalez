@@ -40,11 +40,22 @@ import org.bluezoo.gonzalez.transform.xpath.expr.XPathException;
 public class IfNode extends XSLTInstruction implements ExpressionHolder {
     private final XPathExpression testExpr;
     private final SequenceNode content;
+    /**
+     * Creates an if instruction.
+     *
+     * @param testExpr the test expression
+     * @param content the content to run if the test is true
+     */
     public IfNode(XPathExpression testExpr, SequenceNode content) {
         this.testExpr = testExpr;
         this.content = content;
     }
     @Override public String getInstructionName() { return "if"; }
+    /**
+     * Returns the conditional content.
+     *
+     * @return the content
+     */
     public SequenceNode getContent() { return content; }
 
     @Override

@@ -160,11 +160,15 @@ public interface XMLHandler {
 
     /**
      * Signals the start of the document.
+     *
+     * @throws SAXException if the handler cannot process the event
      */
     void startDocument() throws SAXException;
 
     /**
      * Signals the end of the document.
+     *
+     * @throws SAXException if the handler cannot process the event
      */
     void endDocument() throws SAXException;
 
@@ -175,6 +179,7 @@ public interface XMLHandler {
      * then exactly one {@link #endAttributes()} call.
      *
      * @param qName the element's raw qualified name (may contain a prefix)
+     * @throws SAXException if the handler cannot process the event
      */
     void startElement(String qName) throws SAXException;
 
@@ -188,6 +193,7 @@ public interface XMLHandler {
      *
      * @param prefix the declared prefix (empty string for the default namespace)
      * @param uri the namespace URI (empty string to undeclare)
+     * @throws SAXException if the handler cannot process the event
      */
     void namespace(String prefix, String uri) throws SAXException;
 
@@ -206,6 +212,7 @@ public interface XMLHandler {
      *             {@code "ENUMERATION"} for a bare enumeration); always
      *             {@code "CDATA"} if there is no DTD, or none declares this
      *             attribute
+     * @throws SAXException if the handler cannot process the event
      */
     default void startAttribute(String name, String type) throws SAXException {
         startAttribute(name, type, false, true);
@@ -215,8 +222,12 @@ public interface XMLHandler {
      * Signals the start of an attribute together with SAX2 Attributes2
      * declaration/specification metadata.
      *
+     * @param name the attribute's raw name (may contain a prefix)
+     * @param type the attribute's declared type, as described for {@link
+     *             #startAttribute(String, String)}
      * @param declared true if the DTD declares this attribute
      * @param specified true if the attribute was present in the start tag
+     * @throws SAXException if the handler cannot process the event
      */
     default void startAttribute(String name, String type, boolean declared, boolean specified)
             throws SAXException {
@@ -229,6 +240,7 @@ public interface XMLHandler {
      * @param value the value chunk; valid only for the duration of this call
      *              unless retained per {@link #saveBuffers()}'s contract
      * @param end true if this chunk completes the attribute's value
+     * @throws SAXException if the handler cannot process the event
      */
     void attributeValueContent(CharBuffer value, boolean end) throws SAXException;
 
@@ -237,6 +249,8 @@ public interface XMLHandler {
      * element currently being started have been reported. Always fired
      * exactly once per {@link #startElement(String)}, even when there were
      * no attributes.
+     *
+     * @throws SAXException if the handler cannot process the event
      */
     void endAttributes() throws SAXException;
 
@@ -263,11 +277,14 @@ public interface XMLHandler {
      *             (the run's whitespace-only-ness is determined once, before
      *             the first chunk is reported - see {@link Scanner}).
      * @param end true if this chunk completes the current run of character data
+     * @throws SAXException if the handler cannot process the event
      */
     void characters(CharBuffer text, boolean ignorable, boolean end) throws SAXException;
 
     /**
      * Signals the end of the most recently started, still-open element.
+     *
+     * @throws SAXException if the handler cannot process the event
      */
     void endElement() throws SAXException;
 
@@ -278,6 +295,8 @@ public interface XMLHandler {
      * use, and for the same reason (a comment's text, like a PI's data, is a
      * single opaque run that may be arbitrarily long and so should not force
      * the whole thing to be buffered before anything can be reported).
+     *
+     * @throws SAXException if the handler cannot process the event
      */
     void startComment() throws SAXException;
 
@@ -288,6 +307,7 @@ public interface XMLHandler {
      * @param text the text chunk; valid only for the duration of this call
      *             unless retained per {@link #saveBuffers()}'s contract
      * @param end true if this chunk completes the comment's text
+     * @throws SAXException if the handler cannot process the event
      */
     void commentData(CharBuffer text, boolean end) throws SAXException;
 
@@ -298,12 +318,16 @@ public interface XMLHandler {
      * with different delimiters - see XML 2.7) - this and {@link #endCDATA}
      * exist purely so a consumer that cares about the distinction (SAX's
      * {@code LexicalHandler}) can recover it.
+     *
+     * @throws SAXException if the handler cannot process the event
      */
     void startCDATA() throws SAXException;
 
     /**
      * Signals the end of the CDATA section most recently started by {@link
      * #startCDATA}.
+     *
+     * @throws SAXException if the handler cannot process the event
      */
     void endCDATA() throws SAXException;
 
@@ -322,11 +346,14 @@ public interface XMLHandler {
      *                  none was given or there is no external subset
      * @param systemId the external subset's system identifier, or null if
      *                  there is no external subset
+     * @throws SAXException if the handler cannot process the event
      */
     void startDTD(String name, String publicId, String systemId) throws SAXException;
 
     /**
      * Signals the end of the DTD most recently started by {@link #startDTD}.
+     *
+     * @throws SAXException if the handler cannot process the event
      */
     void endDTD() throws SAXException;
 
@@ -347,6 +374,7 @@ public interface XMLHandler {
      *
      * @param name the entity's name, or {@code "[dtd]"} for an external DTD
      *             subset
+     * @throws SAXException if the handler cannot process the event
      */
     void startEntity(String name) throws SAXException;
 
@@ -356,6 +384,7 @@ public interface XMLHandler {
      *
      * @param name the entity's name, matching the {@link #startEntity} call
      *             this closes
+     * @throws SAXException if the handler cannot process the event
      */
     void endEntity(String name) throws SAXException;
 
@@ -373,6 +402,7 @@ public interface XMLHandler {
      *                  PublicID}, legal only for a notation - unlike every
      *                  other external identifier in XML, which always
      *                  requires a system identifier)
+     * @throws SAXException if the handler cannot process the event
      */
     void notationDecl(String name, String publicId, String systemId) throws SAXException;
 
@@ -394,28 +424,66 @@ public interface XMLHandler {
      *                      yet at the point this fires; {@link
      *                      #notationDecl} and this event carry no ordering
      *                      guarantee relative to each other
+     * @throws SAXException if the handler cannot process the event
      */
     void unparsedEntityDecl(String name, String publicId, String systemId, String notationName)
             throws SAXException;
 
-    /** Reports an element declaration to a SAX declaration handler. */
+    /**
+     * Reports an element declaration to a SAX declaration handler.
+     *
+     * @param name the element type name
+     * @param model the content model as declared, or {@code "EMPTY"} or
+     *              {@code "ANY"}
+     * @throws SAXException if the handler cannot process the event
+     */
     default void elementDecl(String name, String model) throws SAXException {
     }
 
-    /** Reports an attribute declaration to a SAX declaration handler. */
+    /**
+     * Reports an attribute declaration to a SAX declaration handler.
+     *
+     * @param eName the name of the element the attribute belongs to
+     * @param aName the attribute name
+     * @param type the declared type; an enumeration is given in parentheses, such
+     *             as {@code "(a|b)"}, preceded by {@code "NOTATION "} for a
+     *             notation type
+     * @param mode {@code "#REQUIRED"}, {@code "#IMPLIED"} or {@code "#FIXED"},
+     *             or null if none of these was declared
+     * @param value the declared default value, or null if there is none
+     * @throws SAXException if the handler cannot process the event
+     */
     default void attributeDecl(String eName, String aName, String type, String mode, String value)
             throws SAXException {
     }
 
-    /** Reports an internal entity declaration to a SAX declaration handler. */
+    /**
+     * Reports an internal entity declaration to a SAX declaration handler.
+     *
+     * @param name the entity name, starting with {@code %} for a parameter entity
+     * @param value the entity's replacement text
+     * @throws SAXException if the handler cannot process the event
+     */
     default void internalEntityDecl(String name, String value) throws SAXException {
     }
 
-    /** Reports a parsed external entity declaration to a SAX declaration handler. */
+    /**
+     * Reports a parsed external entity declaration to a SAX declaration handler.
+     *
+     * @param name the entity name, starting with {@code %} for a parameter entity
+     * @param publicId the public identifier, or null if none was given
+     * @param systemId the system identifier
+     * @throws SAXException if the handler cannot process the event
+     */
     default void externalEntityDecl(String name, String publicId, String systemId) throws SAXException {
     }
 
-    /** Reports an entity reference that was not expanded. */
+    /**
+     * Reports an entity reference that was not expanded.
+     *
+     * @param name the entity name
+     * @throws SAXException if the handler cannot process the event
+     */
     default void skippedEntity(String name) throws SAXException {
     }
 
@@ -431,6 +499,7 @@ public interface XMLHandler {
      * that this processing instruction is complete.
      *
      * @param target the PI target
+     * @throws SAXException if the handler cannot process the event
      */
     void piTarget(String target) throws SAXException;
 
@@ -441,6 +510,7 @@ public interface XMLHandler {
      * @param data the data chunk; valid only for the duration of this call
      *             unless retained per {@link #saveBuffers()}'s contract
      * @param end true if this chunk completes the PI's data
+     * @throws SAXException if the handler cannot process the event
      */
     void piData(CharBuffer data, boolean end) throws SAXException;
 
@@ -448,6 +518,8 @@ public interface XMLHandler {
      * Signals that any buffer-backed data delivered by a prior event and not
      * yet copied must be copied now - see class Javadoc for when and why
      * this fires. A consumer that never defers copying may ignore it.
+     *
+     * @throws SAXException if the handler cannot process the event
      */
     void saveBuffers() throws SAXException;
 
@@ -456,6 +528,7 @@ public interface XMLHandler {
      *
      * @param message the error message
      * @return the SAXException to throw
+     * @throws SAXException if the error handler throws while being told of the error
      */
     SAXException fatalError(String message) throws SAXException;
 
@@ -474,6 +547,7 @@ public interface XMLHandler {
      * unconditionally, regardless of validation.
      *
      * @param message the error message
+     * @throws SAXException if the error handler throws while being told of the error
      */
     void error(String message) throws SAXException;
 

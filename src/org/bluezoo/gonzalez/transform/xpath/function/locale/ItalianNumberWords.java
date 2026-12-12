@@ -43,6 +43,12 @@ public class ItalianNumberWords implements NumberWordFormatter {
         "sedicesimo", "diciassettesimo", "diciottesimo", "diciannovesimo", "ventesimo"
     };
     
+    /**
+     * Creates a formatter for Italian number words.
+     *
+     * @param bundle the locale resource bundle; kept but not currently consulted,
+     *         as the Italian words are built in
+     */
     public ItalianNumberWords(ResourceBundle bundle) {
         this.bundle = bundle;
     }
@@ -127,9 +133,9 @@ public class ItalianNumberWords implements NumberWordFormatter {
             return TENS_STEM[tens] + ONES[ones];
         }
         
-        // tre gets an accent in compound: ventitré, trentatré
+        // tre gets an accent in compound: ventitr\u00E9, trentatr\u00E9
         if (ones == 3) {
-            return TENS[tens] + "tré";
+            return TENS[tens] + "tr\u00E9";
         }
         
         return TENS[tens] + ONES[ones];

@@ -70,6 +70,13 @@ public class XSDSchemaParser extends DefaultHandler {
 
     private Access access = new Access(null);
 
+    /**
+     * Creates a schema parser with no restriction on which imported or included
+     * schemas it may read.
+     */
+    public XSDSchemaParser() {
+    }
+
     private boolean mayRead(String uri) {
         if (access.allowed == null || access.allowed.test(uri)) {
             return true;
@@ -225,6 +232,8 @@ public class XSDSchemaParser extends DefaultHandler {
     /**
      * Returns the current schema being built.
      * Use finalizeParsing() to get the completed schema.
+     *
+     * @return the schema so far, or null if no schema element has been processed
      */
     public XSDSchema getCurrentSchema() {
         return schema;

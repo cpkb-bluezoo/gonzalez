@@ -115,7 +115,7 @@ final class StreamabilityValidator {
      *
      * <p>When {@code fallbackEnabled} is true, modes that fail validation are
      * collected and returned instead of throwing, enabling streaming fallback
-     * (§19.10). When false, throws on the first failure (strict mode).
+     * (\u00A719.10). When false, throws on the first failure (strict mode).
      *
      * @param fallbackEnabled true to collect failures instead of throwing
      * @return list of mode keys that failed (empty if fallback disabled)
@@ -308,10 +308,10 @@ final class StreamabilityValidator {
      *
      * <p>Three contexts are tracked:
      * <ul>
-     *   <li>{@code skipChecks}: post-descent — nothing to check</li>
-     *   <li>{@code checkExpressions}: pre-descent subtree — check
+     *   <li>{@code skipChecks}: post-descent - nothing to check</li>
+     *   <li>{@code checkExpressions}: pre-descent subtree - check
      *       both ExpressionHolder expressions and LRE AVTs</li>
-     *   <li>Neither flag: default — check only LRE AVTs (no explicit
+     *   <li>Neither flag: default - check only LRE AVTs (no explicit
      *       consuming instruction is present, but consuming
      *       expressions may advance the stream)</li>
      * </ul>
@@ -535,7 +535,7 @@ final class StreamabilityValidator {
     /**
      * String-based check for context item (.) in an accumulator
      * select expression. Detects patterns like "$value, ." where
-     * the context node is captured in a sequence — this is not
+     * the context node is captured in a sequence - this is not
      * grounded for element matches in streaming.
      */
     static boolean accSelectStringCapturesContext(
@@ -832,7 +832,7 @@ final class StreamabilityValidator {
             return false;
         }
 
-        // Numeric literal → positional predicate → non-motionless
+        // Numeric literal \u2192 positional predicate \u2192 non-motionless
         try {
             Double.parseDouble(trimmed);
             return true;
@@ -1386,7 +1386,7 @@ final class StreamabilityValidator {
         if (expr instanceof ContextItemExpr) {
             return false;
         }
-        // Do NOT recurse into FunctionCall arguments —
+        // Do NOT recurse into FunctionCall arguments -
         // outermost(.//x), count(.//x), etc. are safe
         return false;
     }
@@ -1586,7 +1586,7 @@ final class StreamabilityValidator {
      */
     /**
      * Returns true if the for-each body contains an expression where
-     * current() is used in a content-consuming context — for example,
+     * current() is used in a content-consuming context - for example,
      * string(current()) in a predicate. In streaming mode, current()
      * refers to the for-each context item which is a streamed node;
      * computing its string value is consuming and conflicts with
@@ -1709,7 +1709,7 @@ final class StreamabilityValidator {
     /**
      * Returns true if this predicate expression contains current()
      * used in a way that requires the string value of the for-each
-     * context item — specifically, current() wrapped in string() or
+     * context item - specifically, current() wrapped in string() or
      * data(), or current() as a bare comparison operand (which
      * triggers implicit atomization of the element node).
      */
@@ -2318,7 +2318,7 @@ final class StreamabilityValidator {
                         }
                     } else {
                         // Non-map-entry child (e.g. xsl:if) breaks
-                        // implicit fork — map is non-streamable
+                        // implicit fork - map is non-streamable
                         consumingEntries += 2;
                         break;
                     }
@@ -2648,7 +2648,7 @@ final class StreamabilityValidator {
                     if (anyEntryConsumes) {
                         throw new SAXException(
                             "XTSE3430: xsl:map in streaming context " +
-                            "has non-xsl:map-entry children — " +
+                            "has non-xsl:map-entry children - " +
                             "implicit fork not available");
                     }
                 }

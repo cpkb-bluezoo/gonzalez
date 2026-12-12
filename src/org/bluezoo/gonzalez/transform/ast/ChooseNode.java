@@ -37,12 +37,28 @@ import org.bluezoo.gonzalez.transform.xpath.expr.XPathException;
 public class ChooseNode extends XSLTInstruction {
     private final List<WhenNode> whens;
     private final SequenceNode otherwise;
+    /**
+     * Creates a choose instruction.
+     *
+     * @param whens the branches, tested in order
+     * @param otherwise the content to run if no test is true, or null
+     */
     public ChooseNode(List<WhenNode> whens, SequenceNode otherwise) {
         this.whens = whens;
         this.otherwise = otherwise;
     }
     @Override public String getInstructionName() { return "choose"; }
+    /**
+     * Returns the branches.
+     *
+     * @return the when branches, in order
+     */
     public List<WhenNode> getWhens() { return whens; }
+    /**
+     * Returns the fallback content.
+     *
+     * @return the otherwise content, or null if there is none
+     */
     public SequenceNode getOtherwise() { return otherwise; }
     @Override public void execute(TransformContext context, 
                                   OutputHandler output) throws SAXException {

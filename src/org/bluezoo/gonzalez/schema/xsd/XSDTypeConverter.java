@@ -73,15 +73,15 @@ public final class XSDTypeConverter {
      *
      * <p>Supported conversions include:
      * <ul>
-     *   <li>String types → {@link String}</li>
-     *   <li>Numeric types → {@link java.math.BigDecimal}, {@link java.math.BigInteger},
+     *   <li>String types \u2192 {@link String}</li>
+     *   <li>Numeric types \u2192 {@link java.math.BigDecimal}, {@link java.math.BigInteger},
      *       {@link Integer}, {@link Long}, etc.</li>
-     *   <li>Boolean → {@link Boolean}</li>
-     *   <li>Date/time types → {@link java.time.LocalDate}, {@link java.time.LocalDateTime},
+     *   <li>Boolean \u2192 {@link Boolean}</li>
+     *   <li>Date/time types \u2192 {@link java.time.LocalDate}, {@link java.time.LocalDateTime},
      *       {@link java.time.OffsetDateTime}, etc.</li>
-     *   <li>Binary types → {@code byte[]}</li>
-     *   <li>URI types → {@link java.net.URI}</li>
-     *   <li>QName types → {@link javax.xml.namespace.QName}</li>
+     *   <li>Binary types \u2192 {@code byte[]}</li>
+     *   <li>URI types \u2192 {@link java.net.URI}</li>
+     *   <li>QName types \u2192 {@link javax.xml.namespace.QName}</li>
      * </ul>
      *
      * <p>If conversion fails (e.g., invalid format), the original lexical value
@@ -198,7 +198,7 @@ public final class XSDTypeConverter {
     }
 
     /**
-     * Whitespace normalization: replace (all whitespace → space).
+     * Whitespace normalization: replace (all whitespace \u2192 space).
      *
      * @param value the string to normalize
      * @return the normalized string

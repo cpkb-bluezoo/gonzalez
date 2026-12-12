@@ -50,6 +50,15 @@ public class MessageNode extends XSLTInstruction implements ExpressionHolder {
     private final AttributeValueTemplate terminateAvt;
     private final String errorCode;
     
+    /**
+     * Creates an xsl:message instruction.
+     *
+     * @param content the message content, used when there is no select expression
+     * @param selectExpr the select expression (may be null)
+     * @param terminateStatic whether to terminate, when there is no AVT
+     * @param terminateAvt AVT giving the terminate value at runtime (may be null)
+     * @param errorCode the error-code attribute value (may be null)
+     */
     public MessageNode(SequenceNode content, XPathExpression selectExpr, 
                boolean terminateStatic, AttributeValueTemplate terminateAvt, String errorCode) {
         this.content = content;
@@ -60,6 +69,11 @@ public class MessageNode extends XSLTInstruction implements ExpressionHolder {
     }
     
     @Override public String getInstructionName() { return "message"; }
+    /**
+     * Returns the message content.
+     *
+     * @return the content
+     */
     public SequenceNode getContent() { return content; }
 
     @Override

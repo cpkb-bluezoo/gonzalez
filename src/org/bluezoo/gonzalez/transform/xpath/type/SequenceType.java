@@ -115,63 +115,119 @@ public class SequenceType {
     private final SequenceType returnType;        // For FUNCTION: return type (null for function(*))
     
     // Common predefined types
+    /** The type {@code item()}. */
     public static final SequenceType ITEM = new SequenceType(ItemKind.ITEM, null, null, null, Occurrence.ONE);
+    /** The type {@code item()*}. */
     public static final SequenceType ITEM_STAR = new SequenceType(ItemKind.ITEM, null, null, null, Occurrence.ZERO_OR_MORE);
+    /** The type {@code node()}. */
     public static final SequenceType NODE = new SequenceType(ItemKind.NODE, null, null, null, Occurrence.ONE);
+    /** The type {@code node()*}. */
     public static final SequenceType NODE_STAR = new SequenceType(ItemKind.NODE, null, null, null, Occurrence.ZERO_OR_MORE);
+    /** The type {@code empty-sequence()}. */
     public static final SequenceType EMPTY = new SequenceType(ItemKind.EMPTY, null, null, null, Occurrence.ONE);
     
     // Common atomic types
+    /** The type {@code xs:string}. */
     public static final SequenceType STRING = atomic(XS_NAMESPACE, "string", Occurrence.ONE);
+    /** The type {@code xs:string*}. */
     public static final SequenceType STRING_STAR = atomic(XS_NAMESPACE, "string", Occurrence.ZERO_OR_MORE);
+    /** The type {@code xs:string?}. */
     public static final SequenceType STRING_Q = atomic(XS_NAMESPACE, "string", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:integer}. */
     public static final SequenceType INTEGER = atomic(XS_NAMESPACE, "integer", Occurrence.ONE);
+    /** The type {@code xs:integer*}. */
     public static final SequenceType INTEGER_STAR = atomic(XS_NAMESPACE, "integer", Occurrence.ZERO_OR_MORE);
+    /** The type {@code xs:integer?}. */
     public static final SequenceType INTEGER_Q = atomic(XS_NAMESPACE, "integer", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:decimal}. */
     public static final SequenceType DECIMAL = atomic(XS_NAMESPACE, "decimal", Occurrence.ONE);
+    /** The type {@code xs:decimal?}. */
     public static final SequenceType DECIMAL_Q = atomic(XS_NAMESPACE, "decimal", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:double}. */
     public static final SequenceType DOUBLE = atomic(XS_NAMESPACE, "double", Occurrence.ONE);
+    /** The type {@code xs:double?}. */
     public static final SequenceType DOUBLE_Q = atomic(XS_NAMESPACE, "double", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:float}. */
     public static final SequenceType FLOAT = atomic(XS_NAMESPACE, "float", Occurrence.ONE);
+    /** The type {@code xs:boolean}. */
     public static final SequenceType BOOLEAN = atomic(XS_NAMESPACE, "boolean", Occurrence.ONE);
+    /** The type {@code xs:boolean?}. */
     public static final SequenceType BOOLEAN_Q = atomic(XS_NAMESPACE, "boolean", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:date}. */
     public static final SequenceType DATE = atomic(XS_NAMESPACE, "date", Occurrence.ONE);
+    /** The type {@code xs:date?}. */
     public static final SequenceType DATE_Q = atomic(XS_NAMESPACE, "date", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:dateTime}. */
     public static final SequenceType DATETIME = atomic(XS_NAMESPACE, "dateTime", Occurrence.ONE);
+    /** The type {@code xs:dateTime?}. */
     public static final SequenceType DATETIME_Q = atomic(XS_NAMESPACE, "dateTime", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:time}. */
     public static final SequenceType TIME = atomic(XS_NAMESPACE, "time", Occurrence.ONE);
+    /** The type {@code xs:time?}. */
     public static final SequenceType TIME_Q = atomic(XS_NAMESPACE, "time", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:duration}. */
     public static final SequenceType DURATION = atomic(XS_NAMESPACE, "duration", Occurrence.ONE);
+    /** The type {@code xs:duration?}. */
     public static final SequenceType DURATION_Q = atomic(XS_NAMESPACE, "duration", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:anyURI}. */
     public static final SequenceType ANYURI = atomic(XS_NAMESPACE, "anyURI", Occurrence.ONE);
+    /** The type {@code xs:anyURI?}. */
     public static final SequenceType ANYURI_Q = atomic(XS_NAMESPACE, "anyURI", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:QName}. */
     public static final SequenceType QNAME = atomic(XS_NAMESPACE, "QName", Occurrence.ONE);
+    /** The type {@code xs:QName?}. */
     public static final SequenceType QNAME_Q = atomic(XS_NAMESPACE, "QName", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:untypedAtomic}. */
     public static final SequenceType UNTYPED_ATOMIC = atomic(XS_NAMESPACE, "untypedAtomic", Occurrence.ONE);
+    /** The type {@code xs:anyAtomicType}. */
     public static final SequenceType ANY_ATOMIC = atomic(XS_NAMESPACE, "anyAtomicType", Occurrence.ONE);
+    /** The type {@code xs:anyAtomicType?}. */
     public static final SequenceType ANY_ATOMIC_Q = atomic(XS_NAMESPACE, "anyAtomicType", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:anyAtomicType*}. */
     public static final SequenceType ANY_ATOMIC_STAR = atomic(XS_NAMESPACE, "anyAtomicType", Occurrence.ZERO_OR_MORE);
+    /** The type {@code xs:numeric}. */
     public static final SequenceType NUMERIC = atomic(XS_NAMESPACE, "numeric", Occurrence.ONE);
+    /** The type {@code xs:numeric?}. */
     public static final SequenceType NUMERIC_Q = atomic(XS_NAMESPACE, "numeric", Occurrence.ZERO_OR_ONE);
+    /** The type {@code item()?}. */
     public static final SequenceType ITEM_Q = new SequenceType(ItemKind.ITEM, null, null, null, Occurrence.ZERO_OR_ONE);
+    /** The type {@code item()+}. */
     public static final SequenceType ITEM_PLUS = new SequenceType(ItemKind.ITEM, null, null, null, Occurrence.ONE_OR_MORE);
+    /** The type {@code node()?}. */
     public static final SequenceType NODE_Q = new SequenceType(ItemKind.NODE, null, null, null, Occurrence.ZERO_OR_ONE);
+    /** The type {@code node()+}. */
     public static final SequenceType NODE_PLUS = new SequenceType(ItemKind.NODE, null, null, null, Occurrence.ONE_OR_MORE);
+    /** The type {@code element()*}. */
     public static final SequenceType ELEMENT_STAR = new SequenceType(ItemKind.ELEMENT, null, null, null, Occurrence.ZERO_OR_MORE);
+    /** The type {@code element()?}. */
     public static final SequenceType ELEMENT_Q = new SequenceType(ItemKind.ELEMENT, null, null, null, Occurrence.ZERO_OR_ONE);
+    /** The type {@code attribute()*}. */
     public static final SequenceType ATTRIBUTE_STAR = new SequenceType(ItemKind.ATTRIBUTE, null, null, null, Occurrence.ZERO_OR_MORE);
+    /** The type {@code document-node()}. */
     public static final SequenceType DOCUMENT_NODE = new SequenceType(ItemKind.DOCUMENT_NODE, null, null, null, Occurrence.ONE);
+    /** The type {@code document-node()?}. */
     public static final SequenceType DOCUMENT_NODE_Q = new SequenceType(ItemKind.DOCUMENT_NODE, null, null, null, Occurrence.ZERO_OR_ONE);
+    /** The type {@code text()}. */
     public static final SequenceType TEXT_NODE = new SequenceType(ItemKind.TEXT, null, null, null, Occurrence.ONE);
+    /** The type {@code comment()}. */
     public static final SequenceType COMMENT_NODE = new SequenceType(ItemKind.COMMENT, null, null, null, Occurrence.ONE);
+    /** The type {@code processing-instruction()}. */
     public static final SequenceType PI_NODE = new SequenceType(ItemKind.PROCESSING_INSTRUCTION, null, null, null, Occurrence.ONE);
+    /** The type {@code xs:yearMonthDuration}. */
     public static final SequenceType YM_DURATION = atomic(XS_NAMESPACE, "yearMonthDuration", Occurrence.ONE);
+    /** The type {@code xs:yearMonthDuration?}. */
     public static final SequenceType YM_DURATION_Q = atomic(XS_NAMESPACE, "yearMonthDuration", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:dayTimeDuration}. */
     public static final SequenceType DT_DURATION = atomic(XS_NAMESPACE, "dayTimeDuration", Occurrence.ONE);
+    /** The type {@code xs:dayTimeDuration?}. */
     public static final SequenceType DT_DURATION_Q = atomic(XS_NAMESPACE, "dayTimeDuration", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:hexBinary}. */
     public static final SequenceType HEX_BINARY = atomic(XS_NAMESPACE, "hexBinary", Occurrence.ONE);
+    /** The type {@code xs:hexBinary?}. */
     public static final SequenceType HEX_BINARY_Q = atomic(XS_NAMESPACE, "hexBinary", Occurrence.ZERO_OR_ONE);
+    /** The type {@code xs:base64Binary}. */
     public static final SequenceType BASE64_BINARY = atomic(XS_NAMESPACE, "base64Binary", Occurrence.ONE);
+    /** The type {@code xs:base64Binary?}. */
     public static final SequenceType BASE64_BINARY_Q = atomic(XS_NAMESPACE, "base64Binary", Occurrence.ZERO_OR_ONE);
     
     /**
@@ -212,6 +268,7 @@ public class SequenceType {
      * @param parameterTypes parameter types (null for function(*))
      * @param returnType return type (null for function(*))
      * @param occurrence the occurrence indicator
+     * @return the function type
      */
     public static SequenceType functionType(SequenceType[] parameterTypes,
                                             SequenceType returnType, Occurrence occurrence) {
@@ -337,13 +394,6 @@ public class SequenceType {
     }
     
     /**
-     * Strips XPath comments (: ... :) from a string.
-     * XPath comments can appear in 'as' attribute values and should be ignored.
-     * 
-     * @param str the string to process
-     * @return the string with XPath comments removed
-     */
-    /**
      * Normalizes whitespace before parentheses in type strings,
      * e.g. "element ()" becomes "element()", "element ( name )" becomes "element(name)".
      */
@@ -380,6 +430,13 @@ public class SequenceType {
         return sb.toString();
     }
 
+    /**
+     * Strips XPath comments (: ... :) from a string.
+     * XPath comments can appear in 'as' attribute values and should be ignored.
+     * 
+     * @param str the string to process
+     * @return the string with XPath comments removed
+     */
     private static String stripXPathComments(String str) {
         if (str == null || !str.contains("(:")) {
             return str;
@@ -1504,7 +1561,7 @@ public class SequenceType {
             }
             if (itemKind == ItemKind.DOCUMENT_NODE) {
                 if (localName != null) {
-                    // document-node(element(...)) — check the document element
+                    // document-node(element(...)) - check the document element
                     XPathResultTreeFragment rtf = (XPathResultTreeFragment) value;
                     XPathNodeSet ns = rtf.asNodeSet();
                     if (ns != null && !ns.isEmpty()) {
@@ -1891,7 +1948,7 @@ public class SequenceType {
             String docElemNs = null;
             // Parse document-node() or document-node(element(...))
             if (type.startsWith("document-node(") && type.endsWith(")") && !type.equals("document-node()")) {
-                // Strip outer document-node( ... ) — the closing paren is matched
+                // Strip outer document-node( ... ) - the closing paren is matched
                 // by the last paren of the string
                 String inner = type.substring("document-node(".length(), type.length() - 1).trim();
                 if (inner.startsWith("element(") && inner.endsWith(")")) {

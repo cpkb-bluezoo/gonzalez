@@ -113,10 +113,10 @@ public class GonzalezTransformHandler extends DefaultHandler
     /** XPath expression to select the initial context node from the source tree. */
     private String initialContextSelect;
     
-    /** Registered fn:collection() mappings (URI → list of nodes). */
+    /** Registered fn:collection() mappings (URI \u2192 list of nodes). */
     private Map<String, List<XPathNode>> collections;
 
-    /** Registered fn:uri-collection() mappings (URI → list of URI strings). */
+    /** Registered fn:uri-collection() mappings (URI \u2192 list of URI strings). */
     private Map<String, List<String>> collectionUris;
 
     /** Resource URIs declared available by the test environment. */
@@ -876,7 +876,7 @@ public class GonzalezTransformHandler extends DefaultHandler
             context.setContextItemUndefined(true);
         }
 
-        // XSLT 3.0 §9.5: when using initial-template invocation with no
+        // XSLT 3.0 \u00A79.5: when using initial-template invocation with no
         // source document, the context item is absent for global variables.
         if (initialTemplate != null && !hasInitialContextItem) {
             context.setContextItemUndefined(true);
@@ -1065,7 +1065,7 @@ public class GonzalezTransformHandler extends DefaultHandler
                     ((BasicTransformContext) templateContext).setContextItemUndefined(true);
                 }
                 // If the template also has a match pattern, invoke as if matched
-                // (XSLT 3.0 §2.4: current template rule is set)
+                // (XSLT 3.0 \u00A72.4: current template rule is set)
                 if (template.getMatchPattern() != null) {
                     templateContext = templateContext.withCurrentTemplateRule(template);
                 }

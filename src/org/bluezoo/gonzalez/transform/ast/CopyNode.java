@@ -71,15 +71,41 @@ public class CopyNode extends XSLTInstruction implements ExpressionHolder {
     private final AttributeValueTemplate copyNamespacesAvt;   // AVT (XSLT 3.0 shadow attribute)
     private final XSLTNode onEmptyNode;                // XSLT 3.0 - content when copy produces empty result
     
+    /**
+     * Creates an xsl:copy of the context item with default options.
+     *
+     * @param useAttrSets whitespace-separated names of attribute sets to apply (may be null)
+     * @param content the sequence constructor
+     */
     public CopyNode(String useAttrSets, SequenceNode content) {
         this(null, useAttrSets, content, null, null, null, true, null, true, null, null);
     }
     
+    /**
+     * Creates an xsl:copy with type annotation and validation settings.
+     *
+     * @param useAttrSets whitespace-separated names of attribute sets to apply (may be null)
+     * @param content the sequence constructor
+     * @param typeNamespaceURI the namespace URI of the type annotation (may be null)
+     * @param typeLocalName the local name of the type annotation, or null for none
+     * @param validation the validation mode, or null for the stylesheet default
+     */
     public CopyNode(String useAttrSets, SequenceNode content, 
             String typeNamespaceURI, String typeLocalName, ValidationMode validation) {
         this(null, useAttrSets, content, typeNamespaceURI, typeLocalName, validation, true, null, true, null, null);
     }
     
+    /**
+     * Creates an xsl:copy with an inherit-namespaces setting.
+     *
+     * @param useAttrSets whitespace-separated names of attribute sets to apply (may be null)
+     * @param content the sequence constructor
+     * @param typeNamespaceURI the namespace URI of the type annotation (may be null)
+     * @param typeLocalName the local name of the type annotation, or null for none
+     * @param validation the validation mode, or null for the stylesheet default
+     * @param inheritNamespaces whether children inherit the copied namespaces
+     * @param inheritNamespacesAvt AVT overriding {@code inheritNamespaces} at runtime (may be null)
+     */
     public CopyNode(String useAttrSets, SequenceNode content, 
             String typeNamespaceURI, String typeLocalName, ValidationMode validation,
             boolean inheritNamespaces, AttributeValueTemplate inheritNamespacesAvt) {
@@ -87,6 +113,19 @@ public class CopyNode extends XSLTInstruction implements ExpressionHolder {
              inheritNamespaces, inheritNamespacesAvt, true, null, null);
     }
     
+    /**
+     * Creates an xsl:copy with namespace copying settings.
+     *
+     * @param useAttrSets whitespace-separated names of attribute sets to apply (may be null)
+     * @param content the sequence constructor
+     * @param typeNamespaceURI the namespace URI of the type annotation (may be null)
+     * @param typeLocalName the local name of the type annotation, or null for none
+     * @param validation the validation mode, or null for the stylesheet default
+     * @param inheritNamespaces whether children inherit the copied namespaces
+     * @param inheritNamespacesAvt AVT overriding {@code inheritNamespaces} at runtime (may be null)
+     * @param copyNamespaces whether namespace nodes are copied
+     * @param copyNamespacesAvt AVT overriding {@code copyNamespaces} at runtime (may be null)
+     */
     public CopyNode(String useAttrSets, SequenceNode content, 
             String typeNamespaceURI, String typeLocalName, ValidationMode validation,
             boolean inheritNamespaces, AttributeValueTemplate inheritNamespacesAvt,
@@ -95,6 +134,21 @@ public class CopyNode extends XSLTInstruction implements ExpressionHolder {
              inheritNamespaces, inheritNamespacesAvt, copyNamespaces, copyNamespacesAvt, null);
     }
     
+    /**
+     * Creates an xsl:copy with all options.
+     *
+     * @param selectExpr the item to copy (XSLT 3.0), or null to copy the context item
+     * @param useAttrSets whitespace-separated names of attribute sets to apply (may be null)
+     * @param content the sequence constructor
+     * @param typeNamespaceURI the namespace URI of the type annotation (may be null)
+     * @param typeLocalName the local name of the type annotation, or null for none
+     * @param validation the validation mode, or null for the stylesheet default
+     * @param inheritNamespaces whether children inherit the copied namespaces
+     * @param inheritNamespacesAvt AVT overriding {@code inheritNamespaces} at runtime (may be null)
+     * @param copyNamespaces whether namespace nodes are copied
+     * @param copyNamespacesAvt AVT overriding {@code copyNamespaces} at runtime (may be null)
+     * @param onEmptyNode the xsl:on-empty instruction (may be null)
+     */
     public CopyNode(XPathExpression selectExpr, String useAttrSets, SequenceNode content, 
             String typeNamespaceURI, String typeLocalName, ValidationMode validation,
             boolean inheritNamespaces, AttributeValueTemplate inheritNamespacesAvt,
@@ -113,7 +167,17 @@ public class CopyNode extends XSLTInstruction implements ExpressionHolder {
     }
     
     @Override public String getInstructionName() { return "copy"; }
+    /**
+     * Returns the sequence constructor.
+     *
+     * @return the content, as given to the constructor
+     */
     public SequenceNode getContent() { return content; }
+    /**
+     * Returns the use-attribute-sets value.
+     *
+     * @return whitespace-separated attribute set names, or null
+     */
     public String getUseAttributeSetsString() { return useAttrSets; }
 
     @Override
@@ -186,7 +250,7 @@ public class CopyNode extends XSLTInstruction implements ExpressionHolder {
                 throw new SAXException("Error evaluating xsl:copy select", e);
             }
         } else {
-            // XSLT 3.0 §11.9.1: if context item is an atomic value,
+            // XSLT 3.0 \u00A711.9.1: if context item is an atomic value,
             // output it as text and do not evaluate the body
             XPathValue contextItem = context.getContextItem();
             if (contextItem != null && !(contextItem instanceof XPathNode)
@@ -215,7 +279,7 @@ public class CopyNode extends XSLTInstruction implements ExpressionHolder {
             return;
         }
         
-        // XSLT 3.0 §11.9.1: when select is present, current template rule becomes null
+        // XSLT 3.0 \u00A711.9.1: when select is present, current template rule becomes null
         TransformContext effectiveContext = context;
         if (selectExpr != null) {
             effectiveContext = context.withCurrentTemplateRule(null);
@@ -343,7 +407,7 @@ public class CopyNode extends XSLTInstruction implements ExpressionHolder {
                 }
                 try {
                     if (content != null) {
-                        // XSLT 3.0 §11.9.1: when select is present, the
+                        // XSLT 3.0 \u00A711.9.1: when select is present, the
                         // content is evaluated with a singleton focus on
                         // the selected item (position=1, last=1).
                         if (selectExpr != null) {
@@ -404,7 +468,7 @@ public class CopyNode extends XSLTInstruction implements ExpressionHolder {
                 break;
                 
             case ROOT:
-                // XSLT 3.0 §11.9.1: xsl:copy of a document node creates a
+                // XSLT 3.0 \u00A711.9.1: xsl:copy of a document node creates a
                 // new document node whose content is the sequence constructor.
                 // Buffer content, then dispatch: if the output is a sequence
                 // builder, add a document node item; otherwise replay children

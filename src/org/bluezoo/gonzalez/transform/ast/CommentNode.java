@@ -45,6 +45,14 @@ public class CommentNode extends XSLTInstruction implements ExpressionHolder {
     private final XPathExpression selectExpr;
     private final SequenceNode content;
 
+    /**
+     * Creates a comment instruction. If both arguments are null the comment is
+     * empty.
+     *
+     * @param selectExpr the select expression, or null to use the content
+     * @param content the sequence constructor, used if there is no select
+     *                expression; may be null
+     */
     public CommentNode(XPathExpression selectExpr, SequenceNode content) {
         this.selectExpr = selectExpr;
         this.content = content;

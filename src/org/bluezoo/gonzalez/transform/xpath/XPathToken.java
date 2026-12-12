@@ -22,7 +22,7 @@
 package org.bluezoo.gonzalez.transform.xpath;
 
 /**
- * Token types for XPath 1.0 lexical analysis.
+ * Token types for XPath lexical analysis.
  *
  * <p>The XPath lexer produces a stream of these tokens from an XPath expression
  * string. The tokens correspond to the terminal symbols in the XPath grammar.
@@ -99,7 +99,8 @@ public enum XPathToken {
     OR,
     /** The 'mod' operator. */
     MOD,
-    IDIV,  // XPath 2.0 integer division
+    /** The 'idiv' integer division operator (XPath 2.0). */
+    IDIV,
     /** The 'div' operator. */
     DIV,
     /** The 'to' range operator (XPath 2.0). */

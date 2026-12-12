@@ -77,7 +77,12 @@ public class InternalAccumulator {
     private XPathValue currentValue;
 
     /**
-     * Creates a counter accumulator.
+     * Creates a counter accumulator, which adds one for each matching node.
+     *
+     * @param id the synthetic identifier
+     * @param matchPattern the pattern selecting the nodes to count (if null, nothing is counted)
+     * @param originalExpr the expression this accumulator replaces (may be null)
+     * @return the new accumulator
      */
     public static InternalAccumulator createCounter(String id, Pattern matchPattern,
                                                      XPathExpression originalExpr) {
@@ -85,7 +90,14 @@ public class InternalAccumulator {
     }
 
     /**
-     * Creates a sum accumulator.
+     * Creates a sum accumulator, which keeps a running total over matching nodes.
+     *
+     * @param id the synthetic identifier
+     * @param matchPattern the pattern selecting the contributing nodes
+     * @param valueExpr the expression evaluated at each matching node to get the number to add
+     *         (if null, nothing is added)
+     * @param originalExpr the expression this accumulator replaces (may be null)
+     * @return the new accumulator
      */
     public static InternalAccumulator createSum(String id, Pattern matchPattern,
                                                  XPathExpression valueExpr,
@@ -94,7 +106,15 @@ public class InternalAccumulator {
     }
 
     /**
-     * Creates a custom accumulator.
+     * Creates a custom accumulator, whose value is replaced at each matching node
+     * by the result of an expression.
+     *
+     * @param id the synthetic identifier
+     * @param matchPattern the pattern selecting the nodes that update the value
+     * @param valueExpr the expression giving the new value, with {@code $value} bound to the
+     *         current one (if null, the value is not changed)
+     * @param originalExpr the expression this accumulator replaces (may be null)
+     * @return the new accumulator
      */
     public static InternalAccumulator createCustom(String id, Pattern matchPattern,
                                                     XPathExpression valueExpr,

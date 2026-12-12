@@ -58,12 +58,42 @@ public class WithParamNode extends XSLTInstruction implements ExpressionHolder {
     private final SequenceNode content;
     private final boolean tunnel; // XSLT 2.0: whether this is a tunnel parameter
     private final String asType; // XSLT 2.0+: declared type
+
+    /**
+     * Creates a non-tunnel parameter with no declared type.
+     *
+     * @param namespaceURI the namespace URI of the parameter name, or null or empty if none
+     * @param localName the local part of the parameter name
+     * @param selectExpr the select expression, or null
+     * @param content the sequence constructor, used if {@code selectExpr} is null; may be null
+     */
     public WithParamNode(String namespaceURI, String localName, XPathExpression selectExpr, SequenceNode content) {
         this(namespaceURI, localName, selectExpr, content, false, null);
     }
+
+    /**
+     * Creates a parameter with no declared type.
+     *
+     * @param namespaceURI the namespace URI of the parameter name, or null or empty if none
+     * @param localName the local part of the parameter name
+     * @param selectExpr the select expression, or null
+     * @param content the sequence constructor, used if {@code selectExpr} is null; may be null
+     * @param tunnel true for a tunnel parameter
+     */
     public WithParamNode(String namespaceURI, String localName, XPathExpression selectExpr, SequenceNode content, boolean tunnel) {
         this(namespaceURI, localName, selectExpr, content, tunnel, null);
     }
+
+    /**
+     * Creates a parameter.
+     *
+     * @param namespaceURI the namespace URI of the parameter name, or null or empty if none
+     * @param localName the local part of the parameter name
+     * @param selectExpr the select expression, or null
+     * @param content the sequence constructor, used if {@code selectExpr} is null; may be null
+     * @param tunnel true for a tunnel parameter
+     * @param asType the {@code as} attribute, or null
+     */
     public WithParamNode(String namespaceURI, String localName, XPathExpression selectExpr, SequenceNode content, boolean tunnel, String asType) {
         this.namespaceURI = namespaceURI;
         this.localName = localName;
@@ -79,12 +109,54 @@ public class WithParamNode extends XSLTInstruction implements ExpressionHolder {
         }
         return "{" + namespaceURI + "}" + localName;
     }
+
+    /**
+     * Returns the namespace URI of the parameter name.
+     *
+     * @return the URI, possibly null or empty
+     */
     public String getNamespaceURI() { return namespaceURI; }
+
+    /**
+     * Returns the local part of the parameter name.
+     *
+     * @return the local name
+     */
     public String getLocalName() { return localName; }
+
+    /**
+     * Returns the expanded parameter name.
+     *
+     * @return {@code {uri}local}, or the local name if there is no namespace
+     */
     public String getName() { return expandedName; }
+
+    /**
+     * Returns the select expression.
+     *
+     * @return the expression, or null
+     */
     public XPathExpression getSelectExpr() { return selectExpr; }
+
+    /**
+     * Returns the sequence constructor.
+     *
+     * @return the content, or null
+     */
     public SequenceNode getContent() { return content; }
+
+    /**
+     * Returns whether this is a tunnel parameter.
+     *
+     * @return true if tunnel="yes"
+     */
     public boolean isTunnel() { return tunnel; }
+
+    /**
+     * Returns the declared type.
+     *
+     * @return the {@code as} attribute, or null
+     */
     public String getAsType() { return asType; }
     @Override public String getInstructionName() { return "with-param"; }
 
@@ -102,6 +174,19 @@ public class WithParamNode extends XSLTInstruction implements ExpressionHolder {
         // With-param nodes are handled by call-template/apply-templates
     }
     
+    /**
+     * Computes the value to pass for this parameter.
+     *
+     * With strict type checking, a value declared as exactly one atomic type is
+     * converted to that type and checked against it.
+     *
+     * @param context the context of the calling instruction
+     * @return the parameter value; if there is neither a select expression nor content,
+     *         the empty sequence when a type is declared, otherwise the empty string
+     * @throws XPathException if evaluation fails, or with XTTE0590 if the value cannot
+     *         be converted to the declared type
+     * @throws SAXException if executing the content fails
+     */
     public XPathValue evaluate(
             TransformContext context) 
             throws XPathException, SAXException {

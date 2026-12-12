@@ -140,7 +140,7 @@ final class ParenStepPathPattern extends AbstractPattern {
         Step.Axis broadAxis = getBroadestAxis(leftStep.axis, rightStep.axis);
 
         if (broadAxis == Step.Axis.CHILD) {
-            // Both arms require direct parent — only one candidate
+            // Both arms require direct parent - only one candidate
             XPathNode parent = parenNode.getParent();
             if (parent == null) {
                 return false;

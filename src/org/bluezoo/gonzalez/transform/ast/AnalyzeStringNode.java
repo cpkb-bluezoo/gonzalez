@@ -57,6 +57,15 @@ public class AnalyzeStringNode extends XSLTInstruction implements ExpressionHold
     private int lastFlags;
     private java.util.regex.Pattern lastPattern;
     
+    /**
+     * Creates an xsl:analyze-string instruction.
+     *
+     * @param selectExpr the string to analyse
+     * @param regexAvt the regular expression
+     * @param flagsAvt the regular expression flags (may be null)
+     * @param matchingContent the xsl:matching-substring content (may be null)
+     * @param nonMatchingContent the xsl:non-matching-substring content (may be null)
+     */
     public AnalyzeStringNode(XPathExpression selectExpr, AttributeValueTemplate regexAvt,
                      AttributeValueTemplate flagsAvt, XSLTNode matchingContent,
                      XSLTNode nonMatchingContent) {

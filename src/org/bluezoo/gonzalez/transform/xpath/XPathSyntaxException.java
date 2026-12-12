@@ -30,7 +30,9 @@ public class XPathSyntaxException extends Exception {
 
     private static final long serialVersionUID = 1L;
 
+    /** The expression being parsed, or null if not recorded. */
     private final String expression;
+    /** Position of the error in the expression, or -1 if not recorded. */
     private final int position;
 
     /**

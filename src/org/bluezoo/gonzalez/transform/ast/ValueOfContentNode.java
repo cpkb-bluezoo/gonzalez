@@ -37,8 +37,15 @@ import org.bluezoo.gonzalez.transform.runtime.TransformContext;
 public class ValueOfContentNode extends XSLTInstruction {
     private final XSLTNode content;
     private final boolean disableEscaping;
-    private final String separator;  // null means use default (space)
+    private final String separator;  // null means use default (empty string)
     
+    /**
+     * Creates an xsl:value-of instruction with content.
+     *
+     * @param content the sequence constructor producing the items
+     * @param disableEscaping true to write the result without escaping
+     * @param separator the string placed between items, or null for none
+     */
     public ValueOfContentNode(XSLTNode content, boolean disableEscaping, String separator) {
         this.content = content;
         this.disableEscaping = disableEscaping;

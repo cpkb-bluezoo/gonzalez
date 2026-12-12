@@ -45,65 +45,99 @@ import org.bluezoo.gonzalez.transform.xpath.XPathToken;
 public enum Operator {
 
     // Logical operators (lowest precedence)
+    /** Logical disjunction. */
     OR("or", 1),
+    /** Logical conjunction. */
     AND("and", 2),
 
     // Equality operators
+    /** General comparison: equal. */
     EQUALS("=", 3),
+    /** General comparison: not equal. */
     NOT_EQUALS("!=", 3),
 
     // Relational operators
+    /** General comparison: less than. */
     LESS_THAN("<", 4),
+    /** General comparison: less than or equal. */
     LESS_THAN_OR_EQUAL("<=", 4),
+    /** General comparison: greater than. */
     GREATER_THAN(">", 4),
+    /** General comparison: greater than or equal. */
     GREATER_THAN_OR_EQUAL(">=", 4),
 
     // Additive operators
+    /** Addition. */
     PLUS("+", 6),
+    /** Subtraction. */
     MINUS("-", 6),
 
     // Multiplicative operators
+    /** Multiplication. */
     MULTIPLY("*", 7),
+    /** Division. */
     DIV("div", 7),
+    /** Integer division (XPath 2.0). */
     IDIV("idiv", 7),  // XPath 2.0 integer division
+    /** Remainder. */
     MOD("mod", 7),
 
     // Union operator
+    /** Node-set union, written {@code |} or {@code union}. */
     UNION("|", 8),
     
     // XPath 2.0 range operator (between string-concat and additive)
+    /** Integer range. */
     TO("to", 5),
     
     // XPath 2.0 value comparison operators (same precedence as general comparison)
+    /** Value comparison: equal. */
     VALUE_EQUALS("eq", 3),
+    /** Value comparison: not equal. */
     VALUE_NOT_EQUALS("ne", 3),
+    /** Value comparison: less than. */
     VALUE_LESS_THAN("lt", 4),
+    /** Value comparison: less than or equal. */
     VALUE_LESS_THAN_OR_EQUAL("le", 4),
+    /** Value comparison: greater than. */
     VALUE_GREATER_THAN("gt", 4),
+    /** Value comparison: greater than or equal. */
     VALUE_GREATER_THAN_OR_EQUAL("ge", 4),
     
     // XPath 2.0 node comparison operators (same precedence as value comparison)
+    /** Node identity. */
     NODE_IS("is", 3),
+    /** Left node is before the right one in document order. */
     NODE_PRECEDES("<<", 3),
+    /** Left node is after the right one in document order. */
     NODE_FOLLOWS(">>", 3),
     
     // XPath 2.0 set operators (above union)
+    /** Nodes present in both operands. */
     INTERSECT("intersect", 9),
+    /** Nodes of the left operand that are not in the right one. */
     EXCEPT("except", 9),
     
     // XPath 2.0 type operators (in order of precedence)
+    /** Tests whether a value matches a sequence type. */
     INSTANCE_OF("instance of", 10),
+    /** Asserts the dynamic type of a value. */
     TREAT_AS("treat as", 11),
+    /** Tests whether a cast would succeed. */
     CASTABLE_AS("castable as", 12),
+    /** Converts a value to another atomic type. */
     CAST_AS("cast as", 13),
     
     // XPath 3.0 string concatenation (between comparison and range)
+    /** String concatenation (XPath 3.0). */
     STRING_CONCAT("||", 4),
     
     // XPath 3.0 simple map operator (highest precedence)
+    /** Simple map: evaluates the right operand for each left item. */
     SIMPLE_MAP("!", 14),
     
     // XPath 3.0 arrow operator (very high precedence, right-associative)
+    /** Arrow application of a function to the left operand. */
     ARROW("=>", 15);
 
     private final String symbol;
@@ -221,7 +255,7 @@ public enum Operator {
     /**
      * Returns true if this is an XPath 2.0 set operator.
      *
-     * @return true for intersect, except
+     * @return true for {@code |} (union), intersect and except
      */
     public boolean isSetOperator() {
         return this == INTERSECT || this == EXCEPT || this == UNION;

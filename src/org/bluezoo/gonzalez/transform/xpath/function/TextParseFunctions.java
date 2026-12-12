@@ -444,7 +444,7 @@ final class TextParseFunctions {
                     path = Paths.get(href);
                     bytes = Files.readAllBytes(path);
                 } else {
-                    // Follow redirects (including HTTP→HTTPS)
+                    // Follow redirects (including HTTP\u2192HTTPS)
                     String httpEncoding = null;
                     URL url = uri.toURL();
                     InputStream is;
@@ -848,7 +848,7 @@ final class TextParseFunctions {
                         "a NUL character (U+0000)");
                 }
 
-                // Empty file → empty sequence
+                // Empty file \u2192 empty sequence
                 if (text.isEmpty()) {
                     return XPathSequence.EMPTY;
                 }

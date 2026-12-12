@@ -62,10 +62,15 @@ public final class OverrideDeclaration {
      * Type of component being overridden.
      */
     public enum OverrideType {
+        /** A named or matching template. */
         TEMPLATE,
+        /** A stylesheet function. */
         FUNCTION,
+        /** A global variable. */
         VARIABLE,
+        /** A global parameter. */
         PARAM,
+        /** An attribute set. */
         ATTRIBUTE_SET
     }
 

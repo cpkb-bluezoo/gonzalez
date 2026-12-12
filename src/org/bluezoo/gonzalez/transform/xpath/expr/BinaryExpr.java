@@ -199,7 +199,7 @@ public final class BinaryExpr implements Expr {
         }
 
         // For XPath 2.0+, node-sets (including typed nodes) should use sequence comparison
-        // to properly handle list type atomization (e.g., xs:NMTOKENS → sequence of NMTOKEN)
+        // to properly handle list type atomization (e.g., xs:NMTOKENS \u2192 sequence of NMTOKEN)
         if (leftVal.isNodeSet() || rightVal.isNodeSet()) {
             // Check if either value might have a list type annotation
             if (hasListTypeAnnotation(leftVal) || hasListTypeAnnotation(rightVal)) {
@@ -804,7 +804,7 @@ public final class BinaryExpr implements Expr {
             }
         }
         
-        // Handle null values (XPath 1.0: empty node-set → NaN)
+        // Handle null values (XPath 1.0: empty node-set \u2192 NaN)
         if (leftVal == null) {
             leftVal = XPathNumber.of(Double.NaN);
         }
@@ -1130,7 +1130,7 @@ public final class BinaryExpr implements Expr {
 
     private XPathValue evaluateUnion(XPathContext context) throws XPathException {
         // Hot path: @* | node() (attributes then children) is already in document
-        // order with no overlap — skip IdentityHashMap dedup + sort.
+        // order with no overlap - skip IdentityHashMap dedup + sort.
         if (isAttributeChildNodeUnion()) {
             XPathNode contextNode = context.getContextNode();
             if (contextNode == null) {

@@ -56,7 +56,7 @@ public final class NodeSetFunctions {
      * 
      * <p>Returns the context size (number of nodes in the current node-set).
      * 
-     * <p>Signature: last() → number
+     * <p>Signature: last() \u2192 number
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-last">XPath 1.0 last()</a>
      */
@@ -80,7 +80,7 @@ public final class NodeSetFunctions {
      * 
      * <p>Returns the context position (1-based index of the current node in the node-set).
      * 
-     * <p>Signature: position() → number
+     * <p>Signature: position() \u2192 number
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-position">XPath 1.0 position()</a>
      */
@@ -104,7 +104,7 @@ public final class NodeSetFunctions {
      * 
      * <p>Returns the number of nodes in the node-set.
      * 
-     * <p>Signature: count(node-set) → number
+     * <p>Signature: count(node-set) \u2192 number
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-count">XPath 1.0 count()</a>
      */
@@ -131,7 +131,7 @@ public final class NodeSetFunctions {
      * or plain "id" attributes. The second argument (XSLT 2.0+) specifies the document
      * to search; if omitted, uses the context document.
      * 
-     * <p>Signature: id(object, node?) → node-set
+     * <p>Signature: id(object, node?) \u2192 node-set
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-id">XPath 1.0 id()</a>
      */
@@ -332,7 +332,7 @@ public final class NodeSetFunctions {
      * <p>Returns the local name (without namespace prefix) of the first node in the
      * node-set, or the context node if no argument is provided.
      * 
-     * <p>Signature: local-name(node-set?) → string
+     * <p>Signature: local-name(node-set?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-local-name">XPath 1.0 local-name()</a>
      */
@@ -369,7 +369,7 @@ public final class NodeSetFunctions {
      * <p>Returns the namespace URI of the first node in the node-set, or the context
      * node if no argument is provided. Returns empty string if the node has no namespace.
      * 
-     * <p>Signature: namespace-uri(node-set?) → string
+     * <p>Signature: namespace-uri(node-set?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-namespace-uri">XPath 1.0 namespace-uri()</a>
      */
@@ -406,7 +406,7 @@ public final class NodeSetFunctions {
      * <p>Returns the qualified name (prefix:localName) of the first node in the
      * node-set, or the context node if no argument is provided.
      * 
-     * <p>Signature: name(node-set?) → string
+     * <p>Signature: name(node-set?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-name">XPath 1.0 name()</a>
      */
@@ -452,8 +452,8 @@ public final class NodeSetFunctions {
      * 
      * <p>Returns elements that have IDREF attributes matching the given ID values.
      * 
-     * <p>Signature: idref(object) → node-set
-     * <p>Signature: idref(object, node) → node-set
+     * <p>Signature: idref(object) \u2192 node-set
+     * <p>Signature: idref(object, node) \u2192 node-set
      * 
      * <p>Note: This function requires DTD validation to identify IDREF attributes.
      * Without DTD information, it searches for common IDREF attribute names.

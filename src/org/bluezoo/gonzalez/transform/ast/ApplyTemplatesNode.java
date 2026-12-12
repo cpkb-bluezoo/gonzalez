@@ -68,9 +68,31 @@ public class ApplyTemplatesNode extends XSLTInstruction implements ExpressionHol
     private final List<SortSpec> sorts;
     private final List<WithParamNode> params;
     private final boolean backwardsCompatible;
+
+    /**
+     * Creates an xsl:apply-templates instruction that is not in backwards-compatible mode.
+     *
+     * @param selectExpr the select expression, or null to process the children of the
+     *        context node
+     * @param mode the expanded mode name, {@code #current}, or null for the unnamed mode
+     * @param sorts the sort specifications (may be null or empty)
+     * @param params the xsl:with-param children (may be null or empty)
+     */
     public ApplyTemplatesNode(XPathExpression selectExpr, String mode, List<SortSpec> sorts, List<WithParamNode> params) {
         this(selectExpr, mode, sorts, params, false);
     }
+
+    /**
+     * Creates an xsl:apply-templates instruction.
+     *
+     * @param selectExpr the select expression, or null to process the children of the
+     *        context node
+     * @param mode the expanded mode name, {@code #current}, or null for the unnamed mode
+     * @param sorts the sort specifications (may be null or empty)
+     * @param params the xsl:with-param children (may be null or empty)
+     * @param backwardsCompatible true if the instruction is in XSLT 1.0
+     *        backwards-compatible mode
+     */
     public ApplyTemplatesNode(XPathExpression selectExpr, String mode,
                               List<SortSpec> sorts, List<WithParamNode> params,
                               boolean backwardsCompatible) {
@@ -80,6 +102,12 @@ public class ApplyTemplatesNode extends XSLTInstruction implements ExpressionHol
         this.params = params;
         this.backwardsCompatible = backwardsCompatible;
     }
+
+    /**
+     * Returns whether this instruction is in XSLT 1.0 backwards-compatible mode.
+     *
+     * @return true if backwards-compatible
+     */
     public boolean isBackwardsCompatible() {
         return backwardsCompatible;
     }

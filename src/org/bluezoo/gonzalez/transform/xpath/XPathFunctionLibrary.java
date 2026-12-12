@@ -85,6 +85,12 @@ public interface XPathFunctionLibrary {
     /**
      * Invokes a bound user function with a TransformContext.
      * Default implementation throws; overridden by XSLTFunctionLibrary.
+     *
+     * @param function the stylesheet function to call
+     * @param args the evaluated arguments
+     * @param context the context of the call
+     * @return the function result
+     * @throws XPathException if user functions are not supported or evaluation fails
      */
     default XPathValue invokeUserFunction(
             org.bluezoo.gonzalez.transform.compiler.UserFunction function,
@@ -97,6 +103,12 @@ public interface XPathFunctionLibrary {
     /**
      * Invokes a bound user function with a plain XPathContext.
      * Default implementation throws; overridden by XSLTFunctionLibrary.
+     *
+     * @param function the stylesheet function to call
+     * @param args the evaluated arguments
+     * @param context the context of the call
+     * @return the function result
+     * @throws XPathException if user functions are not supported or evaluation fails
      */
     default XPathValue invokeUserFunctionStandalone(
             org.bluezoo.gonzalez.transform.compiler.UserFunction function,

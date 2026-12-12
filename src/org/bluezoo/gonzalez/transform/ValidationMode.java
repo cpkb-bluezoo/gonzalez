@@ -82,6 +82,8 @@ public enum ValidationMode {
     
     /**
      * Gets the string representation of this validation mode.
+     *
+     * @return the attribute value naming this mode, such as {@code "strict"}
      */
     public String getName() {
         return name;

@@ -43,7 +43,7 @@ public final class VariableScope {
      * A single scope level with variable bindings.
      */
     private static class Scope {
-        Map<String, XPathValue> variables; // lazy — most for-each frames never bind
+        Map<String, XPathValue> variables; // lazy - most for-each frames never bind
         final Scope parent;
 
         Scope(Scope parent) {

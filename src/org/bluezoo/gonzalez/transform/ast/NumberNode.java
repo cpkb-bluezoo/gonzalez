@@ -66,6 +66,23 @@ public class NumberNode extends XSLTInstruction implements ExpressionHolder {
     private final AttributeValueTemplate startAtAVT; // XSLT 3.0
     private final boolean backwardsCompatible; // XSLT 1.0 BC mode
     
+    /**
+     * Creates an xsl:number instruction that is not in backwards-compatible mode.
+     *
+     * @param valueExpr the {@code value} expression, or null to number a node
+     * @param selectExpr the {@code select} expression giving the node to number, or null
+     *        for the context node
+     * @param level "single", "multiple" or "any"
+     * @param countPattern the {@code count} pattern, or null
+     * @param fromPattern the {@code from} pattern, or null
+     * @param formatAVT the {@code format} attribute
+     * @param groupingSepAVT the {@code grouping-separator} attribute, or null
+     * @param groupingSizeAVT the {@code grouping-size} attribute, or null
+     * @param langAVT the {@code lang} attribute, or null
+     * @param letterValue the {@code letter-value} attribute, or null; not currently used
+     * @param ordinalAVT the {@code ordinal} attribute, or null
+     * @param startAtAVT the {@code start-at} attribute, or null
+     */
     public NumberNode(XPathExpression valueExpr, XPathExpression selectExpr, String level, 
               Pattern countPattern, Pattern fromPattern, AttributeValueTemplate formatAVT,
               AttributeValueTemplate groupingSepAVT, AttributeValueTemplate groupingSizeAVT,
@@ -76,6 +93,24 @@ public class NumberNode extends XSLTInstruction implements ExpressionHolder {
              startAtAVT, false);
     }
     
+    /**
+     * Creates an xsl:number instruction.
+     *
+     * @param valueExpr the {@code value} expression, or null to number a node
+     * @param selectExpr the {@code select} expression giving the node to number, or null
+     *        for the context node
+     * @param level "single", "multiple" or "any"
+     * @param countPattern the {@code count} pattern, or null
+     * @param fromPattern the {@code from} pattern, or null
+     * @param formatAVT the {@code format} attribute
+     * @param groupingSepAVT the {@code grouping-separator} attribute, or null
+     * @param groupingSizeAVT the {@code grouping-size} attribute, or null
+     * @param langAVT the {@code lang} attribute, or null
+     * @param letterValue the {@code letter-value} attribute, or null; not currently used
+     * @param ordinalAVT the {@code ordinal} attribute, or null
+     * @param startAtAVT the {@code start-at} attribute, or null
+     * @param backwardsCompatible true for XSLT 1.0 backwards-compatible behaviour
+     */
     public NumberNode(XPathExpression valueExpr, XPathExpression selectExpr, String level, 
               Pattern countPattern, Pattern fromPattern, AttributeValueTemplate formatAVT,
               AttributeValueTemplate groupingSepAVT, AttributeValueTemplate groupingSizeAVT,

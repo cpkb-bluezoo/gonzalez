@@ -32,7 +32,7 @@ import org.bluezoo.gonzalez.schema.xsd.XSDSimpleType;
  * <h2>Numeric Promotion</h2>
  * <p>Numeric types can be promoted up the following hierarchy:
  * <pre>
- * xs:integer → xs:decimal → xs:float → xs:double
+ * xs:integer \u2192 xs:decimal \u2192 xs:float \u2192 xs:double
  * </pre>
  *
  * <h2>String-like Promotion</h2>
@@ -62,14 +62,20 @@ public class TypePromoter {
      * XSD namespace URI constant.
      */
     private static final String XS_NAMESPACE = "http://www.w3.org/2001/XMLSchema";
+
+    /**
+     * Creates a type promoter. All its methods are static, so no instance is needed.
+     */
+    public TypePromoter() {
+    }
     
     /**
      * Checks if a value of the actual type can be promoted to the target type.
      *
      * <p>This includes:
      * <ul>
-     *   <li>Numeric promotion (integer → decimal → float → double)</li>
-     *   <li>anyURI → string promotion</li>
+     *   <li>Numeric promotion (integer \u2192 decimal \u2192 float \u2192 double)</li>
+     *   <li>anyURI \u2192 string promotion</li>
      *   <li>Subtype to base type (via type hierarchy)</li>
      * </ul>
      *
@@ -101,7 +107,7 @@ public class TypePromoter {
             return true;
         }
         
-        // Check string-like promotion (anyURI → string)
+        // Check string-like promotion (anyURI \u2192 string)
         if ("anyURI".equals(actualTypeLocal) && "string".equals(targetTypeLocal)) {
             return true;
         }
@@ -145,7 +151,7 @@ public class TypePromoter {
      *
      * <p>Numeric promotion chain:
      * <pre>
-     * xs:integer → xs:decimal → xs:float → xs:double
+     * xs:integer \u2192 xs:decimal \u2192 xs:float \u2192 xs:double
      * </pre>
      *
      * <p>All integer-derived types (int, long, short, byte, positiveInteger, etc.)

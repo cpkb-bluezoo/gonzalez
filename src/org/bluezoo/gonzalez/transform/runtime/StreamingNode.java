@@ -72,7 +72,7 @@ public class StreamingNode implements XPathNode, XPathNodeWithBaseURI {
     // Per-node base URI override (from external entity expansion)
     private String entityBaseURI;
     
-    // For root nodes - DTD unparsed entity declarations: name → [publicId, systemId, notationName]
+    // For root nodes - DTD unparsed entity declarations: name \u2192 [publicId, systemId, notationName]
     private Map<String, String[]> unparsedEntities;
 
     /**
@@ -125,6 +125,7 @@ public class StreamingNode implements XPathNode, XPathNodeWithBaseURI {
      * @param parent the parent node
      * @param documentOrder the document order position
      * @param psvi the PSVIProvider for type information, or null to use SAX Attributes directly
+     * @return the new element node, with its attribute nodes
      */
     public static StreamingNode createElement(String namespaceURI, String localName, 
             String prefix, Attributes atts, Map<String, String> namespaceBindings,
@@ -189,6 +190,15 @@ public class StreamingNode implements XPathNode, XPathNodeWithBaseURI {
      * nodes precede attribute nodes in the XPath data model. This avoids
      * constructing a transient SAX {@link Attributes} collection merely to
      * create the permanent attribute node.
+     *
+     * @param namespaceURI the attribute namespace URI, or null or empty if none
+     * @param localName the attribute local name
+     * @param prefix the attribute prefix
+     * @param value the attribute value
+     * @param attributeType the DTD attribute type, or null
+     * @param typedValue the schema typed value, or null
+     * @param attributeDocumentOrder the document order position of the attribute
+     * @throws IllegalStateException if this node is not an element
      */
     public void addNativeAttribute(String namespaceURI, String localName,
             String prefix, String value, String attributeType,
@@ -396,6 +406,8 @@ public class StreamingNode implements XPathNode, XPathNodeWithBaseURI {
      * Sets the base URI for this node from an external entity source.
      * Used when the node originates from an expanded external entity
      * whose system ID differs from the document's.
+     *
+     * @param uri the system ID of the external entity
      */
     public void setEntityBaseURI(String uri) {
         this.entityBaseURI = uri;
@@ -409,6 +421,11 @@ public class StreamingNode implements XPathNode, XPathNodeWithBaseURI {
     /**
      * Registers an unparsed entity declaration from the DTD.
      * Only meaningful on root (document) nodes.
+     *
+     * @param name the entity name
+     * @param publicId the public identifier, or null
+     * @param systemId the system identifier
+     * @param notationName the name of the entity's notation
      */
     public void addUnparsedEntity(String name, String publicId, String systemId, String notationName) {
         if (unparsedEntities == null) {
@@ -420,6 +437,9 @@ public class StreamingNode implements XPathNode, XPathNodeWithBaseURI {
     /**
      * Returns the unparsed entity declaration for the given name, or null.
      * Result array: [publicId, systemId, notationName].
+     *
+     * @param name the entity name
+     * @return the declaration, or null if this node holds none of that name
      */
     public String[] getUnparsedEntity(String name) {
         if (unparsedEntities == null) {
@@ -666,6 +686,8 @@ public class StreamingNode implements XPathNode, XPathNodeWithBaseURI {
     /**
      * Returns the raw in-scope namespace map for constructing child nodes.
      * Shared across siblings when no new declarations are present (copy-on-write).
+     *
+     * @return the namespace map itself, not a copy; it must not be modified
      */
     public Map<String, String> getNamespaceBindingsForChild() {
         return namespaceBindings;
@@ -756,7 +778,7 @@ public class StreamingNode implements XPathNode, XPathNodeWithBaseURI {
 
     /**
      * Returns the first element child with the given local name, or null.
-     * Linear scan — preferred for small parents / singleton lookups where
+     * Linear scan - preferred for small parents / singleton lookups where
      * building the local-name index would cost more than it saves.
      *
      * @param localName the element local name
@@ -819,6 +841,8 @@ public class StreamingNode implements XPathNode, XPathNodeWithBaseURI {
      * Returns true if this node has any in-scope namespace bindings that would
      * be copied by {@code xsl:copy} (i.e. non-xml, non-empty URIs). Used to skip
      * building namespace nodes when there is nothing to emit.
+     *
+     * @return true if there is at least one such binding
      */
     public boolean hasCopyableNamespaceBindings() {
         if (namespaceBindings == null || namespaceBindings.isEmpty()) {

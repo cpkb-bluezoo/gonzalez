@@ -9,8 +9,8 @@ import java.util.ResourceBundle;
  * 
  * <p>Spanish has several special rules:
  * <ul>
- *   <li>16-19 are contracted: dieciséis, diecisiete, dieciocho, diecinueve</li>
- *   <li>21-29 are contracted: veintiuno, veintidós, veintitrés, etc.</li>
+ *   <li>16-19 are contracted: diecis\u00E9is, diecisiete, dieciocho, diecinueve</li>
+ *   <li>21-29 are contracted: veintiuno, veintid\u00F3s, veintitr\u00E9s, etc.</li>
  *   <li>31+ use "y" between tens and ones: treinta y uno</li>
  *   <li>100 is "cien" alone, but "ciento" when followed by more</li>
  * </ul>
@@ -22,12 +22,12 @@ public class SpanishNumberWords implements NumberWordFormatter {
     private static final String[] ONES = {
         "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve",
         "diez", "once", "doce", "trece", "catorce", "quince",
-        "dieciséis", "diecisiete", "dieciocho", "diecinueve"
+        "diecis\u00E9is", "diecisiete", "dieciocho", "diecinueve"
     };
     
     private static final String[] TWENTIES = {
-        "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro",
-        "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"
+        "veinte", "veintiuno", "veintid\u00F3s", "veintitr\u00E9s", "veinticuatro",
+        "veinticinco", "veintis\u00E9is", "veintisiete", "veintiocho", "veintinueve"
     };
     
     private static final String[] TENS = {
@@ -36,11 +36,17 @@ public class SpanishNumberWords implements NumberWordFormatter {
     
     private static final String[] ORDINALS = {
         "", "primero", "segundo", "tercero", "cuarto", "quinto",
-        "sexto", "séptimo", "octavo", "noveno", "décimo",
-        "undécimo", "duodécimo", "decimotercero", "decimocuarto", "decimoquinto",
-        "decimosexto", "decimoséptimo", "decimoctavo", "decimonoveno", "vigésimo"
+        "sexto", "s\u00E9ptimo", "octavo", "noveno", "d\u00E9cimo",
+        "und\u00E9cimo", "duod\u00E9cimo", "decimotercero", "decimocuarto", "decimoquinto",
+        "decimosexto", "decimos\u00E9ptimo", "decimoctavo", "decimonoveno", "vig\u00E9simo"
     };
     
+    /**
+     * Creates a Spanish number formatter.
+     *
+     * @param bundle the resource bundle for the locale; it is kept but not
+     *               consulted, the Spanish words being built in
+     */
     public SpanishNumberWords(ResourceBundle bundle) {
         this.bundle = bundle;
     }
@@ -62,8 +68,8 @@ public class SpanishNumberWords implements NumberWordFormatter {
             return ORDINALS[value];
         }
         // For larger numbers, Spanish often uses cardinal + "avo" or specialized forms
-        // Simplified: just return cardinal form with "º" concept
-        return format(value) + "º";
+        // Simplified: just return cardinal form with "\u00BA" concept
+        return format(value) + "\u00BA";
     }
     
     private String formatPositive(int value) {
@@ -113,7 +119,7 @@ public class SpanishNumberWords implements NumberWordFormatter {
         if (value < 1000000000) {
             int millions = value / 1000000;
             int remainder = value % 1000000;
-            String m = millions == 1 ? "un millón" : formatPositive(millions) + " millones";
+            String m = millions == 1 ? "un mill\u00F3n" : formatPositive(millions) + " millones";
             if (remainder > 0) {
                 return m + " " + formatPositive(remainder);
             }

@@ -12,10 +12,10 @@ import java.util.ResourceBundle;
  * 
  * <p>Examples:
  * <ul>
- *   <li>21 → "twenty one"</li>
- *   <li>121 → "one hundred twenty one" (US) or "one hundred and twenty one" (GB)</li>
- *   <li>1000 → "one thousand"</li>
- *   <li>2001 → "two thousand and one" (GB) or "two thousand one" (US)</li>
+ *   <li>21 \u2192 "twenty one"</li>
+ *   <li>121 \u2192 "one hundred twenty one" (US) or "one hundred and twenty one" (GB)</li>
+ *   <li>1000 \u2192 "one thousand"</li>
+ *   <li>2001 \u2192 "two thousand and one" (GB) or "two thousand one" (US)</li>
  * </ul>
  */
 public class EnglishNumberWords implements NumberWordFormatter {
@@ -125,7 +125,7 @@ public class EnglishNumberWords implements NumberWordFormatter {
         if (words.endsWith(getWord("number.12"))) {
             return replaceEnd(words, getWord("number.12"), getOrdinalWord(12));
         }
-        // Handle -ty → -tieth (e.g., twenty → twentieth)
+        // Handle -ty \u2192 -tieth (e.g., twenty \u2192 twentieth)
         if (words.endsWith("ty")) {
             return words.substring(0, words.length() - 2) + getWord("ordinal.word.suffix.ty");
         }

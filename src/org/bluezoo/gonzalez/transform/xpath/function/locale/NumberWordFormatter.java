@@ -26,7 +26,7 @@ public interface NumberWordFormatter {
      * Formats an integer as words.
      *
      * @param value the integer to format
-     * @return the number as words (e.g., 21 → "twenty one")
+     * @return the number as words (e.g., 21 \u2192 "twenty one")
      */
     String format(int value);
     
@@ -34,7 +34,7 @@ public interface NumberWordFormatter {
      * Formats an integer as ordinal words.
      *
      * @param value the integer to format
-     * @return the number as ordinal words (e.g., 21 → "twenty first")
+     * @return the number as ordinal words (e.g., 21 \u2192 "twenty first")
      */
     String formatOrdinal(int value);
     

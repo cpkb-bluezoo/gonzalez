@@ -52,6 +52,11 @@ import org.bluezoo.gonzalez.transform.compiler.TemplateRule;
 public class NextMatchNode extends XSLTInstruction {
     private final List<WithParamNode> params;
     
+    /**
+     * Creates an xsl:next-match instruction.
+     *
+     * @param params the xsl:with-param children (may be null)
+     */
     public NextMatchNode(List<WithParamNode> params) {
         this.params = params != null ? params : Collections.emptyList();
     }

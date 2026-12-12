@@ -79,6 +79,9 @@ public class XSLTSchemaValidator {
     
     /**
      * Gets the XSLT 2.0 schema validator (lazy loading).
+     *
+     * @return the shared validator, never null; if the schema cannot be loaded, its
+     *         element and attribute checks accept everything
      */
     public static XSLTSchemaValidator getInstance20() {
         if (instance20 == null) {
@@ -99,6 +102,9 @@ public class XSLTSchemaValidator {
     
     /**
      * Gets the XSLT 3.0 schema validator (lazy loading).
+     *
+     * @return the shared validator, never null; if the schema cannot be loaded, its
+     *         element and attribute checks accept everything
      */
     public static XSLTSchemaValidator getInstance30() {
         if (instance30 == null) {
@@ -278,6 +284,9 @@ public class XSLTSchemaValidator {
     
     /**
      * Checks if a string is a valid NCName.
+     *
+     * @param s the string to test, may be null
+     * @return true if it is an NCName; false if null or empty
      */
     public static boolean isNCName(String s) {
         if (s == null || s.isEmpty()) {
@@ -288,6 +297,10 @@ public class XSLTSchemaValidator {
     
     /**
      * Checks if a string is a valid QName.
+     *
+     * @param s the string to test, may be null
+     * @return true if it is a QName or an EQName ({@code Q{uri}local}); false if
+     *         null or empty
      */
     public static boolean isQName(String s) {
         if (s == null || s.isEmpty()) {

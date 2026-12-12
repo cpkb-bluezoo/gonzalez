@@ -110,14 +110,29 @@ public final class IterateNode implements XSLTNode, ExpressionHolder {
             this.asType = asType;
         }
 
+        /**
+         * Returns the parameter name.
+         *
+         * @return the name
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * Returns the expression giving the initial value.
+         *
+         * @return the expression, or null if none was given
+         */
         public XPathExpression getDefaultValue() {
             return defaultValue;
         }
 
+        /**
+         * Returns the declared type.
+         *
+         * @return the type, or null if not declared
+         */
         public String getAsType() {
             return asType;
         }
@@ -203,7 +218,17 @@ public final class IterateNode implements XSLTNode, ExpressionHolder {
         this.onCompletion = onCompletion;
     }
 
+    /**
+     * Returns the instructions executed for each item.
+     *
+     * @return the body
+     */
     public XSLTNode getBody() { return body; }
+    /**
+     * Returns the xsl:on-completion content.
+     *
+     * @return the content, or null if there is none
+     */
     public XSLTNode getOnCompletion() { return onCompletion; }
 
     @Override

@@ -44,11 +44,21 @@ public class OnCompletionNode extends XSLTInstruction implements ExpressionHolde
     private final XSLTNode content;
     private final XPathExpression selectExpr;
 
+    /**
+     * Creates an instruction with a sequence constructor.
+     *
+     * @param content the content to execute
+     */
     public OnCompletionNode(XSLTNode content) {
         this.content = content;
         this.selectExpr = null;
     }
 
+    /**
+     * Creates an instruction with a {@code select} attribute.
+     *
+     * @param selectExpr the expression to evaluate
+     */
     public OnCompletionNode(XPathExpression selectExpr) {
         this.content = null;
         this.selectExpr = selectExpr;

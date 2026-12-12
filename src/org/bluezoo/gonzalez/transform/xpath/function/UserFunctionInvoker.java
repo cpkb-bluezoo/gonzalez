@@ -118,7 +118,7 @@ final class UserFunctionInvoker {
 
         // Bind parameters to arguments, coercing and type-checking as needed.
         // In dynamic evaluation (xsl:evaluate), xs:string cannot promote to
-        // numeric types per XSLT 3.0 spec — only xs:untypedAtomic can.
+        // numeric types per XSLT 3.0 spec - only xs:untypedAtomic can.
         boolean isDynamic = false;
         if (context instanceof BasicTransformContext) {
             isDynamic = ((BasicTransformContext) context).isDynamicEvaluation();

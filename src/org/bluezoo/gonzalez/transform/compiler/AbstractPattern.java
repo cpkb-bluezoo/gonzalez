@@ -120,7 +120,7 @@ abstract class AbstractPattern implements Pattern {
     protected boolean evaluatePredicate(XPathNode node,
                                         TransformContext context,
                                         XPathNode targetNode) {
-        // Fast path: @attr = 'literal' — avoid XPath context / expression eval.
+        // Fast path: @attr = 'literal' - avoid XPath context / expression eval.
         SimpleAttrEquality attrEq = getSimpleAttrEquality();
         if (attrEq != null) {
             XPathNode attr = node.getAttribute(attrEq.getNamespaceURI(),
@@ -311,7 +311,7 @@ abstract class AbstractPattern implements Pattern {
             String ns = step.getNamespaceURI();
             return new String[] { ns == null ? "" : ns, local };
         }
-        // *:local — index by local name with empty ns key would be wrong;
+        // *:local - index by local name with empty ns key would be wrong;
         // skip indexing for any-namespace attribute tests.
         return null;
     }

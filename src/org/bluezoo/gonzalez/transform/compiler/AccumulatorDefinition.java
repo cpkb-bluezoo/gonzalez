@@ -171,12 +171,34 @@ public final class AccumulatorDefinition {
         this(name, null, initialValue, rules, streamable, asType, -1);
     }
 
+    /**
+     * Creates a new accumulator definition with an import precedence, using the name
+     * as the expanded name.
+     *
+     * @param name the accumulator name
+     * @param initialValue expression for the initial value
+     * @param rules the accumulator rules (copied)
+     * @param streamable whether the accumulator is streamable
+     * @param asType the declared type, or null
+     * @param importPrecedence the import precedence of the declaration
+     */
     public AccumulatorDefinition(String name, XPathExpression initialValue,
                                   List<AccumulatorRule> rules, boolean streamable,
                                   String asType, int importPrecedence) {
         this(name, null, initialValue, rules, streamable, asType, importPrecedence);
     }
 
+    /**
+     * Creates a new accumulator definition with all properties.
+     *
+     * @param name the accumulator name
+     * @param expandedName the namespace-expanded name, or null to use {@code name}
+     * @param initialValue expression for the initial value
+     * @param rules the accumulator rules (copied)
+     * @param streamable whether the accumulator is streamable
+     * @param asType the declared type, or null
+     * @param importPrecedence the import precedence of the declaration, or -1 if unspecified
+     */
     public AccumulatorDefinition(String name, String expandedName,
                                   XPathExpression initialValue,
                                   List<AccumulatorRule> rules, boolean streamable,
@@ -201,11 +223,19 @@ public final class AccumulatorDefinition {
 
     /**
      * Returns the namespace-expanded name for duplicate detection.
+     *
+     * @return the expanded name; the plain name if no expanded name was supplied
      */
     public String getExpandedName() {
         return expandedName;
     }
 
+    /**
+     * Returns the import precedence, used to choose between declarations of the
+     * same accumulator.
+     *
+     * @return the import precedence (higher wins), or -1 if unspecified
+     */
     public int getImportPrecedence() {
         return importPrecedence;
     }
@@ -300,6 +330,13 @@ public final class AccumulatorDefinition {
         private int importPrecedence = -1;
 
         /**
+         * Creates an empty builder. The accumulator is streamable, and has no
+         * import precedence, unless set otherwise.
+         */
+        public Builder() {
+        }
+
+        /**
          * Sets the accumulator name.
          *
          * @param name the name
@@ -378,6 +415,12 @@ public final class AccumulatorDefinition {
             return this;
         }
 
+        /**
+         * Sets the import precedence.
+         *
+         * @param importPrecedence the import precedence of the declaration
+         * @return this builder
+         */
         public Builder importPrecedence(int importPrecedence) {
             this.importPrecedence = importPrecedence;
             return this;

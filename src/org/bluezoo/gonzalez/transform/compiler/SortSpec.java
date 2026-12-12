@@ -40,12 +40,35 @@ public class SortSpec {
     private final AttributeValueTemplate collationAvt;
     private boolean hasStable;
     
+    /**
+     * Creates a sort specification whose key is given by a select expression.
+     *
+     * @param selectExpr the sort key expression
+     * @param dataTypeAvt the {@code data-type} attribute, or null if absent
+     * @param orderAvt the {@code order} attribute, or null if absent
+     * @param caseOrderAvt the {@code case-order} attribute, or null if absent
+     * @param langAvt the {@code lang} attribute, or null if absent
+     * @param collationAvt the {@code collation} attribute, or null if absent
+     */
     public SortSpec(XPathExpression selectExpr, AttributeValueTemplate dataTypeAvt, 
                    AttributeValueTemplate orderAvt, AttributeValueTemplate caseOrderAvt, 
                    AttributeValueTemplate langAvt, AttributeValueTemplate collationAvt) {
         this(selectExpr, null, dataTypeAvt, orderAvt, caseOrderAvt, langAvt, collationAvt);
     }
     
+    /**
+     * Creates a sort specification whose key is given by either a select expression
+     * or a sequence constructor.
+     *
+     * @param selectExpr the sort key expression, or null if a body is used
+     * @param contentBody the {@code XSLTNode} body of xsl:sort, or null if a select
+     *        expression is used
+     * @param dataTypeAvt the {@code data-type} attribute, or null if absent
+     * @param orderAvt the {@code order} attribute, or null if absent
+     * @param caseOrderAvt the {@code case-order} attribute, or null if absent
+     * @param langAvt the {@code lang} attribute, or null if absent
+     * @param collationAvt the {@code collation} attribute, or null if absent
+     */
     public SortSpec(XPathExpression selectExpr, Object contentBody,
                    AttributeValueTemplate dataTypeAvt, AttributeValueTemplate orderAvt,
                    AttributeValueTemplate caseOrderAvt, AttributeValueTemplate langAvt,
@@ -59,15 +82,42 @@ public class SortSpec {
         this.collationAvt = collationAvt;
     }
     
+    /**
+     * Returns the sort key expression.
+     *
+     * @return the select expression, or null if a body is used
+     */
     public XPathExpression getSelectExpr() { return selectExpr; }
     
+    /**
+     * Returns the sequence constructor that computes the sort key.
+     *
+     * @return the {@code XSLTNode} body, or null if a select expression is used
+     */
     public Object getContentBody() { return contentBody; }
     
+    /**
+     * Returns whether the {@code stable} attribute was written on this xsl:sort,
+     * whatever its value.
+     *
+     * @return true if the attribute was present
+     */
     public boolean hasStable() { return hasStable; }
     
+    /**
+     * Records whether the {@code stable} attribute was written on this xsl:sort.
+     *
+     * @param hasStable true if the attribute was present
+     */
     public void setHasStable(boolean hasStable) { this.hasStable = hasStable; }
     
-    /** Evaluate data-type AVT at runtime. Returns "text", "number", or null (unspecified). */
+    /**
+     * Evaluates the {@code data-type} AVT at runtime.
+     *
+     * @param context the context in which to evaluate the attribute
+     * @return the data type, such as "text" or "number", or null if unspecified
+     * @throws XPathException if the attribute value template cannot be evaluated
+     */
     public String getDataType(TransformContext context) throws XPathException {
         if (dataTypeAvt == null) {
             return null;
@@ -76,7 +126,13 @@ public class SortSpec {
         return value != null && !value.isEmpty() ? value : null;
     }
     
-    /** Evaluate order AVT at runtime. Returns "ascending" or "descending". */
+    /**
+     * Evaluates the {@code order} AVT at runtime.
+     *
+     * @param context the context in which to evaluate the attribute
+     * @return the order, such as "descending"; "ascending" if unspecified
+     * @throws XPathException if the attribute value template cannot be evaluated
+     */
     public String getOrder(TransformContext context) throws XPathException {
         if (orderAvt == null) {
             return "ascending";
@@ -85,7 +141,13 @@ public class SortSpec {
         return value != null && !value.isEmpty() ? value : "ascending";
     }
     
-    /** Evaluate case-order AVT at runtime. Returns "upper-first", "lower-first", or null. */
+    /**
+     * Evaluates the {@code case-order} AVT at runtime.
+     *
+     * @param context the context in which to evaluate the attribute
+     * @return the case order, such as "upper-first" or "lower-first", or null if unspecified
+     * @throws XPathException if the attribute value template cannot be evaluated
+     */
     public String getCaseOrder(TransformContext context) throws XPathException {
         if (caseOrderAvt == null) {
             return null;
@@ -94,7 +156,13 @@ public class SortSpec {
         return value != null && !value.isEmpty() ? value : null;
     }
     
-    /** Evaluate lang AVT at runtime. */
+    /**
+     * Evaluates the {@code lang} AVT at runtime.
+     *
+     * @param context the context in which to evaluate the attribute
+     * @return the language, or null if unspecified
+     * @throws XPathException if the attribute value template cannot be evaluated
+     */
     public String getLang(TransformContext context) throws XPathException {
         if (langAvt == null) {
             return null;
@@ -103,7 +171,13 @@ public class SortSpec {
         return value != null && !value.isEmpty() ? value : null;
     }
     
-    /** Evaluate collation AVT at runtime. Returns collation URI or null for default. */
+    /**
+     * Evaluates the {@code collation} AVT at runtime.
+     *
+     * @param context the context in which to evaluate the attribute
+     * @return the collation URI, or null for the default
+     * @throws XPathException if the attribute value template cannot be evaluated
+     */
     public String getCollation(TransformContext context) throws XPathException {
         if (collationAvt == null) {
             return null;

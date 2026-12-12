@@ -48,9 +48,13 @@ public class TypeExpr implements Expr {
      * Type operation kind.
      */
     public enum Kind {
+        /** {@code instance of} */
         INSTANCE_OF,
+        /** {@code cast as} */
         CAST_AS,
+        /** {@code castable as} */
         CASTABLE_AS,
+        /** {@code treat as} */
         TREAT_AS
     }
     
@@ -336,7 +340,7 @@ public class TypeExpr implements Expr {
                     return new XPathString(value);
                     
                 case "boolean":
-                    // Numeric-to-boolean: 0, +0, -0, NaN → false; all others → true
+                    // Numeric-to-boolean: 0, +0, -0, NaN \u2192 false; all others \u2192 true
                     if (sourceValue instanceof XPathNumber) {
                         double numVal = sourceValue.asNumber();
                         return XPathBoolean.of(numVal != 0.0 && !Double.isNaN(numVal));

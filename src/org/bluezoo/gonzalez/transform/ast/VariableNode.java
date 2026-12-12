@@ -66,11 +66,31 @@ public class VariableNode extends XSLTInstruction implements ExpressionHolder {
     private final String asType; // XSLT 2.0 type annotation
     private final SequenceType parsedAsType; // Pre-parsed SequenceType for runtime checking
     
+    /**
+     * Creates a local variable instruction, parsing the declared type without
+     * namespace bindings.
+     *
+     * @param namespaceURI the namespace URI of the variable name
+     * @param localName the local part of the variable name
+     * @param selectExpr the select expression, or null
+     * @param content the sequence constructor, used if {@code selectExpr} is null; may be null
+     * @param asType the {@code as} attribute, or null
+     */
     public VariableNode(String namespaceURI, String localName, XPathExpression selectExpr, 
                 SequenceNode content, String asType) {
         this(namespaceURI, localName, selectExpr, content, asType, null);
     }
 
+    /**
+     * Creates a local variable instruction.
+     *
+     * @param namespaceURI the namespace URI of the variable name
+     * @param localName the local part of the variable name
+     * @param selectExpr the select expression, or null
+     * @param content the sequence constructor, used if {@code selectExpr} is null; may be null
+     * @param asType the {@code as} attribute, or null
+     * @param parsedAsType the parsed form of {@code asType}, or null to parse it here
+     */
     public VariableNode(String namespaceURI, String localName, XPathExpression selectExpr, 
                 SequenceNode content, String asType, SequenceType parsedAsType) {
         this.namespaceURI = namespaceURI;
@@ -82,7 +102,19 @@ public class VariableNode extends XSLTInstruction implements ExpressionHolder {
     }
     
     @Override public String getInstructionName() { return "variable"; }
+
+    /**
+     * Returns the variable name.
+     *
+     * @return the local name, without namespace
+     */
     public String getName() { return localName; }
+
+    /**
+     * Returns the sequence constructor.
+     *
+     * @return the content, or null
+     */
     public SequenceNode getContent() { return content; }
 
     @Override
@@ -452,7 +484,7 @@ public class VariableNode extends XSLTInstruction implements ExpressionHolder {
 
     /**
      * Coerces an xs:untypedAtomic value to the target atomic type per XSLT
-     * function conversion rules (XSLT 2.0 §5.4.3). xs:untypedAtomic is
+     * function conversion rules (XSLT 2.0 \u00A75.4.3). xs:untypedAtomic is
      * promotable to xs:string and castable to most other atomic types.
      */
     private static XPathValue castStringToAtomicType(String textContent, 

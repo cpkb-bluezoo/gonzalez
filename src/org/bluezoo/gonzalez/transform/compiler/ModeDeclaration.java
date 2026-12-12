@@ -211,6 +211,8 @@ public final class ModeDeclaration {
 
     /**
      * Returns true if on-no-match was explicitly specified.
+     *
+     * @return true if specified, false if a default applies
      */
     public boolean isOnNoMatchExplicit() {
         return onNoMatchExplicit;
@@ -218,6 +220,8 @@ public final class ModeDeclaration {
 
     /**
      * Returns true if use-accumulators was explicitly specified.
+     *
+     * @return true if specified, false if a default applies
      */
     public boolean isUseAccumulatorsExplicit() {
         return useAccumulatorsExplicit;
@@ -225,6 +229,8 @@ public final class ModeDeclaration {
 
     /**
      * Returns true if streamable was explicitly specified.
+     *
+     * @return true if specified, false if a default applies
      */
     public boolean isStreamableExplicit() {
         return streamableExplicit;
@@ -232,6 +238,8 @@ public final class ModeDeclaration {
 
     /**
      * Returns true if visibility was explicitly specified.
+     *
+     * @return true if specified, false if a default applies
      */
     public boolean isVisibilityExplicit() {
         return visibilityExplicit;
@@ -239,13 +247,17 @@ public final class ModeDeclaration {
 
     /**
      * Returns true if on-multiple-match was explicitly specified.
+     *
+     * @return true if specified, false if a default applies
      */
     public boolean isOnMultipleMatchExplicit() {
         return onMultipleMatchExplicit;
     }
 
     /**
-     * Returns the namespace-expanded form of use-accumulators, or null if not set.
+     * Returns the namespace-expanded form of use-accumulators.
+     *
+     * @return the expanded form, or null if not set
      */
     public String getExpandedUseAccumulators() {
         return expandedUseAccumulators;
@@ -255,6 +267,9 @@ public final class ModeDeclaration {
      * Merges this mode declaration with an imported one.
      * Explicitly-set attributes on this declaration take priority;
      * unset attributes are inherited from the imported declaration.
+     *
+     * @param imported the declaration to take unset attributes from
+     * @return the merged declaration; it is typed, or warns, if either one does
      */
     public ModeDeclaration mergeWith(ModeDeclaration imported) {
         boolean mergedStreamable = this.streamableExplicit
@@ -301,6 +316,10 @@ public final class ModeDeclaration {
      * Detects per-attribute conflicts between this declaration and another
      * at the same import precedence. Returns a map of attribute-name to error
      * message for each conflict, or null if there are no conflicts.
+     *
+     * @param other a declaration of the same mode at the same import precedence
+     * @return the error messages keyed by attribute name, or null if there are
+     *         no conflicts
      */
     public Map<String, String> detectConflictsWith(ModeDeclaration other) {
         Map<String, String> conflicts = null;
@@ -398,7 +417,7 @@ public final class ModeDeclaration {
 
     /**
      * Returns a copy of this mode declaration with streaming disabled.
-     * Used for streaming fallback (XSLT 3.0 §19.10) when a streamable
+     * Used for streaming fallback (XSLT 3.0 \u00A719.10) when a streamable
      * mode contains non-streamable templates.
      *
      * @return a new ModeDeclaration identical to this one but non-streamable
@@ -544,6 +563,13 @@ public final class ModeDeclaration {
         private String expandedUseAccumulators;
         private boolean typed = false;
         private boolean warning = false;
+
+        /**
+         * Creates a builder with every property at its default and none marked
+         * as explicitly specified.
+         */
+        public Builder() {
+        }
 
         /**
          * Sets the mode name.

@@ -37,6 +37,12 @@ public final class SecureGonzalezParser {
     private SecureGonzalezParser() {
     }
 
+    /**
+     * Creates a namespace-aware parser that reads no external entities or DTDs.
+     *
+     * @param handler the handler to receive parse events
+     * @return a new parser
+     */
     public static XMLParser create(XMLHandler handler) {
         XMLParser parser = new XMLParser();
         parser.setNamespaceAware(true);

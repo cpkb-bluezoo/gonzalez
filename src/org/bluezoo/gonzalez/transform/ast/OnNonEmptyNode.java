@@ -42,11 +42,21 @@ public class OnNonEmptyNode extends XSLTInstruction implements ExpressionHolder 
     private final XSLTNode content;
     private final XPathExpression selectExpr;
     
+    /**
+     * Creates an xsl:on-non-empty instruction with a sequence constructor.
+     *
+     * @param content the sequence constructor, or null if empty
+     */
     public OnNonEmptyNode(XSLTNode content) {
         this.content = content;
         this.selectExpr = null;
     }
     
+    /**
+     * Creates an xsl:on-non-empty instruction with a select attribute.
+     *
+     * @param selectExpr the select expression
+     */
     public OnNonEmptyNode(XPathExpression selectExpr) {
         this.content = null;
         this.selectExpr = selectExpr;
@@ -54,6 +64,11 @@ public class OnNonEmptyNode extends XSLTInstruction implements ExpressionHolder 
     
     @Override public String getInstructionName() { return "on-non-empty"; }
 
+    /**
+     * Returns whether this instruction uses a select attribute rather than content.
+     *
+     * @return true if there is a select expression
+     */
     public boolean hasSelect() {
         return selectExpr != null;
     }

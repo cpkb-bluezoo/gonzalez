@@ -99,7 +99,7 @@ final class AvailabilityFunctions {
      *
      * <p>Returns XSLT processor properties such as xsl:version, xsl:vendor, etc.
      *
-     * <p>Signature: system-property(string) → object
+     * <p>Signature: system-property(string) \u2192 object
      *
      * @see <a href="https://www.w3.org/TR/xslt/#function-system-property">XSLT 1.0 system-property()</a>
      */
@@ -232,7 +232,7 @@ final class AvailabilityFunctions {
      *
      * <p>Tests if an XSLT element is available in the processor.
      *
-     * <p>Signature: element-available(string) → boolean
+     * <p>Signature: element-available(string) \u2192 boolean
      *
      * @see <a href="https://www.w3.org/TR/xslt/#function-element-available">XSLT 1.0 element-available()</a>
      */
@@ -433,7 +433,7 @@ final class AvailabilityFunctions {
      *
      * <p>Tests if a function is available in the processor.
      *
-     * <p>Signature: function-available(string) → boolean
+     * <p>Signature: function-available(string) \u2192 boolean
      *
      * @see <a href="https://www.w3.org/TR/xslt/#function-function-available">XSLT 1.0 function-available()</a>
      */
@@ -1030,7 +1030,7 @@ final class AvailabilityFunctions {
      *
      * <p>Tests if a schema type is available (imported via xsl:import-schema).
      *
-     * <p>Signature: type-available(string) → boolean
+     * <p>Signature: type-available(string) \u2192 boolean
      *
      * @see <a href="https://www.w3.org/TR/xslt20/#function-type-available">XSLT 2.0 type-available()</a>
      */

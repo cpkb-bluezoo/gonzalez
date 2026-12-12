@@ -50,6 +50,8 @@ public abstract class XSDType {
     
     /**
      * Returns the type name (local part).
+     *
+     * @return the name, or null for an anonymous type
      */
     public String getName() {
         return name;
@@ -57,6 +59,8 @@ public abstract class XSDType {
     
     /**
      * Returns the type namespace URI.
+     *
+     * @return the namespace URI, or null if there is none
      */
     public String getNamespaceURI() {
         return namespaceURI;
@@ -64,11 +68,15 @@ public abstract class XSDType {
     
     /**
      * Returns true if this is a simple type.
+     *
+     * @return true for a simple type
      */
     public abstract boolean isSimpleType();
     
     /**
      * Returns true if this is a complex type.
+     *
+     * @return true for a complex type
      */
     public boolean isComplexType() {
         return !isSimpleType();
@@ -76,6 +84,8 @@ public abstract class XSDType {
     
     /**
      * Returns true if this is a built-in XSD type.
+     *
+     * @return true if the type is in the XSD namespace
      */
     public boolean isBuiltIn() {
         return XSDSchema.XSD_NAMESPACE.equals(namespaceURI);

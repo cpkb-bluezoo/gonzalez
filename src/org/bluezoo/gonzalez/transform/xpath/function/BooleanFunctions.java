@@ -54,7 +54,7 @@ public final class BooleanFunctions {
      * <p>Computes the effective boolean value (EBV) of the argument,
      * raising FORG0006 for types without a defined EBV.
      * 
-     * <p>Signature: boolean(item()*) → boolean
+     * <p>Signature: boolean(item()*) \u2192 boolean
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-31/#func-boolean">fn:boolean</a>
      */
@@ -75,7 +75,7 @@ public final class BooleanFunctions {
      * 
      * <p>Returns the negation of the effective boolean value of the argument.
      * 
-     * <p>Signature: not(item()*) → boolean
+     * <p>Signature: not(item()*) \u2192 boolean
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-31/#func-not">fn:not</a>
      */
@@ -162,7 +162,7 @@ public final class BooleanFunctions {
      * 
      * <p>Returns the boolean value true.
      * 
-     * <p>Signature: true() → boolean
+     * <p>Signature: true() \u2192 boolean
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-true">XPath 1.0 true()</a>
      */
@@ -182,7 +182,7 @@ public final class BooleanFunctions {
      * 
      * <p>Returns the boolean value false.
      * 
-     * <p>Signature: false() → boolean
+     * <p>Signature: false() \u2192 boolean
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-false">XPath 1.0 false()</a>
      */
@@ -204,8 +204,8 @@ public final class BooleanFunctions {
      * or if a parent element's xml:lang matches. Language matching is case-insensitive
      * and supports language subtags (e.g., "en" matches "en-US").
      * 
-     * <p>XPath 1.0 signature: lang(string) → boolean
-     * <p>XPath 2.0+ signature: lang(string, node?) → boolean
+     * <p>XPath 1.0 signature: lang(string) \u2192 boolean
+     * <p>XPath 2.0+ signature: lang(string, node?) \u2192 boolean
      */
     public static final Function LANG = new Function() {
         @Override public String getName() { return "lang"; }

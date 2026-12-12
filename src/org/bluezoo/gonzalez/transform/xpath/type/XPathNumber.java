@@ -208,7 +208,9 @@ public final class XPathNumber implements XPathValue {
     }
 
     /**
-     * Returns the BigDecimal representation, or null if not a decimal type.
+     * Returns the BigDecimal representation.
+     *
+     * @return the exact decimal value, or null if not a decimal type
      */
     public BigDecimal getDecimalValue() {
         if (exactValue instanceof BigDecimal) {
@@ -219,6 +221,8 @@ public final class XPathNumber implements XPathValue {
 
     /**
      * Returns true if this number has exact decimal representation.
+     *
+     * @return true if the value is held as a BigDecimal
      */
     public boolean isDecimal() {
         return exactValue instanceof BigDecimal;
@@ -227,6 +231,8 @@ public final class XPathNumber implements XPathValue {
     /**
      * Returns true if this number is backed by an exact integer value
      * (Long or BigInteger).
+     *
+     * @return true if the value is held as a Long or BigInteger
      */
     public boolean isExactInteger() {
         return exactValue instanceof Long || exactValue instanceof BigInteger;
@@ -249,8 +255,9 @@ public final class XPathNumber implements XPathValue {
     }
 
     /**
-     * Returns this number's exact value as a Long, or null if it is not
-     * an exact integer stored as Long.
+     * Returns this number's exact value as a Long.
+     *
+     * @return the value, or null if it is not an exact integer stored as Long
      */
     public Long toLong() {
         if (exactValue instanceof Long) {
@@ -261,6 +268,8 @@ public final class XPathNumber implements XPathValue {
 
     /**
      * Returns true if this number represents an xs:float value.
+     *
+     * @return true for an xs:float
      */
     public boolean isFloat() {
         return isFloat;
@@ -268,6 +277,8 @@ public final class XPathNumber implements XPathValue {
 
     /**
      * Returns true if this number was explicitly constructed as xs:double.
+     *
+     * @return true if flagged as an explicit xs:double
      */
     public boolean isExplicitDouble() {
         return isExplicitDouble;
@@ -470,7 +481,7 @@ public final class XPathNumber implements XPathValue {
         }
 
         if (ePos >= 0) {
-            // Java already produced scientific notation — clean up
+            // Java already produced scientific notation - clean up
             String mantissa = s.substring(0, ePos);
             String expPart = s.substring(ePos + 1);
             if (mantissa.contains(".")) {
@@ -627,8 +638,8 @@ public final class XPathNumber implements XPathValue {
         }
         
         // XPath 2.0+ numeric type promotion rules:
-        // - integer → decimal → float → double (promotion allowed)
-        // - double → float is NOT allowed (demotion)
+        // - integer \u2192 decimal \u2192 float \u2192 double (promotion allowed)
+        // - double \u2192 float is NOT allowed (demotion)
         switch (xsTypeName) {
             case "double":
                 return true;

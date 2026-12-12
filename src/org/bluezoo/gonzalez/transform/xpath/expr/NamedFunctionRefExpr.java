@@ -116,7 +116,7 @@ public final class NamedFunctionRefExpr implements Expr {
         }
         
         // For namespaced functions, the function library may resolve user-defined
-        // functions at invoke time — return a function item that will do that
+        // functions at invoke time - return a function item that will do that
         if (effectiveURI != null && !effectiveURI.isEmpty()) {
             XPathFunctionItem funcItem = new XPathFunctionItem(fullName, effectiveURI, arity, library);
             setUserFunctionSignature(funcItem, effectiveURI, context);

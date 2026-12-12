@@ -571,6 +571,13 @@ public final class TemplateMatcher {
     /**
      * Finds a matching template from imported stylesheets for an atomic value.
      * Used by xsl:apply-imports when the context item is an atomic value.
+     *
+     * @param value the atomic context item
+     * @param mode the current mode (null for default)
+     * @param currentRule the currently executing template rule
+     * @param context the transformation context
+     * @return the matching rule of lower import precedence, or null if there is
+     *         none or no rule is currently executing
      */
     public TemplateRule findImportMatchForAtomicValue(XPathValue value,
             String mode, TemplateRule currentRule, TransformContext context) {

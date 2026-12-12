@@ -49,6 +49,12 @@ public abstract class XSLTInstruction implements XSLTNode {
      */
     public static final String XSLT_NAMESPACE = "http://www.w3.org/1999/XSL/Transform";
 
+    /**
+     * Creates an instruction with no source location.
+     */
+    public XSLTInstruction() {
+    }
+
     /** Line number in stylesheet source (for error reporting). */
     protected int lineNumber = -1;
 

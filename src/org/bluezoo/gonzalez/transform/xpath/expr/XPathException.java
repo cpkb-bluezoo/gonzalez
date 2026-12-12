@@ -33,6 +33,7 @@ public class XPathException extends Exception {
 
     private static final long serialVersionUID = 1L;
 
+    /** The XPath or XSLT error code, or null if none is known. */
     private final String errorCode;
 
     /**

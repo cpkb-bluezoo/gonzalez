@@ -68,6 +68,16 @@ public class AttributeNode extends XSLTInstruction implements ExpressionHolder {
     private final String typeLocalName;
     private final ValidationMode validation;
     
+    /**
+     * Creates an instruction whose value comes from its content.
+     *
+     * @param nameAvt the {@code name} attribute
+     * @param nsAvt the {@code namespace} attribute, or null
+     * @param content the sequence constructor, or null
+     * @param namespaceBindings namespace bindings in scope, used to resolve the prefix
+     * @param typeNamespaceURI namespace URI of the {@code type} attribute, or null
+     * @param typeLocalName local name of the {@code type} attribute, or null
+     */
     public AttributeNode(AttributeValueTemplate nameAvt, AttributeValueTemplate nsAvt, 
                  SequenceNode content, Map<String, String> namespaceBindings,
                  String typeNamespaceURI, String typeLocalName) {
@@ -75,6 +85,17 @@ public class AttributeNode extends XSLTInstruction implements ExpressionHolder {
             typeNamespaceURI, typeLocalName, null);
     }
     
+    /**
+     * Creates an instruction whose value comes from its content, with validation.
+     *
+     * @param nameAvt the {@code name} attribute
+     * @param nsAvt the {@code namespace} attribute, or null
+     * @param content the sequence constructor, or null
+     * @param namespaceBindings namespace bindings in scope, used to resolve the prefix
+     * @param typeNamespaceURI namespace URI of the {@code type} attribute, or null
+     * @param typeLocalName local name of the {@code type} attribute, or null
+     * @param validation the {@code validation} attribute, or null
+     */
     public AttributeNode(AttributeValueTemplate nameAvt, AttributeValueTemplate nsAvt, 
                  SequenceNode content, Map<String, String> namespaceBindings,
                  String typeNamespaceURI, String typeLocalName, ValidationMode validation) {
@@ -82,6 +103,20 @@ public class AttributeNode extends XSLTInstruction implements ExpressionHolder {
             typeNamespaceURI, typeLocalName, validation);
     }
     
+    /**
+     * Creates an instruction with all its attributes.
+     *
+     * @param nameAvt the {@code name} attribute
+     * @param nsAvt the {@code namespace} attribute, or null
+     * @param selectExpr the {@code select} expression, which takes precedence over
+     *         the content, or null
+     * @param separatorAvt the {@code separator} attribute, or null
+     * @param content the sequence constructor, or null
+     * @param namespaceBindings namespace bindings in scope, used to resolve the prefix
+     * @param typeNamespaceURI namespace URI of the {@code type} attribute, or null
+     * @param typeLocalName local name of the {@code type} attribute, or null
+     * @param validation the {@code validation} attribute, or null
+     */
     public AttributeNode(AttributeValueTemplate nameAvt, AttributeValueTemplate nsAvt,
                  XPathExpression selectExpr, AttributeValueTemplate separatorAvt,
                  SequenceNode content, Map<String, String> namespaceBindings,
@@ -98,6 +133,11 @@ public class AttributeNode extends XSLTInstruction implements ExpressionHolder {
     }
     
     @Override public String getInstructionName() { return "attribute"; }
+    /**
+     * Returns the sequence constructor.
+     *
+     * @return the content, or null
+     */
     public SequenceNode getContent() { return content; }
 
     @Override

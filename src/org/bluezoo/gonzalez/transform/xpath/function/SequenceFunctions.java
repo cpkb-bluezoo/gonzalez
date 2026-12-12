@@ -144,7 +144,7 @@ public final class SequenceFunctions {
      * 
      * <p>Returns true if the sequence is empty.
      * 
-     * <p>Signature: empty(item()*) → boolean
+     * <p>Signature: empty(item()*) \u2192 boolean
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-empty">XPath 2.0 empty()</a>
      */
@@ -165,7 +165,7 @@ public final class SequenceFunctions {
      * 
      * <p>Returns true if the sequence contains at least one item.
      * 
-     * <p>Signature: exists(item()*) → boolean
+     * <p>Signature: exists(item()*) \u2192 boolean
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-exists">XPath 2.0 exists()</a>
      */
@@ -649,7 +649,7 @@ public final class SequenceFunctions {
                 if (arg == null || (arg instanceof XPathSequence && ((XPathSequence) arg).isEmpty())) {
                     return XPathSequence.EMPTY;
                 }
-                // Handle RTF (result tree fragment) — convert to node tree
+                // Handle RTF (result tree fragment) - convert to node tree
                 if (arg instanceof XPathResultTreeFragment) {
                     XPathResultTreeFragment rtf = (XPathResultTreeFragment) arg;
                     XPathNodeSet nodeSet = rtf.asNodeSet();
@@ -1062,7 +1062,7 @@ public final class SequenceFunctions {
                         return false;
                     }
                     
-                    // Same attributes (ignoring order) — use collation for value comparison
+                    // Same attributes (ignoring order) - use collation for value comparison
                     Iterator<XPathNode> attrs1 = n1.getAttributes();
                     Iterator<XPathNode> attrs2 = n2.getAttributes();
                     Map<String, String> attrMap1 = new HashMap<>();
@@ -1637,8 +1637,8 @@ public final class SequenceFunctions {
      * <p>Returns a deep copy of each item in the input sequence.
      * For nodes, creates a deep copy. For atomic values, returns the same value.
      * 
-     * <p>Signature: copy-of(item()*) → item()*
-     * <p>Signature: copy-of() → item() (uses context item)
+     * <p>Signature: copy-of(item()*) \u2192 item()*
+     * <p>Signature: copy-of() \u2192 item() (uses context item)
      * 
      */
     public static final Function COPY_OF = new Function() {
@@ -1693,24 +1693,26 @@ public final class SequenceFunctions {
     };
     
     /**
-     * A copied node that wraps an original node with new identity.
-     * 
-     * <p>Per XPath 3.0 copy-of() semantics, copied nodes:
-     * <ul>
-     *   <li>Have different node identity (is comparison returns false)</li>
-     *   <li>Have no parent (they are orphaned)</li>
-     *   <li>Have no siblings</li>
-     *   <li>Preserve the same name, value, and structure</li>
-     * </ul>
-     */
-    /**
      * Creates a deep copy of a node that preserves a getCopySource() link
      * to the original, enabling accumulator value propagation.
+     *
+     * @param original the node to copy
+     * @return the copy, which has no parent
      */
     public static XPathNode createCopiedNode(XPathNode original) {
         return new CopiedNode(original);
     }
 
+    /**
+     * A copied node that wraps an original node with new identity.
+     *
+     * <p>Per XPath 3.0 copy-of() semantics, copied nodes:
+     * <ul>
+     *   <li>Have different node identity (is comparison returns false)</li>
+     *   <li>Are orphaned: the root of a copy has no parent or siblings</li>
+     *   <li>Preserve the same name, value, and structure</li>
+     * </ul>
+     */
     static class CopiedNode implements XPathNode {
         private final XPathNode original;
         private final long uniqueId;
@@ -1868,8 +1870,8 @@ public final class SequenceFunctions {
      * 
      * <p>Returns the root of the tree to which the argument node belongs.
      * 
-     * <p>Signature: root() → node()
-     * <p>Signature: root($arg as node()?) → node()?
+     * <p>Signature: root() \u2192 node()
+     * <p>Signature: root($arg as node()?) \u2192 node()?
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions/#func-root">XPath root()</a>
      */
@@ -1927,7 +1929,7 @@ public final class SequenceFunctions {
      * 
      * <p>Returns true if the argument node is nilled (xs:nil="true").
      * 
-     * <p>Signature: nilled($arg as node()?) → boolean?
+     * <p>Signature: nilled($arg as node()?) \u2192 boolean?
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions/#func-nilled">XPath nilled()</a>
      */
@@ -1977,7 +1979,7 @@ public final class SequenceFunctions {
      * <p>Returns its first argument and outputs debugging information.
      * The debugging output is implementation-defined.
      * 
-     * <p>Signature: trace($value as item()*, $label as xs:string) → item()*
+     * <p>Signature: trace($value as item()*, $label as xs:string) \u2192 item()*
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions/#func-trace">XPath trace()</a>
      */
@@ -2004,7 +2006,7 @@ public final class SequenceFunctions {
      * 
      * <p>Returns the URI of the default collation.
      * 
-     * <p>Signature: default-collation() → xs:string
+     * <p>Signature: default-collation() \u2192 xs:string
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions/#func-default-collation">XPath default-collation()</a>
      */
@@ -2025,8 +2027,8 @@ public final class SequenceFunctions {
      * 
      * <p>Returns a path expression that can be used to select the argument node.
      * 
-     * <p>Signature: path() → xs:string?
-     * <p>Signature: path($arg as node()?) → xs:string?
+     * <p>Signature: path() \u2192 xs:string?
+     * <p>Signature: path($arg as node()?) \u2192 xs:string?
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-31/#func-path">XPath path()</a>
      */
@@ -2225,8 +2227,8 @@ public final class SequenceFunctions {
      * <p>Returns a sequence of nodes retrieved from a collection.
      * The default collection is returned if no argument is given.
      * 
-     * <p>Signature: collection() → node()*
-     * <p>Signature: collection($arg as xs:string?) → node()*
+     * <p>Signature: collection() \u2192 node()*
+     * <p>Signature: collection($arg as xs:string?) \u2192 node()*
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions/#func-collection">XPath collection()</a>
      */
@@ -2423,7 +2425,7 @@ public final class SequenceFunctions {
      * 
      * <p>Returns a list of environment variable names available to the processor.
      * 
-     * <p>Signature: available-environment-variables() → xs:string*
+     * <p>Signature: available-environment-variables() \u2192 xs:string*
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-31/#func-available-environment-variables">XPath available-environment-variables()</a>
      */
@@ -2451,7 +2453,7 @@ public final class SequenceFunctions {
      * 
      * <p>Returns the value of a system environment variable.
      * 
-     * <p>Signature: environment-variable($name as xs:string) → xs:string?
+     * <p>Signature: environment-variable($name as xs:string) \u2192 xs:string?
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-31/#func-environment-variable">XPath environment-variable()</a>
      */
@@ -2480,9 +2482,9 @@ public final class SequenceFunctions {
      * <p>Returns a sequence containing the items in the input sequence sorted according to
      * the supplied collation and key function.
      * 
-     * <p>Signature: sort($input as item()*) → item()*
-     * <p>Signature: sort($input as item()*, $collation as xs:string?) → item()*
-     * <p>Signature: sort($input as item()*, $collation as xs:string?, $key as function(item()) as xs:anyAtomicType*) → item()*
+     * <p>Signature: sort($input as item()*) \u2192 item()*
+     * <p>Signature: sort($input as item()*, $collation as xs:string?) \u2192 item()*
+     * <p>Signature: sort($input as item()*, $collation as xs:string?, $key as function(item()) as xs:anyAtomicType*) \u2192 item()*
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-31/#func-sort">XPath sort()</a>
      */

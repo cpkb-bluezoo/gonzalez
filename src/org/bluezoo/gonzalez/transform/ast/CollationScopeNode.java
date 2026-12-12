@@ -53,6 +53,8 @@ public final class CollationScopeNode implements XSLTNode {
 
     /**
      * Returns the wrapped body node.
+     *
+     * @return the body node
      */
     public XSLTNode getBody() {
         return body;
@@ -60,6 +62,8 @@ public final class CollationScopeNode implements XSLTNode {
 
     /**
      * Returns the collation URI.
+     *
+     * @return the collation URI
      */
     public String getCollationUri() {
         return collationUri;

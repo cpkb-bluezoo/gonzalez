@@ -32,7 +32,17 @@ import org.bluezoo.gonzalez.transform.runtime.TransformContext;
  */
 public class SortSpecNode extends XSLTInstruction {
     private final SortSpec sortSpec;
+    /**
+     * Wraps a compiled xsl:sort.
+     *
+     * @param sortSpec the sort specification
+     */
     public SortSpecNode(SortSpec sortSpec) { this.sortSpec = sortSpec; }
+    /**
+     * Returns the sort specification.
+     *
+     * @return the sort specification
+     */
     public SortSpec getSortSpec() { return sortSpec; }
     @Override public String getInstructionName() { return "sort"; }
     @Override public void execute(TransformContext context, 

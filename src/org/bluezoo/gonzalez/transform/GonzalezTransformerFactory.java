@@ -124,7 +124,7 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
     /** Whether strict (pessimistic) static type checking is enabled (default: true). */
     private boolean strictTypeChecking = true;
 
-    /** Streaming fallback (§19.10): fall back to non-streaming for non-streamable content. */
+    /** Streaming fallback (\u00A719.10): fall back to non-streaming for non-streamable content. */
     private boolean streamingFallback = false;
 
     /**
@@ -438,6 +438,8 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
      * Limits the maximum XSLT version the processor will advertise.
      * Instructions introduced after this version are treated as unknown.
      * Pass -1 to remove the limit (default).
+     *
+     * @param version the highest version to advertise, or -1 for no limit
      */
     public void setMaxXsltVersion(double version) {
         this.maxXsltVersion = version;
@@ -465,7 +467,7 @@ public class GonzalezTransformerFactory extends SAXTransformerFactory {
     }
 
     /**
-     * Enables streaming fallback mode (XSLT 3.0 §19.10).
+     * Enables streaming fallback mode (XSLT 3.0 \u00A719.10).
      * When enabled, non-streamable content in streamable modes is
      * downgraded to non-streaming instead of raising XTSE3430.
      *

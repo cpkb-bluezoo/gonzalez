@@ -397,7 +397,7 @@ public class BasicTransformContext implements TransformContext {
      * plus the matched template rule (and optional variable-scope push).
      *
      * <p>Prefer matching with the parent context via
-     * {@link TemplateMatcher#findMatch}, then calling this once — pattern
+     * {@link TemplateMatcher#findMatch}, then calling this once - pattern
      * predicates build their own node-local context.
      *
      * @param node the node being processed
@@ -544,6 +544,8 @@ public class BasicTransformContext implements TransformContext {
     /**
      * Marks this context as having an explicitly undefined context item.
      * Used for xsl:function bodies where accessing '.' or '//' is XPDY0002.
+     *
+     * @param undefined true if using the context item is to raise XPDY0002
      */
     public void setContextItemUndefined(boolean undefined) {
         this.contextItemUndefined = undefined;
@@ -552,6 +554,8 @@ public class BasicTransformContext implements TransformContext {
     /**
      * Returns true if running inside xsl:evaluate (dynamic evaluation).
      * Private stylesheet functions must not be called in this mode.
+     *
+     * @return true inside xsl:evaluate
      */
     public boolean isDynamicEvaluation() {
         return dynamicEvaluation;
@@ -559,6 +563,8 @@ public class BasicTransformContext implements TransformContext {
 
     /**
      * Sets the dynamic evaluation flag for xsl:evaluate context.
+     *
+     * @param dynamicEval true inside xsl:evaluate
      */
     public void setDynamicEvaluation(boolean dynamicEval) {
         this.dynamicEvaluation = dynamicEval;
@@ -567,6 +573,8 @@ public class BasicTransformContext implements TransformContext {
     /**
      * Returns true if currently inside an xsl:merge-action body.
      * Used to validate current-merge-group()/current-merge-key() calls.
+     *
+     * @return true inside an xsl:merge-action body
      */
     public boolean isInsideMergeAction() {
         return insideMergeAction;
@@ -574,6 +582,8 @@ public class BasicTransformContext implements TransformContext {
 
     /**
      * Sets the merge-action flag.
+     *
+     * @param inside true inside an xsl:merge-action body
      */
     public void setInsideMergeAction(boolean inside) {
         this.insideMergeAction = inside;
@@ -1178,14 +1188,18 @@ public class BasicTransformContext implements TransformContext {
      * Sets a collector for fn:transform() secondary output capture.
      * When set, xsl:result-document writes to in-memory buffers
      * instead of files.
+     *
+     * @param collector receives the handler for each result document, keyed by
+     *                  output URI; null to write result documents to files
      */
     public void setResultDocumentCollector(Map<String, OutputHandler> collector) {
         this.resultDocumentCollector = collector;
     }
 
     /**
-     * Returns the result document collector, or null if not in
-     * fn:transform() context.
+     * Returns the result document collector.
+     *
+     * @return the collector, or null if not in fn:transform() context
      */
     public Map<String, OutputHandler> getResultDocumentCollector() {
         return resultDocumentCollector;
@@ -1221,10 +1235,6 @@ public class BasicTransformContext implements TransformContext {
 
     private String defaultCollationOverride;
 
-    /**
-     * Copies mutable state (like collation override) from this context to the given one.
-     * Must be called on any newly-created derived context.
-     */
     @Override
     public AccessPolicy getAccessPolicy() {
         if (accessPolicyOverride != null) {
@@ -1244,6 +1254,10 @@ public class BasicTransformContext implements TransformContext {
         this.accessPolicyOverride = policy;
     }
 
+    /**
+     * Copies mutable state (like collation override) from this context to the given one.
+     * Must be called on any newly-created derived context.
+     */
     private BasicTransformContext inherit(BasicTransformContext derived) {
         derived.principalStylesheet = this.principalStylesheet;
         derived.defaultCollationOverride = this.defaultCollationOverride;
@@ -1273,6 +1287,10 @@ public class BasicTransformContext implements TransformContext {
      * Returns a memoized location-path result for the given anchor node, or null.
      * The anchor is the document root for absolute paths, or the climbed-to
      * parent for parent-relative paths such as {@code ../meta/@generated}.
+     *
+     * @param path the location path, compared by identity
+     * @param anchor the node the path was evaluated from
+     * @return the cached result, or null if there is none for this path and anchor
      */
     public XPathValue getCachedPathResult(LocationPath path, XPathNode anchor) {
         if (pathResultCache == null || path == null || anchor == null) {
@@ -1287,6 +1305,10 @@ public class BasicTransformContext implements TransformContext {
 
     /**
      * Returns a memoized string value for a location path (AVT hot path), or null.
+     *
+     * @param path the location path, compared by identity
+     * @param anchor the node the path was evaluated from
+     * @return the cached string, or null if there is none for this path and anchor
      */
     public String getCachedPathString(LocationPath path, XPathNode anchor) {
         if (pathResultCache == null || path == null || anchor == null) {
@@ -1301,6 +1323,10 @@ public class BasicTransformContext implements TransformContext {
 
     /**
      * Stores a memoized location-path result for the given anchor node.
+     *
+     * @param path the location path; only its latest result is kept
+     * @param anchor the node the path was evaluated from
+     * @param value the result; the call does nothing if any argument is null
      */
     public void putCachedPathResult(LocationPath path, XPathNode anchor, XPathValue value) {
         if (path == null || anchor == null || value == null) {
@@ -1314,6 +1340,11 @@ public class BasicTransformContext implements TransformContext {
 
     /**
      * Stores or updates the string form for a memoized path (after AVT conversion).
+     *
+     * @param path the location path; only its latest result is kept
+     * @param anchor the node the path was evaluated from
+     * @param stringValue the string form; the call does nothing if any argument
+     *                    is null
      */
     public void putCachedPathString(LocationPath path, XPathNode anchor, String stringValue) {
         if (path == null || anchor == null || stringValue == null) {

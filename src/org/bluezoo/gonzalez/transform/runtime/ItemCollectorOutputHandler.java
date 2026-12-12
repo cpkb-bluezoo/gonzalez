@@ -78,9 +78,15 @@ public class ItemCollectorOutputHandler implements OutputHandler {
     private boolean inAttributeContent = false;
 
     /**
+     * Creates an empty collector.
+     */
+    public ItemCollectorOutputHandler() {
+    }
+
+    /**
      * Returns the collected content joined with the given separator.
      * Separators are inserted between all items (including empty ones)
-     * per XSLT 3.0 §5.7.2: adjacent atomic values are separated by a
+     * per XSLT 3.0 \u00A75.7.2: adjacent atomic values are separated by a
      * single space even when their string value is zero-length.
      *
      * @param separator the separator to place between items (null means no separator)
@@ -247,7 +253,7 @@ public class ItemCollectorOutputHandler implements OutputHandler {
         // Flush any accumulated text before adding this atomic item.
         // Empty-string atomic values are preserved as items so that
         // space separators are correctly generated between adjacent
-        // atomic values (XSLT 3.0 §5.7.2).
+        // atomic values (XSLT 3.0 \u00A75.7.2).
         flushCurrentItem();
         items.add(s != null ? s : "");
         lastWasText = false;

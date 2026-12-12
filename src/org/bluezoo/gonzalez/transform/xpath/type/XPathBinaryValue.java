@@ -91,10 +91,20 @@ public final class XPathBinaryValue implements XPathValue {
         return new XPathBinaryValue(data, false);
     }
 
+    /**
+     * Returns the binary type of this value.
+     *
+     * @return true for xs:base64Binary, false for xs:hexBinary
+     */
     public boolean isBase64() {
         return isBase64;
     }
 
+    /**
+     * Returns the raw bytes.
+     *
+     * @return the internal array, not a copy
+     */
     public byte[] getData() {
         return data;
     }

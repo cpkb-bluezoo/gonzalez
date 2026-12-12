@@ -58,7 +58,9 @@ public final class QuantifiedExpr implements Expr {
      * The quantifier type.
      */
     public enum Quantifier {
+        /** {@code some}: true if any binding satisfies the condition. */
         SOME,
+        /** {@code every}: true if all bindings satisfy the condition. */
         EVERY
     }
 

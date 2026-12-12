@@ -409,8 +409,8 @@ public final class XPathParser {
 
             case QUESTION: {
                 // Check what follows '?' to disambiguate:
-                // ?* or ?name or ?N → unary lookup (shorthand for .?...)
-                // ? alone (followed by , or ) or end) → argument placeholder
+                // ?* or ?name or ?N \u2192 unary lookup (shorthand for .?...)
+                // ? alone (followed by , or ) or end) \u2192 argument placeholder
                 XPathToken afterQ = lexer.peek();
                 if (afterQ == XPathToken.STAR || afterQ == XPathToken.NCNAME
                         || afterQ == XPathToken.NUMBER_LITERAL || isNCNameOrKeyword()) {
@@ -1166,7 +1166,7 @@ public final class XPathParser {
             prefix = localName;
             lexer.advance();
             // The local name can be an NCNAME or a node-type keyword like
-            // "node", "text", etc. — these are valid function names when prefixed.
+            // "node", "text", etc. - these are valid function names when prefixed.
             if (lexer.current() != XPathToken.NCNAME && !lexer.current().isNodeType()
                 && lexer.current() != XPathToken.ELEMENT && lexer.current() != XPathToken.ATTRIBUTE) {
                 throw new XPathSyntaxException("Expected function name after prefix",
@@ -1530,7 +1530,7 @@ public final class XPathParser {
             return true;
         }
 
-        // URIQualifiedName: Q{uri}local — function call or reference, not a step
+        // URIQualifiedName: Q{uri}local - function call or reference, not a step
         if (token == XPathToken.URIQNAME) {
             XPathToken next = lexer.peek();
             if (next == XPathToken.LPAREN || next == XPathToken.HASH) {
@@ -1582,7 +1582,7 @@ public final class XPathParser {
                 return false;
             }
             // QNames have no whitespace around the colon (prefix:local).
-            // If whitespace precedes the colon, this is NOT a QName — it could
+            // If whitespace precedes the colon, this is NOT a QName - it could
             // be a map entry separator (key : value).
             if (lexer.hadWhitespaceBefore()) {
                 return false;
@@ -1590,7 +1590,7 @@ public final class XPathParser {
             lexer.advance();
             
             // The local name could be NCNAME or a node-type keyword like "node",
-            // "text", "comment" — the lexer tokenizes these as node type tokens
+            // "text", "comment" - the lexer tokenizes these as node type tokens
             // even after a prefix colon, but they're valid function local names.
             if (lexer.current() != XPathToken.NCNAME && !lexer.current().isNodeType()
                 && lexer.current() != XPathToken.ELEMENT && lexer.current() != XPathToken.ATTRIBUTE) {
@@ -1677,7 +1677,7 @@ public final class XPathParser {
     private Expr parseVariableReference() throws XPathSyntaxException {
         lexer.expect(XPathToken.DOLLAR);
 
-        // XPath 3.0: $Q{uri}local — URIQualifiedName variable
+        // XPath 3.0: $Q{uri}local - URIQualifiedName variable
         if (lexer.current() == XPathToken.URIQNAME) {
             String clark = lexer.value();
             lexer.advance();
@@ -1696,7 +1696,7 @@ public final class XPathParser {
         String name = lexer.value();
         lexer.advance();
 
-        // Check for prefix:localname — only when the colon is directly adjacent
+        // Check for prefix:localname - only when the colon is directly adjacent
         // (no whitespace). Whitespace before colon means map separator: $k : value
         if (lexer.current() == XPathToken.COLON && !lexer.hadWhitespaceBefore()) {
             XPathToken afterColon = lexer.peek();
@@ -2348,7 +2348,7 @@ public final class XPathParser {
             lexer.advance();
 
             // Check for prefix:localname or prefix:*
-            // QNames have no whitespace around the colon — whitespace before
+            // QNames have no whitespace around the colon - whitespace before
             // the colon means this is not a QName (e.g., map key separator).
             if (lexer.current() == XPathToken.COLON && !lexer.hadWhitespaceBefore()) {
                 lexer.advance();
@@ -2874,7 +2874,7 @@ public final class XPathParser {
             localName = lexer.value();
             lexer.advance();
         } else {
-            // No prefix — resolve using the default element/type namespace
+            // No prefix - resolve using the default element/type namespace
             localName = firstPart;
             if (namespaceResolver != null) {
                 String defaultNs = namespaceResolver.getDefaultElementNamespace();
@@ -2890,7 +2890,7 @@ public final class XPathParser {
                         lexer.getExpression(), lexer.tokenStart() - localName.length());
                 }
             } else {
-                // No resolver available — fall back to xs: for well-known types
+                // No resolver available - fall back to xs: for well-known types
                 if (isBuiltInAtomicTypeName(localName)) {
                     namespaceURI = SequenceType.XS_NAMESPACE;
                 }

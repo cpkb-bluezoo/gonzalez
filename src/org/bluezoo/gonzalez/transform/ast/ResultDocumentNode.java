@@ -93,6 +93,10 @@ public final class ResultDocumentNode implements XSLTNode {
 
     /**
      * Sets the source location for error reporting.
+     *
+     * @param systemId system ID of the stylesheet, or null if unknown
+     * @param lineNumber line of the instruction, or -1 if unknown
+     * @param columnNumber column of the instruction, or -1 if unknown
      */
     public void setSourceLocation(String systemId, int lineNumber, int columnNumber) {
         this.sourceSystemId = systemId;

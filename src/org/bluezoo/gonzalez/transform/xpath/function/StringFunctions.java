@@ -101,7 +101,7 @@ public final class StringFunctions {
      * 
      * <p>Converts the argument (or context node if no argument) to a string.
      * 
-     * <p>Signature: string(object?) → string
+     * <p>Signature: string(object?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-string">XPath 1.0 string()</a>
      */
@@ -135,7 +135,7 @@ public final class StringFunctions {
      * 
      * <p>Concatenates two or more strings together.
      * 
-     * <p>Signature: concat(string, string, string*) → string
+     * <p>Signature: concat(string, string, string*) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-concat">XPath 1.0 concat()</a>
      */
@@ -160,7 +160,7 @@ public final class StringFunctions {
      * <p>Returns true if the first string starts with the second string.
      * XPath 2.0 adds optional collation parameter.
      * 
-     * <p>Signature: starts-with(string?, string?, string?) → boolean
+     * <p>Signature: starts-with(string?, string?, string?) \u2192 boolean
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions/#func-starts-with">XPath 2.0 starts-with()</a>
      */
@@ -199,7 +199,7 @@ public final class StringFunctions {
      * <p>Returns true if the first string contains the second string as a substring.
      * XPath 2.0 adds optional collation parameter.
      * 
-     * <p>Signature: contains(string?, string?, string?) → boolean
+     * <p>Signature: contains(string?, string?, string?) \u2192 boolean
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions/#func-contains">XPath 2.0 contains()</a>
      */
@@ -238,7 +238,7 @@ public final class StringFunctions {
      * <p>Returns the substring of the first argument that precedes the first occurrence
      * of the second argument, or empty string if not found.
      * 
-     * <p>Signature: substring-before(string, string) → string
+     * <p>Signature: substring-before(string, string) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-substring-before">XPath 1.0 substring-before()</a>
      */
@@ -278,7 +278,7 @@ public final class StringFunctions {
      * <p>Returns the substring of the first argument that follows the first occurrence
      * of the second argument, or empty string if not found.
      * 
-     * <p>Signature: substring-after(string, string) → string
+     * <p>Signature: substring-after(string, string) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-substring-after">XPath 1.0 substring-after()</a>
      */
@@ -319,7 +319,7 @@ public final class StringFunctions {
      * by the second argument, with optional length specified by the third argument.
      * Positions are 1-based. If length is omitted, returns to end of string.
      * 
-     * <p>Signature: substring(string, number, number?) → string
+     * <p>Signature: substring(string, number, number?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-substring">XPath 1.0 substring()</a>
      */
@@ -392,7 +392,7 @@ public final class StringFunctions {
      * 
      * <p>Returns the number of characters in the string (or context node if no argument).
      * 
-     * <p>Signature: string-length(string?) → number
+     * <p>Signature: string-length(string?) \u2192 number
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-string-length">XPath 1.0 string-length()</a>
      */
@@ -419,7 +419,7 @@ public final class StringFunctions {
      * <p>Strips leading and trailing whitespace, and collapses sequences of whitespace
      * characters to single spaces.
      * 
-     * <p>Signature: normalize-space(string?) → string
+     * <p>Signature: normalize-space(string?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-normalize-space">XPath 1.0 normalize-space()</a>
      */
@@ -465,7 +465,7 @@ public final class StringFunctions {
      * string that appear in the second but have no corresponding character in the third
      * (because the third string is shorter) are removed.
      * 
-     * <p>Signature: translate(string, string, string) → string
+     * <p>Signature: translate(string, string, string) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-translate">XPath 1.0 translate()</a>
      */
@@ -505,7 +505,7 @@ public final class StringFunctions {
      * returns a sequence of atomized values. If a node has a type annotation,
      * the result is a typed atomic value that can be checked with {@code instance of}.
      * 
-     * <p>Signature: data(item()*) → atomic*
+     * <p>Signature: data(item()*) \u2192 atomic*
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-data">XPath 2.0 data()</a>
      */
@@ -607,7 +607,7 @@ public final class StringFunctions {
      * 
      * <p>Concatenates the string values of items in a sequence, separated by a separator string.
      * 
-     * <p>Signature: string-join(item()*, string) → string
+     * <p>Signature: string-join(item()*, string) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-string-join">XPath 2.0 string-join()</a>
      */
@@ -631,7 +631,7 @@ public final class StringFunctions {
      * 
      * <p>Converts a string to upper case.
      * 
-     * <p>Signature: upper-case(string?) → string
+     * <p>Signature: upper-case(string?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-upper-case">XPath 2.0 upper-case()</a>
      */
@@ -652,7 +652,7 @@ public final class StringFunctions {
      * 
      * <p>Converts a string to lower case.
      * 
-     * <p>Signature: lower-case(string?) → string
+     * <p>Signature: lower-case(string?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-lower-case">XPath 2.0 lower-case()</a>
      */
@@ -673,7 +673,7 @@ public final class StringFunctions {
      * 
      * <p>Returns true if the first string ends with the second string.
      * 
-     * <p>Signature: ends-with(string?, string?, string?) → boolean
+     * <p>Signature: ends-with(string?, string?, string?) \u2192 boolean
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions/#func-ends-with">XPath 2.0 ends-with()</a>
      */
@@ -712,7 +712,7 @@ public final class StringFunctions {
      * <p>Returns true if the input string matches the regular expression pattern.
      * Optional flags control matching behavior (i=case-insensitive, m=multiline, s=dotall, x=comments).
      * 
-     * <p>Signature: matches(string?, string, string?) → boolean
+     * <p>Signature: matches(string?, string, string?) \u2192 boolean
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-matches">XPath 2.0 matches()</a>
      */
@@ -743,7 +743,7 @@ public final class StringFunctions {
      * <p>Replaces substrings that match a regular expression pattern with a replacement string.
      * The replacement string can contain $1, $2, etc. to refer to captured groups.
      * 
-     * <p>Signature: replace(string?, string, string, string?) → string
+     * <p>Signature: replace(string?, string, string, string?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-replace">XPath 2.0 replace()</a>
      */
@@ -776,7 +776,7 @@ public final class StringFunctions {
      * <p>Splits a string into a sequence of tokens by matching against a regular expression pattern.
      * If no pattern is provided, splits on whitespace.
      * 
-     * <p>Signature: tokenize(string?, string?, string?) → string*
+     * <p>Signature: tokenize(string?, string?, string?) \u2192 string*
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-tokenize">XPath 2.0 tokenize()</a>
      */
@@ -826,7 +826,7 @@ public final class StringFunctions {
      * <p>Compares two strings and returns -1, 0, or 1 if the first is less than, equal to,
      * or greater than the second. Returns empty sequence if either argument is empty.
      * 
-     * <p>Signature: compare(string?, string?, string?) → integer?
+     * <p>Signature: compare(string?, string?, string?) \u2192 integer?
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-compare">XPath 2.0 compare()</a>
      */
@@ -874,7 +874,7 @@ public final class StringFunctions {
      * 
      * <p>Converts a sequence of Unicode codepoints to a string.
      * 
-     * <p>Signature: codepoints-to-string(integer*) → string
+     * <p>Signature: codepoints-to-string(integer*) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-codepoints-to-string">XPath 2.0 codepoints-to-string()</a>
      */
@@ -905,7 +905,7 @@ public final class StringFunctions {
      * 
      * <p>Converts a string to a sequence of Unicode codepoints.
      * 
-     * <p>Signature: string-to-codepoints(string?) → integer*
+     * <p>Signature: string-to-codepoints(string?) \u2192 integer*
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-string-to-codepoints">XPath 2.0 string-to-codepoints()</a>
      */
@@ -936,7 +936,7 @@ public final class StringFunctions {
      * 
      * <p>Percent-encodes a string for use as a URI component.
      * 
-     * <p>Signature: encode-for-uri(string?) → string
+     * <p>Signature: encode-for-uri(string?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-encode-for-uri">XPath 2.0 encode-for-uri()</a>
      */
@@ -963,7 +963,7 @@ public final class StringFunctions {
      * <p>Converts an IRI (Internationalized Resource Identifier) to a URI by percent-encoding
      * non-ASCII characters.
      * 
-     * <p>Signature: iri-to-uri(string?) → string
+     * <p>Signature: iri-to-uri(string?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-iri-to-uri">XPath 2.0 iri-to-uri()</a>
      */
@@ -984,7 +984,7 @@ public final class StringFunctions {
      * 
      * <p>Escapes non-ASCII characters in a string for use in HTML href attributes.
      * 
-     * <p>Signature: escape-html-uri(string?) → string
+     * <p>Signature: escape-html-uri(string?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-escape-html-uri">XPath 2.0 escape-html-uri()</a>
      */
@@ -1118,8 +1118,8 @@ public final class StringFunctions {
      * 
      * <p>Serializes an XDM value to a string (XML representation).
      * 
-     * <p>Signature: serialize($arg as item()?) → xs:string
-     * <p>Signature: serialize($arg as item()?, $params as item()?) → xs:string
+     * <p>Signature: serialize($arg as item()?) \u2192 xs:string
+     * <p>Signature: serialize($arg as item()?, $params as item()?) \u2192 xs:string
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-31/#func-serialize">XPath 3.1 serialize()</a>
      */
@@ -1339,7 +1339,7 @@ public final class StringFunctions {
      * <p>Compares two strings using Unicode codepoint collation.
      * Returns empty sequence if either argument is empty.
      * 
-     * <p>Signature: codepoint-equal($comparand1 as xs:string?, $comparand2 as xs:string?) → xs:boolean?
+     * <p>Signature: codepoint-equal($comparand1 as xs:string?, $comparand2 as xs:string?) \u2192 xs:boolean?
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions/#func-codepoint-equal">XPath codepoint-equal()</a>
      */

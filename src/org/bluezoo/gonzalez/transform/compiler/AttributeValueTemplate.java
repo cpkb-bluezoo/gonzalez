@@ -248,7 +248,7 @@ public final class AttributeValueTemplate {
                     while (i < len && depth > 0) {
                         char ec = value.charAt(i);
                         if (ec == '(' && i + 1 < len && value.charAt(i + 1) == ':') {
-                            // XPath comment — skip to matching :)
+                            // XPath comment - skip to matching :)
                             int commentDepth = 1;
                             i += 2;
                             while (i < len - 1 && commentDepth > 0) {

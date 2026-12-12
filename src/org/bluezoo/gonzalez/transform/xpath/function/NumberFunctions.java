@@ -57,7 +57,7 @@ public final class NumberFunctions {
      * 
      * <p>Converts the argument (or context node if no argument) to a number.
      * 
-     * <p>Signature: number(object?) → number
+     * <p>Signature: number(object?) \u2192 number
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-number">XPath 1.0 number()</a>
      */
@@ -109,9 +109,9 @@ public final class NumberFunctions {
      * 
      * <p>Returns the sum of numeric values.
      * 
-     * <p>XPath 1.0 signature: sum(node-set) → number
-     * <p>XPath 2.0 signature: sum($arg as xs:anyAtomicType*) → xs:anyAtomicType
-     * <p>XPath 2.0 signature: sum($arg as xs:anyAtomicType*, $zero as xs:anyAtomicType?) → xs:anyAtomicType?
+     * <p>XPath 1.0 signature: sum(node-set) \u2192 number
+     * <p>XPath 2.0 signature: sum($arg as xs:anyAtomicType*) \u2192 xs:anyAtomicType
+     * <p>XPath 2.0 signature: sum($arg as xs:anyAtomicType*, $zero as xs:anyAtomicType?) \u2192 xs:anyAtomicType?
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-sum">XPath 1.0 sum()</a>
      * @see <a href="https://www.w3.org/TR/xpath-functions/#func-sum">XPath 2.0 sum()</a>
@@ -328,7 +328,7 @@ public final class NumberFunctions {
      * 
      * <p>Returns the largest integer not greater than the argument.
      * 
-     * <p>Signature: floor(number) → number
+     * <p>Signature: floor(number) \u2192 number
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-floor">XPath 1.0 floor()</a>
      */
@@ -361,7 +361,7 @@ public final class NumberFunctions {
      * 
      * <p>Returns the smallest integer not less than the argument.
      * 
-     * <p>Signature: ceiling(number) → number
+     * <p>Signature: ceiling(number) \u2192 number
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-ceiling">XPath 1.0 ceiling()</a>
      */
@@ -395,7 +395,7 @@ public final class NumberFunctions {
      * <p>Rounds the argument to the nearest integer. Uses round-half-to-positive-infinity
      * semantics (e.g., -0.5 rounds to -0.0, not -1).
      * 
-     * <p>Signature: round(number) → number
+     * <p>Signature: round(number) \u2192 number
      * 
      * @see <a href="https://www.w3.org/TR/xpath/#function-round">XPath 1.0 round()</a>
      */
@@ -432,7 +432,7 @@ public final class NumberFunctions {
                 return XPathNumber.of(-0.0);
             }
 
-            // XPath 3.0: round($value, $precision) — round to N decimal places
+            // XPath 3.0: round($value, $precision) - round to N decimal places
             if (args.size() >= 2) {
                 int precision = (int) args.get(1).asNumber();
                 if (arg instanceof XPathNumber) {
@@ -520,7 +520,7 @@ public final class NumberFunctions {
      * 
      * <p>Returns the absolute value of a number.
      * 
-     * <p>Signature: abs(numeric?) → numeric?
+     * <p>Signature: abs(numeric?) \u2192 numeric?
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-abs">XPath 2.0 abs()</a>
      */
@@ -547,7 +547,7 @@ public final class NumberFunctions {
      * <p>Rounds a number to the nearest value with the specified precision, using
      * round-half-to-even (banker's rounding) semantics.
      * 
-     * <p>Signature: round-half-to-even(numeric?, integer?) → numeric?
+     * <p>Signature: round-half-to-even(numeric?, integer?) \u2192 numeric?
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-round-half-to-even">XPath 2.0 round-half-to-even()</a>
      */
@@ -586,7 +586,7 @@ public final class NumberFunctions {
      * <p>Returns the minimum value from a sequence of comparable items.
      * Supports both numeric comparison and string comparison with collation.
      * 
-     * <p>Signature: min(item()*, collation?) → atomic?
+     * <p>Signature: min(item()*, collation?) \u2192 atomic?
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-min">XPath 2.0 min()</a>
      */
@@ -674,7 +674,7 @@ public final class NumberFunctions {
      * <p>Returns the maximum value from a sequence of comparable items.
      * Supports both numeric comparison and string comparison with collation.
      * 
-     * <p>Signature: max(item()*, collation?) → atomic?
+     * <p>Signature: max(item()*, collation?) \u2192 atomic?
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-max">XPath 2.0 max()</a>
      */
@@ -761,7 +761,7 @@ public final class NumberFunctions {
      * 
      * <p>Returns the average (arithmetic mean) of a sequence of numeric values.
      * 
-     * <p>Signature: avg(numeric*) → numeric?
+     * <p>Signature: avg(numeric*) \u2192 numeric?
      * 
      * @see <a href="https://www.w3.org/TR/xpath20/#function-avg">XPath 2.0 avg()</a>
      */
@@ -795,7 +795,7 @@ public final class NumberFunctions {
                 return durationSum.divide(items.size());
             }
             
-            // Numeric average — check for mixed types
+            // Numeric average - check for mixed types
             if (first instanceof XPathString && !(first instanceof XPathUntypedAtomic)) {
                 throw new XPathException("FORG0006: Cannot use string value in avg()");
             }
@@ -825,7 +825,7 @@ public final class NumberFunctions {
      * <p>Formats an integer according to a picture string. Supports decimal, alphabetic,
      * Roman numeral, and word formats.
      * 
-     * <p>Signature: format-integer(integer?, string, string?) → string
+     * <p>Signature: format-integer(integer?, string, string?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-format-integer">XPath 3.0 format-integer()</a>
      */

@@ -67,6 +67,12 @@ public final class InternalAccumulatorFactory {
     private static final AtomicLong ID_COUNTER = new AtomicLong(0);
 
     /**
+     * Creates an accumulator factory.
+     */
+    public InternalAccumulatorFactory() {
+    }
+
+    /**
      * Analyzes a stylesheet and creates internal accumulators for
      * streamable XSLT 1.0/2.0 patterns.
      *

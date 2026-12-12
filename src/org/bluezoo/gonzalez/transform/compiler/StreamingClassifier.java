@@ -180,7 +180,7 @@ public final class StreamingClassifier {
                 ((AccoladeArrayConstructorExpr) expr).getBodyExpr());
         }
 
-        // Unknown expression type — conservative default
+        // Unknown expression type - conservative default
         return ExpressionStreamability.CONSUMING;
     }
 
@@ -436,7 +436,7 @@ public final class StreamingClassifier {
                 "element-with-id".equals(name)) {
                 // 3-arg form key(name, value, doc): if the document
                 // argument is motionless (external document), classify
-                // based on the first two arguments only — the lookup
+                // based on the first two arguments only - the lookup
                 // is against the external document, not the stream.
                 List<Expr> keyArgs = fc.getArguments();
                 if (keyArgs != null && keyArgs.size() >= 3) {
@@ -502,7 +502,7 @@ public final class StreamingClassifier {
             }
 
             // snapshot() and copy-of() produce grounded copies of
-            // streamed nodes — their result is always motionless
+            // streamed nodes - their result is always motionless
             // regardless of the argument's posture.
             if ("snapshot".equals(name) || "copy-of".equals(name)) {
                 return ExpressionStreamability.MOTIONLESS;
@@ -610,7 +610,7 @@ public final class StreamingClassifier {
             ExpressionStreamability keyClass = classify(keys.get(i));
             ExpressionStreamability valClass = classify(values.get(i));
             // Within a single entry, if both key and value are consuming,
-            // they can't share the stream — free-ranging.
+            // they can't share the stream - free-ranging.
             boolean keyConsuming =
                 keyClass == ExpressionStreamability.CONSUMING
                 || keyClass == ExpressionStreamability.FREE_RANGING;
@@ -773,7 +773,7 @@ public final class StreamingClassifier {
         if (pred instanceof FunctionCall) {
             FunctionCall fc = (FunctionCall) pred;
             String prefix = fc.getPrefix();
-            // Only built-in functions (no prefix) — user-defined
+            // Only built-in functions (no prefix) - user-defined
             // functions have their own streaming semantics
             if (prefix == null || prefix.length() == 0) {
                 List<Expr> args = fc.getArguments();

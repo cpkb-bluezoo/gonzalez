@@ -32,7 +32,9 @@ public class XPathVariableException extends XPathException {
 
     private static final long serialVersionUID = 1L;
 
+    /** Namespace URI of the undefined variable; null or empty if none. */
     private final String namespaceURI;
+    /** Local name of the undefined variable. */
     private final String localName;
 
     /**

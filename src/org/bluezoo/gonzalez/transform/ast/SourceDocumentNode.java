@@ -100,9 +100,24 @@ public final class SourceDocumentNode implements XSLTNode {
     private final XSLTNode body;
     private String staticBaseURI;
 
+    /**
+     * Returns whether the document is processed in streaming mode.
+     *
+     * @return true for streaming mode
+     */
     public boolean isStreamable() { return streamable; }
+    /**
+     * Returns the sequence constructor.
+     *
+     * @return the body (may be null)
+     */
     public XSLTNode getContent() { return body; }
 
+    /**
+     * Sets the static base URI of this instruction, for resolving the href.
+     *
+     * @param uri the base URI
+     */
     public void setStaticBaseURI(String uri) { this.staticBaseURI = uri; }
 
     /**

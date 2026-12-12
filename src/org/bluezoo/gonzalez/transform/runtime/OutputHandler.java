@@ -324,6 +324,8 @@ public interface OutputHandler {
 
     /**
      * Returns true if this handler has been claimed by xsl:result-document.
+     *
+     * @return true if this handler has been claimed
      */
     default boolean isClaimedByResultDocument() {
         return false;
@@ -391,6 +393,7 @@ public interface OutputHandler {
      * spec requires the copy to inherit the original's base URI.
      *
      * @param uri the base URI to store on the next element
+     * @throws SAXException if an error occurs
      */
     default void setNodeBaseURI(String uri) throws SAXException {
     }

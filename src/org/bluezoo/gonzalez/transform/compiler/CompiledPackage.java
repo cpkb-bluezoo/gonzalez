@@ -428,10 +428,39 @@ public final class CompiledPackage {
                 Collections.emptyList();
         }
 
+        /**
+         * Returns the name of the package depended on.
+         *
+         * @return the package name
+         */
         public String getPackageName() { return packageName; }
+
+        /**
+         * Returns the version constraint.
+         *
+         * @return the constraint, {@code "*"} if none was given
+         */
         public String getVersionConstraint() { return versionConstraint; }
+
+        /**
+         * Returns the package that satisfies this dependency.
+         *
+         * @return the package, or null if not yet resolved
+         */
         public CompiledPackage getResolvedPackage() { return resolvedPackage; }
+
+        /**
+         * Returns the accept declarations that filter the used components.
+         *
+         * @return an unmodifiable list, empty if there are none
+         */
         public List<AcceptDeclaration> getAcceptDeclarations() { return acceptDeclarations; }
+
+        /**
+         * Returns the declarations that override components of the package.
+         *
+         * @return an unmodifiable list, empty if there are none
+         */
         public List<OverrideDeclaration> getOverrideDeclarations() { return overrideDeclarations; }
 
         /**
@@ -461,6 +490,13 @@ public final class CompiledPackage {
         private final Map<String, ComponentVisibility> variableVisibility = new HashMap<>();
         private final Map<String, ComponentVisibility> attributeSetVisibility = new HashMap<>();
         private final Map<String, ComponentVisibility> modeVisibility = new HashMap<>();
+
+        /**
+         * Creates an empty builder. A stylesheet must be set before calling
+         * {@link #build}.
+         */
+        public Builder() {
+        }
 
         /**
          * Sets the package name.

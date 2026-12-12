@@ -158,12 +158,6 @@ public final class AttributeSet {
     }
 
     /**
-     * Creates a copy of this attribute set with a different visibility.
-     *
-     * @param newVisibility the new visibility
-     * @return a new AttributeSet with the specified visibility
-     */
-    /**
      * Returns whether this attribute set is declared streamable.
      *
      * @return true if streamable="yes"
@@ -172,6 +166,12 @@ public final class AttributeSet {
         return streamable;
     }
 
+    /**
+     * Creates a copy of this attribute set with a different visibility.
+     *
+     * @param newVisibility the new visibility
+     * @return a new AttributeSet with the specified visibility
+     */
     public AttributeSet withVisibility(ComponentVisibility newVisibility) {
         return new AttributeSet(name, definitions, newVisibility, streamable);
     }

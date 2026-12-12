@@ -81,6 +81,9 @@ public final class InlineFunctionItem implements XPathValue {
     /**
      * Returns the parameter types as parsed SequenceTypes, or null if
      * no type annotations were present.
+     *
+     * @return one type per parameter, with {@code item()*} for those not annotated or not
+     *         parseable, or null if no parameter is annotated
      */
     public SequenceType[] getParameterTypes() {
         if (paramTypeStrings == null) {
@@ -112,6 +115,8 @@ public final class InlineFunctionItem implements XPathValue {
     /**
      * Returns the return type as a parsed SequenceType, or null if
      * no return type annotation was present.
+     *
+     * @return the return type, or null
      */
     public SequenceType getReturnType() {
         if (returnTypeString == null || returnTypeString.isEmpty()) {

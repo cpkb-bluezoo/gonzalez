@@ -710,7 +710,7 @@ final class PatternParser {
 
         // Explicit axis: child::, descendant::, self::, attribute::
         // child:: and self:: should not override the context axis from
-        // / or // — they only add a node test constraint. For example,
+        // / or // - they only add a node test constraint. For example,
         // //child::foo and //self::baz should keep DESCENDANT from //.
         if (token.isAxis()) {
             Step.Axis explicitAxis = mapAxis(token, patternStr);
@@ -735,7 +735,7 @@ final class PatternParser {
 
         // Impossible axis+kind-test combinations
         if (explicitChild && nt instanceof AttributeTest) {
-            // child::attribute() — attributes are not on the child axis
+            // child::attribute() - attributes are not on the child axis
             nt = NeverMatchTest.INSTANCE;
         }
         if (axis == Step.Axis.ATTRIBUTE) {
@@ -913,7 +913,7 @@ final class PatternParser {
                 lexer.advance();
                 if (isStar(lexer.current())) {
                     lexer.advance();
-                    // prefix:* — namespace wildcard (prefix unresolved here)
+                    // prefix:* - namespace wildcard (prefix unresolved here)
                     if (isAttr) {
                         return new AttributeTest(null, null, null);
                     }
@@ -971,7 +971,7 @@ final class PatternParser {
         String local = clarkName.substring(closeBrace + 1);
 
         if (local.isEmpty()) {
-            // {uri} followed by * → namespace wildcard
+            // {uri} followed by * \u2192 namespace wildcard
             if (isStar(lexer.current())) {
                 lexer.advance();
                 if (isAttr) {

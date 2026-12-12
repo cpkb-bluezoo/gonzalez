@@ -39,6 +39,15 @@ public class CatchNode extends XSLTInstruction {
     private final String errorCodes;
     private final XPathExpression selectExpr;
     
+    /**
+     * Creates a catch block.
+     *
+     * @param content the sequence constructor, or null
+     * @param errorCodes whitespace-separated error names to catch; null or empty
+     *         catches every error
+     * @param selectExpr the {@code select} expression, used in preference to the
+     *         content, or null
+     */
     public CatchNode(XSLTNode content, String errorCodes, XPathExpression selectExpr) {
         this.content = content;
         this.errorCodes = errorCodes;
@@ -47,7 +56,17 @@ public class CatchNode extends XSLTInstruction {
     
     @Override public String getInstructionName() { return "catch"; }
     
+    /**
+     * Returns the sequence constructor.
+     *
+     * @return the content, or null
+     */
     public XSLTNode getContent() { return content; }
+    /**
+     * Returns the error names this block catches.
+     *
+     * @return the {@code errors} value, or null
+     */
     public String getErrorCodes() { return errorCodes; }
     
     /**

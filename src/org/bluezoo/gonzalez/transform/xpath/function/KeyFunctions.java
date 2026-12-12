@@ -70,7 +70,7 @@ final class KeyFunctions {
      * if it contains a prefix. Searches the document tree for nodes matching the key pattern
      * and use expression.
      *
-     * <p>Signature: key(string, object) → node-set
+     * <p>Signature: key(string, object) \u2192 node-set
      *
      * @see <a href="https://www.w3.org/TR/xslt/#function-key">XSLT 1.0 key()</a>
      * @see <a href="https://www.w3.org/TR/xslt20/#function-key">XSLT 2.0 key()</a>

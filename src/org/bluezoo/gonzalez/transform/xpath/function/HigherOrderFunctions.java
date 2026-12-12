@@ -116,7 +116,7 @@ final class HigherOrderFunctions {
     }
 
     /**
-     * XPath 3.0 fn:fold-left($seq, $zero, $f) — processes items left to right.
+     * XPath 3.0 fn:fold-left($seq, $zero, $f) - processes items left to right.
      * Applies function $f to accumulator and each item: $f($accumulator, $item).
      */
     private static class FoldLeftFunction implements Function {
@@ -154,7 +154,7 @@ final class HigherOrderFunctions {
     }
 
     /**
-     * XPath 3.0 fn:fold-right($seq, $zero, $f) — processes items right to left.
+     * XPath 3.0 fn:fold-right($seq, $zero, $f) - processes items right to left.
      * Applies function $f to each item and accumulator: $f($item, $accumulator).
      */
     private static class FoldRightFunction implements Function {
@@ -196,7 +196,7 @@ final class HigherOrderFunctions {
     }
 
     /**
-     * XPath 3.0 fn:for-each($seq, $action) — applies a function to every item in a sequence.
+     * XPath 3.0 fn:for-each($seq, $action) - applies a function to every item in a sequence.
      */
     private static class ForEachFunction implements Function {
         @Override
@@ -246,7 +246,7 @@ final class HigherOrderFunctions {
     }
 
     /**
-     * XPath 3.0 fn:filter($seq, $f) — returns items for which the function returns true.
+     * XPath 3.0 fn:filter($seq, $f) - returns items for which the function returns true.
      */
     private static class FilterFunction implements Function {
         @Override
@@ -291,7 +291,7 @@ final class HigherOrderFunctions {
     }
 
     /**
-     * XPath 3.0 fn:for-each-pair($seq1, $seq2, $f) — applies $f to corresponding pairs.
+     * XPath 3.0 fn:for-each-pair($seq1, $seq2, $f) - applies $f to corresponding pairs.
      */
     private static class ForEachPairFunction implements Function {
         @Override
@@ -344,7 +344,7 @@ final class HigherOrderFunctions {
     }
 
     /**
-     * XPath 3.1 fn:sort($input) or fn:sort($input, $collation, $key) — sorts a sequence.
+     * XPath 3.1 fn:sort($input) or fn:sort($input, $collation, $key) - sorts a sequence.
      * The 1-arg form sorts by string value; the 3-arg form uses a key function.
      */
     private static class SortFunction implements Function {

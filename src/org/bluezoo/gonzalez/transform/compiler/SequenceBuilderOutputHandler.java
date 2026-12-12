@@ -71,9 +71,18 @@ public class SequenceBuilderOutputHandler implements OutputHandler {
     // Pending base URI set by CopyNode for the next element
     private String pendingNodeBaseUri;
     
+    /**
+     * Creates a handler with an empty sequence and no context base URI.
+     */
     public SequenceBuilderOutputHandler() {
     }
     
+    /**
+     * Creates a handler with an empty sequence.
+     *
+     * @param contextBaseUri the base URI for resolving a relative xml:base on a
+     *                       detached node, or null
+     */
     public SequenceBuilderOutputHandler(String contextBaseUri) {
         this.contextBaseUri = contextBaseUri;
     }
@@ -82,6 +91,8 @@ public class SequenceBuilderOutputHandler implements OutputHandler {
      * Returns true if we are currently building element content.
      * When true, callers should use the normal output methods (characters,
      * atomicValue) rather than addItem, so values flow into the element.
+     *
+     * @return true if an element has been started and not yet ended
      */
     public boolean isInsideElement() {
         return elementDepth > 0;
@@ -90,6 +101,9 @@ public class SequenceBuilderOutputHandler implements OutputHandler {
     /**
      * Directly adds an XPathValue to the sequence.
      * Used by xsl:document to add document nodes directly.
+     *
+     * @param item the item to append
+     * @throws SAXException if a pending attribute node cannot be completed
      */
     public void addItem(XPathValue item) throws SAXException {
         flushPendingText();
@@ -99,6 +113,10 @@ public class SequenceBuilderOutputHandler implements OutputHandler {
     
     /**
      * Returns the constructed sequence.
+     *
+     * @return the single item if there is just one, otherwise a sequence of the
+     *         items, which is empty if there are none
+     * @throws SAXException if a pending attribute node cannot be completed
      */
     public XPathValue getSequence() throws SAXException {
         flushPendingText();
@@ -115,6 +133,8 @@ public class SequenceBuilderOutputHandler implements OutputHandler {
     /**
      * Marks a boundary between sequence items.
      * Call this after each instruction to prevent text nodes from merging.
+     *
+     * @throws SAXException if a pending attribute node cannot be completed
      */
     public void markItemBoundary() throws SAXException {
         flushPendingText();

@@ -52,6 +52,13 @@ public final class DynamicValueOfNode implements XSLTNode {
     private String lastXPathString;
     private XPathExpression lastCompiledExpr;
 
+    /**
+     * Creates a value-of whose select expression is computed at runtime.
+     *
+     * @param selectAvt the AVT yielding the XPath expression
+     * @param disableEscaping whether to write the value without escaping
+     * @param separator the string between items, or null for a single space
+     */
     public DynamicValueOfNode(AttributeValueTemplate selectAvt, 
                                boolean disableEscaping, String separator) {
         this.selectAvt = selectAvt;

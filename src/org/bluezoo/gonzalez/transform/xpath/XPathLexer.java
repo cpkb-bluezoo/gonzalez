@@ -368,11 +368,6 @@ public final class XPathLexer {
     }
 
     /**
-     * Peeks at the next token without advancing.
-     *
-     * @return the next token type
-     */
-    /**
      * Returns true if whitespace or comments were skipped before the current
      * token. Useful for distinguishing QNames ({@code prefix:local}) from
      * map entries ({@code key : value}) where whitespace separates the name
@@ -384,6 +379,11 @@ public final class XPathLexer {
         return whitespaceBeforeToken;
     }
 
+    /**
+     * Peeks at the next token without advancing.
+     *
+     * @return the next token type
+     */
     public XPathToken peek() {
         // Save state
         int savedPos = position;
@@ -655,7 +655,7 @@ public final class XPathLexer {
         
         String name = expression.substring(start, position);
         
-        // XPath 3.0: Q{uri}local — URIQualifiedName
+        // XPath 3.0: Q{uri}local - URIQualifiedName
         if ("Q".equals(name) && position < length && expression.charAt(position) == '{') {
             return scanURIQualifiedName();
         }

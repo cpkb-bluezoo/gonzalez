@@ -52,9 +52,13 @@ public interface XPathValue {
      * Enumeration of XPath value types.
      */
     enum Type {
+        /** A string. */
         STRING,
+        /** A number. */
         NUMBER,
+        /** A boolean. */
         BOOLEAN,
+        /** A node-set. */
         NODESET,
         /** XPath 2.0+ sequence type. */
         SEQUENCE,
@@ -78,10 +82,10 @@ public interface XPathValue {
      *
      * <p>Conversion rules:
      * <ul>
-     *   <li>string → unchanged</li>
-     *   <li>number → "NaN", "Infinity", "-Infinity", or decimal representation</li>
-     *   <li>boolean → "true" or "false"</li>
-     *   <li>node-set → string-value of first node in document order, or "" if empty</li>
+     *   <li>string \u2192 unchanged</li>
+     *   <li>number \u2192 "NaN", "Infinity", "-Infinity", or decimal representation</li>
+     *   <li>boolean \u2192 "true" or "false"</li>
+     *   <li>node-set \u2192 string-value of first node in document order, or "" if empty</li>
      * </ul>
      *
      * @return the string representation
@@ -93,10 +97,10 @@ public interface XPathValue {
      *
      * <p>Conversion rules:
      * <ul>
-     *   <li>number → unchanged</li>
-     *   <li>string → parsed as IEEE 754 number, or NaN if invalid</li>
-     *   <li>boolean → 1 if true, 0 if false</li>
-     *   <li>node-set → convert string-value to number</li>
+     *   <li>number \u2192 unchanged</li>
+     *   <li>string \u2192 parsed as IEEE 754 number, or NaN if invalid</li>
+     *   <li>boolean \u2192 1 if true, 0 if false</li>
+     *   <li>node-set \u2192 convert string-value to number</li>
      * </ul>
      *
      * @return the numeric representation
@@ -108,10 +112,10 @@ public interface XPathValue {
      *
      * <p>Conversion rules:
      * <ul>
-     *   <li>boolean → unchanged</li>
-     *   <li>number → false if NaN or zero, true otherwise</li>
-     *   <li>string → false if empty, true otherwise</li>
-     *   <li>node-set → false if empty, true otherwise</li>
+     *   <li>boolean \u2192 unchanged</li>
+     *   <li>number \u2192 false if NaN or zero, true otherwise</li>
+     *   <li>string \u2192 false if empty, true otherwise</li>
+     *   <li>node-set \u2192 false if empty, true otherwise</li>
      * </ul>
      *
      * @return the boolean representation

@@ -75,9 +75,20 @@ public final class CompiledStylesheet {
      * Represents a strip-space or preserve-space declaration with import precedence.
      */
     public static class SpaceDeclaration {
+        /**
+         * The name test: {@code *}, a local name (no namespace), {@code {uri}local},
+         * {@code {uri}*} or {@code {*}local}.
+         */
         public final String pattern;
+        /** Import precedence of the declaration; a higher value wins. */
         public final int importPrecedence;
         
+        /**
+         * Creates a declaration.
+         *
+         * @param pattern the name test, in the form described for {@link #pattern}
+         * @param importPrecedence the import precedence of the declaration
+         */
         public SpaceDeclaration(String pattern, int importPrecedence) {
             this.pattern = pattern;
             this.importPrecedence = importPrecedence;
@@ -87,6 +98,8 @@ public final class CompiledStylesheet {
          * Returns the priority/specificity of this pattern.
          * Specific patterns (e.g., "foo" or "{uri}foo") have priority 0.
          * Wildcard patterns (e.g., "*" or "{uri}*") have priority -0.5.
+         *
+         * @return -0.5 for {@code *} and {@code {uri}*}, otherwise 0.0
          */
         public double getPriority() {
             if ("*".equals(pattern)) {
@@ -124,7 +137,7 @@ public final class CompiledStylesheet {
     private String globalContextItemType;  // as attribute
     private String globalContextItemUse;   // use attribute ("required", "optional", "absent")
     
-    private boolean assertionsEnabled = true;  // §19.2: implementation-defined
+    private boolean assertionsEnabled = true;  // \u00A719.2: implementation-defined
     
     // XSLT 3.0 package information
     private final String packageName;  // package name URI
@@ -140,30 +153,71 @@ public final class CompiledStylesheet {
      * Stores decimal format configuration for format-number().
      */
     public static class DecimalFormatInfo {
+        /** The format name, or null for the default decimal format. */
         public final String name;
+        /** Decimal separator, or the default '.' if the symbol is outside the BMP. */
         public final char decimalSeparator;
+        /** Grouping separator, or the default ',' if the symbol is outside the BMP. */
         public final char groupingSeparator;
+        /** String used to represent infinity. */
         public final String infinity;
+        /** Minus sign, or the default '-' if the symbol is outside the BMP. */
         public final char minusSign;
+        /** String used to represent NaN. */
         public final String nan;
+        /** Percent sign, or the default '%' if the symbol is outside the BMP. */
         public final char percent;
+        /** Per-mille sign, or the default U+2030 if the symbol is outside the BMP. */
         public final char perMille;
+        /** Zero digit, or the default '0' if the symbol is outside the BMP. */
         public final char zeroDigit;
+        /**
+         * Optional digit placeholder, or the default '#' if the symbol is outside the BMP.
+         */
         public final char digit;
+        /**
+         * Separator between sub-pictures, or the default ';' if the symbol is outside the BMP.
+         */
         public final char patternSeparator;
+        /** Exponent separator, or the default 'e' if the symbol is outside the BMP. */
         public final char exponentSeparator;
         
         // Code point values (support non-BMP characters)
+        /** Code point of the decimal separator. */
         public final int decimalSeparatorCp;
+        /** Code point of the grouping separator. */
         public final int groupingSeparatorCp;
+        /** Code point of the minus sign. */
         public final int minusSignCp;
+        /** Code point of the percent sign. */
         public final int percentCp;
+        /** Code point of the per-mille sign. */
         public final int perMilleCp;
+        /** Code point of the zero digit. */
         public final int zeroDigitCp;
+        /** Code point of the optional digit placeholder. */
         public final int digitCp;
+        /** Code point of the sub-picture separator. */
         public final int patternSeparatorCp;
+        /** Code point of the exponent separator. */
         public final int exponentSeparatorCp;
         
+        /**
+         * Creates a decimal format with the default exponent separator. Only the
+         * first code point of each single-character symbol is used.
+         *
+         * @param name the format name, or null for the default format
+         * @param decimalSeparator the decimal separator, or null for '.'
+         * @param groupingSeparator the grouping separator, or null for ','
+         * @param infinity the infinity string, or null for "Infinity"
+         * @param minusSign the minus sign, or null for '-'
+         * @param nan the NaN string, or null for "NaN"
+         * @param percent the percent sign, or null for '%'
+         * @param perMille the per-mille sign, or null for U+2030
+         * @param zeroDigit the zero digit, or null for '0'
+         * @param digit the digit placeholder, or null for '#'
+         * @param patternSeparator the sub-picture separator, or null for ';'
+         */
         public DecimalFormatInfo(String name, String decimalSeparator, String groupingSeparator,
                 String infinity, String minusSign, String nan, String percent,
                 String perMille, String zeroDigit, String digit, String patternSeparator) {
@@ -171,6 +225,23 @@ public final class CompiledStylesheet {
                 percent, perMille, zeroDigit, digit, patternSeparator, null);
         }
         
+        /**
+         * Creates a decimal format. Only the first code point of each
+         * single-character symbol is used.
+         *
+         * @param name the format name, or null for the default format
+         * @param decimalSeparator the decimal separator, or null for '.'
+         * @param groupingSeparator the grouping separator, or null for ','
+         * @param infinity the infinity string, or null for "Infinity"
+         * @param minusSign the minus sign, or null for '-'
+         * @param nan the NaN string, or null for "NaN"
+         * @param percent the percent sign, or null for '%'
+         * @param perMille the per-mille sign, or null for U+2030
+         * @param zeroDigit the zero digit, or null for '0'
+         * @param digit the digit placeholder, or null for '#'
+         * @param patternSeparator the sub-picture separator, or null for ';'
+         * @param exponentSeparator the exponent separator, or null for 'e'
+         */
         public DecimalFormatInfo(String name, String decimalSeparator, String groupingSeparator,
                 String infinity, String minusSign, String nan, String percent,
                 String perMille, String zeroDigit, String digit, String patternSeparator,
@@ -201,6 +272,8 @@ public final class CompiledStylesheet {
         
         /**
          * Returns true if any symbol is a non-BMP (supplementary) code point.
+         *
+         * @return true if at least one symbol lies outside the BMP
          */
         public boolean hasNonBmpSymbols() {
             return Character.isSupplementaryCodePoint(decimalSeparatorCp)
@@ -284,8 +357,23 @@ public final class CompiledStylesheet {
             useCharacterMaps.add(mapName);
         }
         
+        /**
+         * Returns the name of the character map.
+         *
+         * @return the name
+         */
         public String getName() { return name; }
+        /**
+         * Returns the mappings declared directly in this map.
+         *
+         * @return an unmodifiable map of code point to replacement string
+         */
         public Map<Integer, String> getMappings() { return Collections.unmodifiableMap(mappings); }
+        /**
+         * Returns the names of the other character maps this one includes.
+         *
+         * @return an unmodifiable list of names
+         */
         public List<String> getUseCharacterMaps() { return Collections.unmodifiableList(useCharacterMaps); }
         
         /**
@@ -372,6 +460,13 @@ public final class CompiledStylesheet {
     public static class Builder {
 
         private AccessPolicy accessPolicy = AccessPolicy.NONE;
+
+        /**
+         * Creates an empty builder. The stylesheet it builds may reach nothing
+         * outside itself unless {@link #setAccessPolicy} is called.
+         */
+        public Builder() {
+        }
 
         /**
          * Sets what the stylesheet may reach outside itself.
@@ -483,6 +578,11 @@ public final class CompiledStylesheet {
             return this;
         }
 
+        /**
+         * Returns the default collation set so far.
+         *
+         * @return the collation URI, or null if none has been set
+         */
         public String getDefaultCollation() {
             return defaultCollation;
         }
@@ -614,6 +714,8 @@ public final class CompiledStylesheet {
          *
          * @param variable the global variable
          * @return this builder
+         * @throws javax.xml.transform.TransformerConfigurationException XTSE0630 if a
+         *         variable or parameter of the same name has the same import precedence
          */
         public Builder addGlobalVariable(GlobalVariable variable) throws javax.xml.transform.TransformerConfigurationException {
             // Check for existing variable with same name
@@ -664,6 +766,9 @@ public final class CompiledStylesheet {
 
         /**
          * Returns an attribute set by name, or null if not found.
+         *
+         * @param name the attribute set name
+         * @return the merged attribute set, or null if not found
          */
         public AttributeSet getAttributeSet(String name) {
             return attributeSets.get(name);
@@ -700,6 +805,12 @@ public final class CompiledStylesheet {
          * <p>A conflict occurs when two declarations at the same import precedence
          * specify different values for the same attribute. A higher-precedence
          * declaration silently overrides any lower-precedence value.
+         *
+         * @param outputName the output definition name, or null for the unnamed one
+         * @param attrName the serialisation attribute name
+         * @param attrValue the value specified for it
+         * @throws SAXException XTSE1560 if a declaration at the same import precedence
+         *         gave a different value
          */
         public void mergeOutputAttribute(String outputName, String attrName, String attrValue)
                 throws SAXException {
@@ -735,6 +846,8 @@ public final class CompiledStylesheet {
 
         /**
          * Registers a named output definition, creating an empty entry if needed.
+         *
+         * @param name the output definition name, or null for the unnamed one
          */
         public void registerOutputDefinition(String name) {
             String key = name != null ? name : "";
@@ -759,6 +872,8 @@ public final class CompiledStylesheet {
          *
          * @param key the key definition
          * @return this builder
+         * @throws SAXException XTSE1222 or XTSE1220 if the {@code composite} attribute
+         *         or the collation differs from that of an earlier key of the same name
          */
         public Builder addKeyDefinition(KeyDefinition key) throws SAXException {
             String expandedName = key.getExpandedName();
@@ -818,15 +933,35 @@ public final class CompiledStylesheet {
             return this;
         }
 
+        /**
+         * Returns the alias declared so far for a stylesheet namespace.
+         *
+         * @param stylesheetUri the namespace URI in the stylesheet
+         * @return the alias, or null if none is declared
+         */
         public NamespaceAlias getNamespaceAlias(String stylesheetUri) {
             return namespaceAliases.get(stylesheetUri);
         }
 
+        /**
+         * Adds an xsl:strip-space name test at the current import precedence.
+         *
+         * @param element the name test, in the form described for
+         *         {@link SpaceDeclaration#pattern}
+         * @return this builder
+         */
         public Builder addStripSpaceElement(String element) {
             stripSpaceDeclarations.add(new SpaceDeclaration(element, currentImportPrecedence));
             return this;
         }
 
+        /**
+         * Adds an xsl:preserve-space name test at the current import precedence.
+         *
+         * @param element the name test, in the form described for
+         *         {@link SpaceDeclaration#pattern}
+         * @return this builder
+         */
         public Builder addPreserveSpaceElement(String element) {
             preserveSpaceDeclarations.add(new SpaceDeclaration(element, currentImportPrecedence));
             return this;
@@ -835,6 +970,9 @@ public final class CompiledStylesheet {
         /**
          * Sets the current import precedence level for subsequent declarations.
          * Higher values indicate higher precedence (main stylesheet over imported).
+         *
+         * @param precedence the import precedence level
+         * @return this builder
          */
         public Builder setImportPrecedence(int precedence) {
             this.currentImportPrecedence = precedence;
@@ -843,6 +981,8 @@ public final class CompiledStylesheet {
         
         /**
          * Gets the current import precedence level.
+         *
+         * @return the current import precedence level
          */
         public int getImportPrecedence() {
             return currentImportPrecedence;
@@ -878,6 +1018,8 @@ public final class CompiledStylesheet {
          *
          * @param function the user-defined function
          * @return this builder
+         * @throws javax.xml.transform.TransformerConfigurationException XTSE0770 if a
+         *         function with the same name and arity has the same import precedence
          */
         public Builder addUserFunction(UserFunction function)
                 throws javax.xml.transform.TransformerConfigurationException {
@@ -897,6 +1039,10 @@ public final class CompiledStylesheet {
         /**
          * Checks if a user function with the given namespace URI and local
          * name has been registered (any arity).
+         *
+         * @param nsUri the function namespace URI
+         * @param localName the function local name
+         * @return true if a function of that name is registered
          */
         public boolean hasUserFunction(String nsUri, String localName) {
             String prefix = nsUri + "#" + localName + "#";
@@ -910,6 +1056,8 @@ public final class CompiledStylesheet {
 
         /**
          * Returns the registered user functions map.
+         *
+         * @return the builder's own map, keyed by namespace#localName#arity
          */
         public Map<String, UserFunction> getUserFunctions() {
             return userFunctions;
@@ -944,6 +1092,8 @@ public final class CompiledStylesheet {
          * @param digit the digit placeholder string
          * @param patternSeparator the pattern separator string
          * @return this builder
+         * @throws SAXException not thrown at present; conflicting values and duplicate
+         *         symbols are reported by {@link #build(boolean)}
          */
         public Builder addDecimalFormat(String name, String decimalSeparator, String groupingSeparator,
                 String infinity, String minusSign, String nan, String percent,
@@ -954,6 +1104,27 @@ public final class CompiledStylesheet {
                 patternSeparator, null);
         }
         
+        /**
+         * Adds a decimal format definition, including an exponent separator. A null
+         * argument keeps the value of an earlier declaration of the same format, if
+         * there is one.
+         *
+         * @param name the format name, or null for the default format
+         * @param decimalSeparator the decimal separator string
+         * @param groupingSeparator the grouping separator string
+         * @param infinity the infinity string
+         * @param minusSign the minus sign string
+         * @param nan the NaN string
+         * @param percent the percent string
+         * @param perMille the per-mille string
+         * @param zeroDigit the zero digit string
+         * @param digit the digit placeholder string
+         * @param patternSeparator the pattern separator string
+         * @param exponentSeparator the exponent separator string
+         * @return this builder
+         * @throws SAXException not thrown at present; conflicting values and duplicate
+         *         symbols are reported by {@link #build(boolean)}
+         */
         public Builder addDecimalFormat(String name, String decimalSeparator, String groupingSeparator,
                 String infinity, String minusSign, String nan, String percent,
                 String perMille, String zeroDigit, String digit, String patternSeparator,
@@ -1053,6 +1224,8 @@ public final class CompiledStylesheet {
          *
          * @param characterMap the character map
          * @return this builder
+         * @throws SAXException XTSE1580 if a map of the same name has already been added
+         *         at the current import precedence
          */
         public Builder addCharacterMap(CharacterMap characterMap) throws SAXException {
             String key = characterMap.getName() != null ? characterMap.getName() : "";
@@ -1139,6 +1312,9 @@ public final class CompiledStylesheet {
         /**
          * XTSE3350: checks for unresolved duplicate accumulator names.
          * Call after all imports/includes have been processed.
+         *
+         * @throws SAXException XTSE3350 if two accumulators of the same name remain at
+         *         the same import precedence
          */
         public void validateAccumulatorNames() throws SAXException {
             if (!ambiguousAccumulators.isEmpty()) {
@@ -1147,10 +1323,21 @@ public final class CompiledStylesheet {
             }
         }
 
+        /**
+         * Returns an accumulator added so far.
+         *
+         * @param name the name, as given by {@link AccumulatorDefinition#getName()}
+         * @return the accumulator, or null if not found
+         */
         public AccumulatorDefinition getAccumulator(String name) {
             return accumulators.get(name);
         }
 
+        /**
+         * Returns the names of the accumulators added so far.
+         *
+         * @return a live view of the names
+         */
         public java.util.Set<String> getAccumulatorNames() {
             return accumulators.keySet();
         }
@@ -1234,6 +1421,10 @@ public final class CompiledStylesheet {
         /**
          * Records a deferred per-attribute mode conflict (XTSE0545).
          * The conflict may be resolved later by a higher-precedence override.
+         *
+         * @param modeKey the mode name, or "#default" for the default mode
+         * @param attrName the xsl:mode attribute in conflict
+         * @param message the error message to report if the conflict is not resolved
          */
         public void recordModeConflict(String modeKey, String attrName,
                                         String message) {
@@ -2205,13 +2396,17 @@ public final class CompiledStylesheet {
 
     /**
      * Returns whether xsl:assert instructions are enabled.
+     *
+     * @return true if xsl:assert instructions are evaluated
      */
     public boolean isAssertionsEnabled() {
         return assertionsEnabled;
     }
 
     /**
-     * Sets whether xsl:assert instructions are enabled (§19.2).
+     * Sets whether xsl:assert instructions are enabled (&sect;19.2).
+     *
+     * @param enabled true to evaluate xsl:assert instructions
      */
     public void setAssertionsEnabled(boolean enabled) {
         this.assertionsEnabled = enabled;
@@ -2255,6 +2450,8 @@ public final class CompiledStylesheet {
 
     /**
      * Sets the package resolver for fn:transform() access.
+     *
+     * @param resolver the package resolver, or null
      */
     public void setPackageResolver(PackageResolver resolver) {
         this.packageResolver = resolver;
@@ -2262,6 +2459,8 @@ public final class CompiledStylesheet {
 
     /**
      * Returns the package resolver.
+     *
+     * @return the package resolver, or null if none has been set
      */
     public PackageResolver getPackageResolver() {
         return packageResolver;
@@ -2625,7 +2824,7 @@ public final class CompiledStylesheet {
     }
 
     /**
-     * Downgrades a mode to non-streamable for streaming fallback (§19.10).
+     * Downgrades a mode to non-streamable for streaming fallback (\u00A719.10).
      * Called when a streamable mode contains non-streamable templates.
      *
      * @param key the mode key ("#default" for the default mode)
@@ -2639,6 +2838,8 @@ public final class CompiledStylesheet {
 
     /**
      * Returns deferred per-attribute mode conflicts (XTSE0545) from this stylesheet.
+     *
+     * @return map of mode name to conflicting attribute name to error message
      */
     public Map<String, Map<String, String>> getModeConflicts() {
         return modeConflicts;

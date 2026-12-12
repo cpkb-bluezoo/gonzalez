@@ -79,11 +79,28 @@ public final class EvaluateNode implements XSLTNode, ExpressionHolder {
         private final XSLTNode content;
         private final String asType;
 
+        /**
+         * Creates a with-param without a declared type.
+         *
+         * @param namespaceURI the parameter namespace URI
+         * @param localName the parameter local name
+         * @param select the select expression, or null to use the content
+         * @param content the sequence constructor, or null
+         */
         public WithParamNode(String namespaceURI, String localName, 
                             XPathExpression select, XSLTNode content) {
             this(namespaceURI, localName, select, content, null);
         }
 
+        /**
+         * Creates a with-param.
+         *
+         * @param namespaceURI the parameter namespace URI
+         * @param localName the parameter local name
+         * @param select the select expression, or null to use the content
+         * @param content the sequence constructor, or null
+         * @param asType the declared type from the {@code as} attribute, or null
+         */
         public WithParamNode(String namespaceURI, String localName, 
                             XPathExpression select, XSLTNode content,
                             String asType) {
@@ -94,10 +111,35 @@ public final class EvaluateNode implements XSLTNode, ExpressionHolder {
             this.asType = asType;
         }
 
+        /**
+         * Returns the parameter namespace URI.
+         *
+         * @return the namespace URI
+         */
         public String getNamespaceURI() { return namespaceURI; }
+        /**
+         * Returns the parameter local name.
+         *
+         * @return the local name
+         */
         public String getLocalName() { return localName; }
+        /**
+         * Returns the select expression.
+         *
+         * @return the expression, or null
+         */
         public XPathExpression getSelect() { return select; }
+        /**
+         * Returns the sequence constructor.
+         *
+         * @return the content, or null
+         */
         public XSLTNode getContent() { return content; }
+        /**
+         * Returns the declared type.
+         *
+         * @return the value of the {@code as} attribute, or null
+         */
         public String getAsType() { return asType; }
     }
 

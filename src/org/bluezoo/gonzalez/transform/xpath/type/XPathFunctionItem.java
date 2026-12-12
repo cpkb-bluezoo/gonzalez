@@ -116,6 +116,8 @@ public final class XPathFunctionItem implements XPathValue {
 
     /**
      * Returns the declared parameter types, or null if unknown.
+     *
+     * @return the parameter types, or null if unknown
      */
     public SequenceType[] getParameterTypes() {
         return parameterTypes;
@@ -123,6 +125,8 @@ public final class XPathFunctionItem implements XPathValue {
 
     /**
      * Returns the declared return type, or null if unknown.
+     *
+     * @return the return type, or null if unknown
      */
     public SequenceType getReturnType() {
         return returnType;
@@ -130,6 +134,9 @@ public final class XPathFunctionItem implements XPathValue {
 
     /**
      * Sets the declared parameter types and return type for type checking.
+     *
+     * @param parameterTypes the declared parameter types, or null if unknown
+     * @param returnType the declared return type, or null if unknown
      */
     public void setSignature(SequenceType[] parameterTypes, SequenceType returnType) {
         this.parameterTypes = parameterTypes;
@@ -140,6 +147,8 @@ public final class XPathFunctionItem implements XPathValue {
      * Binds a user function for cross-stylesheet invocation.
      * When set, the function item can be invoked without requiring
      * the calling context to have this function in its library.
+     *
+     * @param uf the user function to invoke, or null to use the library
      */
     public void setBoundUserFunction(UserFunction uf) {
         this.boundUserFunction = uf;
@@ -163,12 +172,12 @@ public final class XPathFunctionItem implements XPathValue {
             throw new XPathException("XTDE1360",
                 "Dynamic call to current() is not allowed");
         }
-        // XTDE1061: dynamic call to current-group() is a dynamic error (§5.3)
+        // XTDE1061: dynamic call to current-group() is a dynamic error (\u00A75.3)
         if ("current-group".equals(name) && arity == 0) {
             throw new XPathException("XTDE1061",
                 "Dynamic call to current-group() is not allowed");
         }
-        // XTDE1071: dynamic call to current-grouping-key() is a dynamic error (§5.3)
+        // XTDE1071: dynamic call to current-grouping-key() is a dynamic error (\u00A75.3)
         if ("current-grouping-key".equals(name) && arity == 0) {
             throw new XPathException("XTDE1071",
                 "Dynamic call to current-grouping-key() is not allowed");

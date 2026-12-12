@@ -39,11 +39,27 @@ import org.bluezoo.gonzalez.transform.xpath.XPathExpression;
 public class WhenNode extends XSLTInstruction implements ExpressionHolder {
     private final XPathExpression testExpr;
     private final SequenceNode content;
+    /**
+     * Creates a when branch.
+     *
+     * @param testExpr the test expression
+     * @param content the content of the branch
+     */
     public WhenNode(XPathExpression testExpr, SequenceNode content) {
         this.testExpr = testExpr;
         this.content = content;
     }
+    /**
+     * Returns the test expression.
+     *
+     * @return the expression
+     */
     public XPathExpression getTestExpr() { return testExpr; }
+    /**
+     * Returns the content of the branch.
+     *
+     * @return the content
+     */
     public SequenceNode getContent() { return content; }
     @Override public String getInstructionName() { return "when"; }
 

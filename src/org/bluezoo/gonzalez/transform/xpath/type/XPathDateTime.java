@@ -52,16 +52,49 @@ public final class XPathDateTime implements XPathValue, Comparable<XPathDateTime
 
     /** The type of date/time value. */
     public enum DateTimeType {
+        /**
+         * xs:dateTime.
+         */
         DATE_TIME,
+        /**
+         * xs:date.
+         */
         DATE,
+        /**
+         * xs:time.
+         */
         TIME,
+        /**
+         * xs:duration.
+         */
         DURATION,
+        /**
+         * xs:yearMonthDuration.
+         */
         YEAR_MONTH_DURATION,
+        /**
+         * xs:dayTimeDuration.
+         */
         DAY_TIME_DURATION,
+        /**
+         * xs:gYearMonth.
+         */
         G_YEAR_MONTH,
+        /**
+         * xs:gYear.
+         */
         G_YEAR,
+        /**
+         * xs:gMonthDay.
+         */
         G_MONTH_DAY,
+        /**
+         * xs:gDay.
+         */
         G_DAY,
+        /**
+         * xs:gMonth.
+         */
         G_MONTH
     }
 
@@ -584,6 +617,10 @@ public final class XPathDateTime implements XPathValue, Comparable<XPathDateTime
     
     /**
      * Casts a date to dateTime by adding T00:00:00, preserving timezone.
+     *
+     * @param src the xs:date value to cast
+     * @return the dateTime at midnight on that date
+     * @throws XPathException declared, but not thrown by this implementation
      */
     public static XPathDateTime castDateToDateTime(XPathDateTime src) throws XPathException {
         return new XPathDateTime(DateTimeType.DATE_TIME, src.year, src.month, src.day,
@@ -594,6 +631,10 @@ public final class XPathDateTime implements XPathValue, Comparable<XPathDateTime
     
     /**
      * Casts a dateTime to date, preserving timezone.
+     *
+     * @param src the xs:dateTime value to cast
+     * @return the date part
+     * @throws XPathException declared, but not thrown by this implementation
      */
     public static XPathDateTime castDateTimeToDate(XPathDateTime src) throws XPathException {
         return new XPathDateTime(DateTimeType.DATE, src.year, src.month, src.day,
@@ -604,6 +645,10 @@ public final class XPathDateTime implements XPathValue, Comparable<XPathDateTime
     
     /**
      * Casts a dateTime to time, preserving timezone.
+     *
+     * @param src the xs:dateTime value to cast
+     * @return the time part
+     * @throws XPathException declared, but not thrown by this implementation
      */
     public static XPathDateTime castDateTimeToTime(XPathDateTime src) throws XPathException {
         return new XPathDateTime(DateTimeType.TIME, null, null, null,
@@ -614,6 +659,12 @@ public final class XPathDateTime implements XPathValue, Comparable<XPathDateTime
     
     /**
      * Casts a date or dateTime to a g* type, extracting relevant components.
+     *
+     * @param src the xs:date or xs:dateTime value to cast
+     * @param targetType the local name of the target type: gYear, gYearMonth, gMonth,
+     *         gMonthDay or gDay
+     * @return the value of the target type
+     * @throws XPathException if the target type is not one of those names
      */
     public static XPathDateTime castToGType(XPathDateTime src, String targetType) throws XPathException {
         ZoneOffset tz = src.timezone;
@@ -650,6 +701,10 @@ public final class XPathDateTime implements XPathValue, Comparable<XPathDateTime
     
     /**
      * Casts a duration value to xs:duration, preserving all components.
+     *
+     * @param src the duration value to cast
+     * @return the xs:duration value
+     * @throws XPathException declared, but not thrown by this implementation
      */
     public static XPathDateTime castToDuration(XPathDateTime src) throws XPathException {
         Integer y = src.durationYears;
@@ -669,6 +724,10 @@ public final class XPathDateTime implements XPathValue, Comparable<XPathDateTime
     /**
      * Casts a duration value to xs:yearMonthDuration, keeping only the
      * year and month components.
+     *
+     * @param src the duration value to cast
+     * @return the xs:yearMonthDuration value
+     * @throws XPathException declared, but not thrown by this implementation
      */
     public static XPathDateTime castToYearMonthDuration(XPathDateTime src) throws XPathException {
         Integer y = src.durationYears != null ? src.durationYears : 0;
@@ -682,6 +741,10 @@ public final class XPathDateTime implements XPathValue, Comparable<XPathDateTime
     /**
      * Casts a duration value to xs:dayTimeDuration, keeping only the
      * day, hour, minute, and second components.
+     *
+     * @param src the duration value to cast
+     * @return the xs:dayTimeDuration value
+     * @throws XPathException declared, but not thrown by this implementation
      */
     public static XPathDateTime castToDayTimeDuration(XPathDateTime src) throws XPathException {
         int d = src.durationDays != null ? src.durationDays : 0;

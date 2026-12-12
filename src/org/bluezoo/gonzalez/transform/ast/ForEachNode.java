@@ -58,12 +58,24 @@ public class ForEachNode extends XSLTInstruction implements ExpressionHolder {
     private final SequenceNode body;
     /** Lazily: whether body declares xsl:variable / xsl:param. */
     private Boolean bodyDeclaresLocalVariables;
+    /**
+     * Creates an xsl:for-each instruction.
+     *
+     * @param selectExpr the items to iterate over
+     * @param sorts the sort specifications, in order of precedence (may be null or empty)
+     * @param body the sequence constructor executed for each item
+     */
     public ForEachNode(XPathExpression selectExpr, List<SortSpec> sorts, SequenceNode body) {
         this.selectExpr = selectExpr;
         this.sorts = sorts;
         this.body = body;
     }
     @Override public String getInstructionName() { return "for-each"; }
+    /**
+     * Returns the sequence constructor executed for each item.
+     *
+     * @return the body
+     */
     public SequenceNode getBody() { return body; }
 
     private boolean bodyNeedsLocalScope() {
@@ -238,8 +250,14 @@ public class ForEachNode extends XSLTInstruction implements ExpressionHolder {
     }
     
     /**
-     * Sorts a list of nodes according to the sort specifications.
+     * Sorts a list of nodes in place according to the sort specifications.
      * Made static so it can be shared with ApplyTemplatesNode.
+     *
+     * @param nodes the nodes to sort, reordered by this method
+     * @param sorts the sort specifications, in order of precedence
+     * @param context the context in which sort attributes and keys are evaluated
+     * @throws XPathException if a lang tag or collation is invalid, or a sort key
+     *         cannot be evaluated or is not allowed
      */
     public static void sortNodesStatic(List<XPathNode> nodes, List<SortSpec> sorts, 
                            TransformContext context) throws XPathException {

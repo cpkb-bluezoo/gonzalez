@@ -230,11 +230,19 @@ public final class SAXEventBuffer implements ContentHandler, LexicalHandler {
      * Extended ContentHandler that can receive typed XPath values.
      */
     public interface XPathValueHandler extends ContentHandler {
+        /**
+         * Receives a typed value at its place among the replayed events.
+         *
+         * @param value the value
+         * @throws SAXException if the handler cannot process the value
+         */
         void xpathValue(XPathValue value) throws SAXException;
     }
 
     /**
      * Stores a typed XPath value event (for non-SAX-serializable items like maps).
+     *
+     * @param value the value; ignored if null or if recording has stopped
      */
     public void xpathValue(XPathValue value) {
         if (recording && value != null) {

@@ -255,7 +255,7 @@ public class StylesheetCompiler extends DefaultHandler
     // Static type checking strictness (default: pessimistic)
     private boolean strictTypeChecking = true;
 
-    // Streaming fallback (§19.10): fall back to non-streaming instead of
+    // Streaming fallback (\u00A719.10): fall back to non-streaming instead of
     // raising XTSE3430 for non-streamable content in streamable modes.
     boolean streamingFallback = false;
 
@@ -519,7 +519,7 @@ public class StylesheetCompiler extends DefaultHandler
                     .createFor(stylesheet));
 
         // XTSE3430: Validate that templates in streamable modes are streamable.
-        // With streaming fallback (§19.10), failing modes are downgraded to
+        // With streaming fallback (\u00A719.10), failing modes are downgraded to
         // non-streamable instead of raising errors.
         try {
             List<String> fallbackModes =
@@ -639,6 +639,8 @@ public class StylesheetCompiler extends DefaultHandler
      * Sets the maximum XSLT version this processor should advertise.
      * Instructions introduced after this version (e.g. xsl:try at 3.0) are
      * treated as unknown, so xsl:fallback children execute instead.
+     *
+     * @param version the highest XSLT version to support
      */
     public void setMaxProcessorVersion(double version) {
         this.maxProcessorVersion = version;
@@ -654,7 +656,7 @@ public class StylesheetCompiler extends DefaultHandler
     }
 
     /**
-     * Enables streaming fallback mode (XSLT 3.0 §19.10).
+     * Enables streaming fallback mode (XSLT 3.0 \u00A719.10).
      * When enabled, non-streamable content in streamable modes is
      * downgraded to non-streaming instead of raising XTSE3430.
      *
@@ -931,7 +933,7 @@ public class StylesheetCompiler extends DefaultHandler
         // Check for use-when attribute (XSLT 2.0 conditional compilation)
         // - On XSLT elements: use-when is a no-namespace attribute
         // - On literal result elements: xsl:use-when must be in the XSLT namespace
-        // - Per XSLT 3.0 §3.8: use-when has no effect on xsl:stylesheet/xsl:transform
+        // - Per XSLT 3.0 \u00A73.8: use-when has no effect on xsl:stylesheet/xsl:transform
         // A no-namespace use-when on an LRE is just a literal attribute, not xsl:use-when
         boolean isXsltElement = XSLT_NS.equals(uri);
         boolean isRootStylesheetElement = isPrincipalStylesheet && isXsltElement
@@ -981,7 +983,7 @@ public class StylesheetCompiler extends DefaultHandler
                 try {
                     include = evaluateUseWhen(useWhen);
                 } catch (SAXException e) {
-                    // Per XSLT 3.0 §3.8: in forwards-compatible mode, errors
+                    // Per XSLT 3.0 \u00A73.8: in forwards-compatible mode, errors
                     // in use-when on unknown XSLT elements are tolerable since
                     // the element will be ignored anyway
                     if (!(isXsltElement && forwardCompatible)) {
@@ -1153,7 +1155,7 @@ public class StylesheetCompiler extends DefaultHandler
                 }
             }
                 } else if (!CompilerUtils.isElementWithOwnVersionAttr(localName)) {
-            // XSLT instruction with version as standard attribute — enables per-element FC mode
+            // XSLT instruction with version as standard attribute - enables per-element FC mode
             String versionAttr = atts.getValue("version");
             if (versionAttr != null) {
                 try {
@@ -1927,7 +1929,7 @@ public class StylesheetCompiler extends DefaultHandler
                 if (stylesheetVersion < 3.0) {
                     throw new SAXException("xsl:expose is only allowed in XSLT 3.0 or later");
                 }
-                // Per XSLT 3.0 §3.8: ignore xsl:expose with a higher version
+                // Per XSLT 3.0 \u00A73.8: ignore xsl:expose with a higher version
                 // attribute (forwards compatibility) to avoid XTSE3010 for
                 // visibility rules that may differ in future versions
                 if (isElementForwardCompatible(ctx)) {
@@ -3683,6 +3685,11 @@ public class StylesheetCompiler extends DefaultHandler
     
     /**
      * Finds an existing prefix for a namespace or generates a new one.
+     *
+     * @param namespace the namespace URI, not null
+     * @param bindings map of prefix to namespace URI; not modified
+     * @return a non-empty prefix already bound to the namespace, or else an unused
+     *         one of the form {@code ns0}, {@code ns1}, ...
      */
     public static String findOrGeneratePrefix(String namespace, Map<String, String> bindings) {
         return PatternValidator.findOrGeneratePrefix(namespace, bindings);

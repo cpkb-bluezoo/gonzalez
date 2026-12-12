@@ -240,6 +240,9 @@ public class XSDComplexType extends XSDType {
      * 
      * <p>Attributes from base types are collected first, then overlaid with
      * attributes from this type (allowing derived types to override).
+     *
+     * @return an unmodifiable map from attribute name to declaration, empty if
+     *         there are none
      */
     public Map<String, XSDAttribute> getAttributes() {
         // If no base type, just return local attributes

@@ -78,7 +78,7 @@ final class CurrentContextFunctions {
      * Returns the XSLT current node being processed. Unlike the context node,
      * the current node remains constant during predicate evaluation.
      *
-     * <p>Signature: current() → node-set
+     * <p>Signature: current() \u2192 node-set
      *
      * @see <a href="https://www.w3.org/TR/xslt/#function-current">XSLT 1.0 current()</a>
      */

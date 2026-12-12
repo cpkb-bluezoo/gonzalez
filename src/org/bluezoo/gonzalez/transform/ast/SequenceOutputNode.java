@@ -50,6 +50,11 @@ import org.bluezoo.gonzalez.transform.xpath.type.XPathValue;
  */
 public class SequenceOutputNode extends XSLTInstruction implements ExpressionHolder {
     private final XPathExpression selectExpr;
+    /**
+     * Creates a sequence instruction.
+     *
+     * @param selectExpr the expression giving the items to output
+     */
     public SequenceOutputNode(XPathExpression selectExpr) { this.selectExpr = selectExpr; }
     @Override public String getInstructionName() { return "sequence"; }
 

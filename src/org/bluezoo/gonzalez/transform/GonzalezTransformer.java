@@ -126,10 +126,10 @@ public class GonzalezTransformer extends Transformer {
     /** XPath expression to select the initial context node from the source. */
     private String initialContextSelect;
 
-    /** Registered fn:collection() mappings (URI → list of nodes). */
+    /** Registered fn:collection() mappings (URI \u2192 list of nodes). */
     private Map<String, List<XPathNode>> collections;
 
-    /** Registered fn:uri-collection() mappings (URI → list of URI strings). */
+    /** Registered fn:uri-collection() mappings (URI \u2192 list of URI strings). */
     private Map<String, List<String>> collectionUris;
 
     /** Resource URIs declared available by the test environment. */
@@ -840,7 +840,9 @@ public class GonzalezTransformer extends Transformer {
     }
 
     /**
-     * Enables or disables xsl:assert evaluation (§19.2).
+     * Enables or disables xsl:assert evaluation (&sect;19.2).
+     *
+     * @param enabled true to evaluate xsl:assert instructions
      */
     public void setAssertionsEnabled(boolean enabled) {
         this.stylesheet.setAssertionsEnabled(enabled);
@@ -880,9 +882,29 @@ public class GonzalezTransformer extends Transformer {
             this.tunnel = tunnel;
         }
 
+        /**
+         * Returns the parameter namespace URI.
+         *
+         * @return the namespace URI, or null
+         */
         public String getNsUri() { return nsUri; }
+        /**
+         * Returns the parameter local name.
+         *
+         * @return the local name
+         */
         public String getLocalName() { return localName; }
+        /**
+         * Returns the expression giving the value.
+         *
+         * @return the XPath expression as a string
+         */
         public String getSelectExpr() { return selectExpr; }
+        /**
+         * Tells whether this is a tunnel parameter.
+         *
+         * @return true for a tunnel parameter
+         */
         public boolean isTunnel() { return tunnel; }
     }
 

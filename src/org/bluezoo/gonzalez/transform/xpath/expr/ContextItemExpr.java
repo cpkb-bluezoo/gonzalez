@@ -42,6 +42,12 @@ public final class ContextItemExpr implements Expr {
 
     private StaticTypeContext typeContext;
 
+    /**
+     * Creates a context item expression.
+     */
+    public ContextItemExpr() {
+    }
+
     @Override
     public void bindStaticTypes(StaticTypeContext context) {
         this.typeContext = context;

@@ -131,6 +131,16 @@ public final class GlobalVariable {
 
     /**
      * Creates a global variable or parameter with all options including base URI.
+     *
+     * @param name the variable name as a QName
+     * @param isParam true for parameter, false for variable
+     * @param selectExpr the select expression (may be null)
+     * @param content the content (may be null)
+     * @param importPrecedence the import precedence level
+     * @param asType the type annotation (may be null)
+     * @param visibility the package visibility, or null for public
+     * @param required true if a value must be supplied; ignored for variables
+     * @param baseUri the static base URI (may be null)
      */
     public GlobalVariable(QName name, boolean isParam, 
                          XPathExpression selectExpr, SequenceNode content,

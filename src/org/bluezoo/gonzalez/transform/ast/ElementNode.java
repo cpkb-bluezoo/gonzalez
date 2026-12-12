@@ -57,6 +57,16 @@ public class ElementNode extends XSLTInstruction {
     private final XSLTNode onNonEmptyNode;   // XSLT 3.0 xsl:on-non-empty child
     private final boolean inheritNamespaces;  // XSLT 2.0+ inherit-namespaces
     
+    /**
+     * Creates an xsl:element instruction.
+     *
+     * @param nameAvt the element name
+     * @param nsAvt the namespace URI, or null to derive it from the name
+     * @param useAttrSets whitespace-separated names of attribute sets to apply, or null
+     * @param content the sequence constructor for the element content
+     * @param defaultNamespace the default namespace in scope on xsl:element, or null
+     * @param namespaceBindings the namespace bindings in scope on xsl:element, keyed by prefix
+     */
     public ElementNode(AttributeValueTemplate nameAvt, AttributeValueTemplate nsAvt, 
                String useAttrSets, SequenceNode content,
                String defaultNamespace, Map<String, String> namespaceBindings) {
@@ -64,6 +74,18 @@ public class ElementNode extends XSLTInstruction {
              null, null, null, null, null, true);
     }
     
+    /**
+     * Creates an xsl:element instruction.
+     *
+     * @param nameAvt the element name
+     * @param nsAvt the namespace URI, or null to derive it from the name
+     * @param useAttrSets whitespace-separated names of attribute sets to apply, or null
+     * @param content the sequence constructor for the element content
+     * @param defaultNamespace the default namespace in scope on xsl:element, or null
+     * @param namespaceBindings the namespace bindings in scope on xsl:element, keyed by prefix
+     * @param typeNamespaceURI the namespace of the {@code type} attribute, or null
+     * @param typeLocalName the local name of the {@code type} attribute, or null if absent
+     */
     public ElementNode(AttributeValueTemplate nameAvt, AttributeValueTemplate nsAvt, 
                String useAttrSets, SequenceNode content,
                String defaultNamespace, Map<String, String> namespaceBindings,
@@ -72,6 +94,19 @@ public class ElementNode extends XSLTInstruction {
              typeNamespaceURI, typeLocalName, null, null, null, true);
     }
     
+    /**
+     * Creates an xsl:element instruction.
+     *
+     * @param nameAvt the element name
+     * @param nsAvt the namespace URI, or null to derive it from the name
+     * @param useAttrSets whitespace-separated names of attribute sets to apply, or null
+     * @param content the sequence constructor for the element content
+     * @param defaultNamespace the default namespace in scope on xsl:element, or null
+     * @param namespaceBindings the namespace bindings in scope on xsl:element, keyed by prefix
+     * @param typeNamespaceURI the namespace of the {@code type} attribute, or null
+     * @param typeLocalName the local name of the {@code type} attribute, or null if absent
+     * @param validation the validation mode, or null for the stylesheet default
+     */
     public ElementNode(AttributeValueTemplate nameAvt, AttributeValueTemplate nsAvt, 
                String useAttrSets, SequenceNode content,
                String defaultNamespace, Map<String, String> namespaceBindings,
@@ -80,6 +115,21 @@ public class ElementNode extends XSLTInstruction {
              typeNamespaceURI, typeLocalName, validation, null, null, true);
     }
     
+    /**
+     * Creates an xsl:element instruction.
+     *
+     * @param nameAvt the element name
+     * @param nsAvt the namespace URI, or null to derive it from the name
+     * @param useAttrSets whitespace-separated names of attribute sets to apply, or null
+     * @param content the sequence constructor for the element content
+     * @param defaultNamespace the default namespace in scope on xsl:element, or null
+     * @param namespaceBindings the namespace bindings in scope on xsl:element, keyed by prefix
+     * @param typeNamespaceURI the namespace of the {@code type} attribute, or null
+     * @param typeLocalName the local name of the {@code type} attribute, or null if absent
+     * @param validation the validation mode, or null for the stylesheet default
+     * @param onEmptyNode the xsl:on-empty child, or null
+     * @param onNonEmptyNode the xsl:on-non-empty child, or null
+     */
     public ElementNode(AttributeValueTemplate nameAvt, AttributeValueTemplate nsAvt, 
                String useAttrSets, SequenceNode content,
                String defaultNamespace, Map<String, String> namespaceBindings,
@@ -89,6 +139,22 @@ public class ElementNode extends XSLTInstruction {
              typeNamespaceURI, typeLocalName, validation, onEmptyNode, onNonEmptyNode, true);
     }
     
+    /**
+     * Creates an xsl:element instruction.
+     *
+     * @param nameAvt the element name
+     * @param nsAvt the namespace URI, or null to derive it from the name
+     * @param useAttrSets whitespace-separated names of attribute sets to apply, or null
+     * @param content the sequence constructor for the element content
+     * @param defaultNamespace the default namespace in scope on xsl:element, or null
+     * @param namespaceBindings the namespace bindings in scope on xsl:element, keyed by prefix
+     * @param typeNamespaceURI the namespace of the {@code type} attribute, or null
+     * @param typeLocalName the local name of the {@code type} attribute, or null if absent
+     * @param validation the validation mode, or null for the stylesheet default
+     * @param onEmptyNode the xsl:on-empty child, or null
+     * @param onNonEmptyNode the xsl:on-non-empty child, or null
+     * @param inheritNamespaces false if {@code inherit-namespaces="no"}
+     */
     public ElementNode(AttributeValueTemplate nameAvt, AttributeValueTemplate nsAvt, 
                String useAttrSets, SequenceNode content,
                String defaultNamespace, Map<String, String> namespaceBindings,
@@ -109,7 +175,19 @@ public class ElementNode extends XSLTInstruction {
     }
     
     @Override public String getInstructionName() { return "element"; }
+
+    /**
+     * Returns the sequence constructor for the element content.
+     *
+     * @return the content, or null
+     */
     public SequenceNode getContent() { return content; }
+
+    /**
+     * Returns the {@code use-attribute-sets} names.
+     *
+     * @return the whitespace-separated names, or null if none
+     */
     public String getUseAttributeSetsString() { return useAttrSets; }
     @Override public void execute(TransformContext context, 
                                   OutputHandler output) throws SAXException {

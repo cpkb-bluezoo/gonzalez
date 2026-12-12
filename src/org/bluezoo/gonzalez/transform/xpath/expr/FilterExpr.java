@@ -228,7 +228,7 @@ public final class FilterExpr implements Expr {
     }
 
     /**
-     * Computes the effective boolean value per XPath 2.0 §2.4.3.
+     * Computes the effective boolean value per XPath 2.0 \u00A72.4.3.
      * Raises FORG0006 for function items (maps, arrays, named functions).
      */
     static boolean effectiveBooleanValue(XPathValue value) throws XPathException {

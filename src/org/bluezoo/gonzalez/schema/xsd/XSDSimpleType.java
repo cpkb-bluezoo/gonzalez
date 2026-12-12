@@ -129,8 +129,17 @@ public class XSDSimpleType extends XSDType {
      * Variety of simple type.
      */
     public enum Variety {
+        /**
+         * A single atomic value.
+         */
         ATOMIC,
+        /**
+         * A whitespace-separated list of values of an item type.
+         */
         LIST,
+        /**
+         * A value of any one of several member types.
+         */
         UNION
     }
     
@@ -510,9 +519,9 @@ public class XSDSimpleType extends XSDType {
      *
      * <p>Examples:
      * <ul>
-     *   <li>xs:ID → xs:string</li>
-     *   <li>xs:int → xs:decimal</li>
-     *   <li>xs:positiveInteger → xs:decimal</li>
+     *   <li>xs:ID \u2192 xs:string</li>
+     *   <li>xs:int \u2192 xs:decimal</li>
+     *   <li>xs:positiveInteger \u2192 xs:decimal</li>
      * </ul>
      *
      * @return the primitive type, or this type if it is already primitive

@@ -286,12 +286,12 @@ public class BufferOutputHandler implements OutputHandler {
                 }
                 String u2 = (ns2[1] != null) ? ns2[1] : "";
                 if (u1.equals(u2)) {
-                    // Duplicate declaration — remove
+                    // Duplicate declaration - remove
                     pendingNamespaces.remove(j);
                     j--;
                     continue;
                 }
-                // Same prefix, different URI — generate a unique prefix for the later declaration
+                // Same prefix, different URI - generate a unique prefix for the later declaration
                 String oldPrefix = p2;
                 String newPrefix = generateUniquePrefix(oldPrefix);
                 ns2[0] = newPrefix;

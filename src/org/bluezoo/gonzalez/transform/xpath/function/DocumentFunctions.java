@@ -68,7 +68,7 @@ final class DocumentFunctions {
      * <p>Loads an external XML document from a URI. If the URI is empty, returns the
      * stylesheet document. Results are cached so the same URI always returns the same document.
      *
-     * <p>Signature: document(object, node-set?) → node-set
+     * <p>Signature: document(object, node-set?) \u2192 node-set
      *
      * @see <a href="https://www.w3.org/TR/xslt/#function-document">XSLT 1.0 document()</a>
      */
@@ -265,7 +265,7 @@ final class DocumentFunctions {
      * <p>Loads an external XML document from a URI. Unlike document(), this function
      * throws an error if the document cannot be loaded.
      *
-     * <p>Signature: doc(string?) → document-node?
+     * <p>Signature: doc(string?) \u2192 document-node?
      *
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-doc">XPath 3.0 doc()</a>
      */
@@ -367,7 +367,7 @@ final class DocumentFunctions {
      * <p>Returns true if a document at the specified URI can be loaded.
      * Returns false (rather than throwing an error) if the document cannot be loaded.
      *
-     * <p>Signature: doc-available(string?) → boolean
+     * <p>Signature: doc-available(string?) \u2192 boolean
      *
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-doc-available">XPath 3.0 doc-available()</a>
      */

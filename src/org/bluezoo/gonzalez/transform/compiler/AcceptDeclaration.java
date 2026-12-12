@@ -51,11 +51,17 @@ public final class AcceptDeclaration {
      * Component types that can be selected.
      */
     public enum ComponentType {
+        /** Templates ({@code component="template"}). */
         TEMPLATE("template"),
+        /** Stylesheet functions ({@code component="function"}). */
         FUNCTION("function"),
+        /** Global variables ({@code component="variable"}). */
         VARIABLE("variable"),
+        /** Attribute sets ({@code component="attribute-set"}). */
         ATTRIBUTE_SET("attribute-set"),
+        /** Modes ({@code component="mode"}). */
         MODE("mode"),
+        /** Every kind of component ({@code component="*"}). */
         ALL("*");
 
         private final String value;
@@ -64,6 +70,11 @@ public final class AcceptDeclaration {
             this.value = value;
         }
 
+        /**
+         * Returns the attribute value that selects this component type.
+         *
+         * @return the {@code component} attribute value
+         */
         public String getValue() {
             return value;
         }

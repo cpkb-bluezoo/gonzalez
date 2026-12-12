@@ -33,12 +33,28 @@ public class OutputCharacterNode implements XSLTNode {
     private final int codePoint;  // Unicode code point (supports supplementary characters)
     private final String string;
     
+    /**
+     * Creates an xsl:output-character mapping.
+     *
+     * @param codePoint the code point to be replaced
+     * @param string the replacement string
+     */
     public OutputCharacterNode(int codePoint, String string) {
         this.codePoint = codePoint;
         this.string = string;
     }
     
+    /**
+     * Returns the character to be replaced.
+     *
+     * @return the Unicode code point
+     */
     public int getCodePoint() { return codePoint; }
+    /**
+     * Returns the replacement.
+     *
+     * @return the replacement string
+     */
     public String getString() { return string; }
     
     @Override

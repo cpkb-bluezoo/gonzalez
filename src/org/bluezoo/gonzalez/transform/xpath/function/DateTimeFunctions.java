@@ -116,7 +116,7 @@ public final class DateTimeFunctions {
      * 
      * <p>Returns the current date and time as an xs:dateTime value.
      * 
-     * <p>Signature: current-dateTime() → dateTime
+     * <p>Signature: current-dateTime() \u2192 dateTime
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-current-dateTime">XPath 3.0 current-dateTime()</a>
      */
@@ -138,7 +138,7 @@ public final class DateTimeFunctions {
      * 
      * <p>Returns the current date as an xs:date value.
      * 
-     * <p>Signature: current-date() → date
+     * <p>Signature: current-date() \u2192 date
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-current-date">XPath 3.0 current-date()</a>
      */
@@ -158,7 +158,7 @@ public final class DateTimeFunctions {
      * 
      * <p>Returns the current time as an xs:time value.
      * 
-     * <p>Signature: current-time() → time
+     * <p>Signature: current-time() \u2192 time
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-current-time">XPath 3.0 current-time()</a>
      */
@@ -180,7 +180,7 @@ public final class DateTimeFunctions {
      * 
      * <p>Constructs an xs:dateTime from an xs:date and xs:time.
      * 
-     * <p>Signature: dateTime(date, time) → dateTime?
+     * <p>Signature: dateTime(date, time) \u2192 dateTime?
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-dateTime">XPath 3.0 dateTime()</a>
      */
@@ -211,7 +211,7 @@ public final class DateTimeFunctions {
      * 
      * <p>Extracts the year component from an xs:dateTime value.
      * 
-     * <p>Signature: year-from-dateTime(dateTime?) → integer?
+     * <p>Signature: year-from-dateTime(dateTime?) \u2192 integer?
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-year-from-dateTime">XPath 3.0 year-from-dateTime()</a>
      */
@@ -230,6 +230,10 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 year-from-date() function: the year of an xs:date. Returns the empty
+     * sequence if the argument is empty.
+     */
     public static final Function YEAR_FROM_DATE = new Function() {
         @Override public String getName() { return "year-from-date"; }
         @Override public int getMinArgs() { return 1; }
@@ -247,6 +251,10 @@ public final class DateTimeFunctions {
     
     // ========== Month extraction ==========
     
+    /**
+     * XPath 2.0 month-from-dateTime() function: the month of an xs:dateTime. Returns the empty
+     * sequence if the argument is empty.
+     */
     public static final Function MONTH_FROM_DATE_TIME = new Function() {
         @Override public String getName() { return "month-from-dateTime"; }
         @Override public int getMinArgs() { return 1; }
@@ -262,6 +270,10 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 month-from-date() function: the month of an xs:date. Returns the empty
+     * sequence if the argument is empty.
+     */
     public static final Function MONTH_FROM_DATE = new Function() {
         @Override public String getName() { return "month-from-date"; }
         @Override public int getMinArgs() { return 1; }
@@ -279,6 +291,10 @@ public final class DateTimeFunctions {
     
     // ========== Day extraction ==========
     
+    /**
+     * XPath 2.0 day-from-dateTime() function: the day of an xs:dateTime. Returns the empty
+     * sequence if the argument is empty.
+     */
     public static final Function DAY_FROM_DATE_TIME = new Function() {
         @Override public String getName() { return "day-from-dateTime"; }
         @Override public int getMinArgs() { return 1; }
@@ -294,6 +310,10 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 day-from-date() function: the day of an xs:date. Returns the empty
+     * sequence if the argument is empty.
+     */
     public static final Function DAY_FROM_DATE = new Function() {
         @Override public String getName() { return "day-from-date"; }
         @Override public int getMinArgs() { return 1; }
@@ -311,6 +331,10 @@ public final class DateTimeFunctions {
     
     // ========== Hours extraction ==========
     
+    /**
+     * XPath 2.0 hours-from-dateTime() function: the hour of an xs:dateTime. Returns the empty
+     * sequence if the argument is empty.
+     */
     public static final Function HOURS_FROM_DATE_TIME = new Function() {
         @Override public String getName() { return "hours-from-dateTime"; }
         @Override public int getMinArgs() { return 1; }
@@ -326,6 +350,10 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 hours-from-time() function: the hour of an xs:time. Returns the empty
+     * sequence if the argument is empty.
+     */
     public static final Function HOURS_FROM_TIME = new Function() {
         @Override public String getName() { return "hours-from-time"; }
         @Override public int getMinArgs() { return 1; }
@@ -343,6 +371,10 @@ public final class DateTimeFunctions {
     
     // ========== Minutes extraction ==========
     
+    /**
+     * XPath 2.0 minutes-from-dateTime() function: the minute of an xs:dateTime. Returns the empty
+     * sequence if the argument is empty.
+     */
     public static final Function MINUTES_FROM_DATE_TIME = new Function() {
         @Override public String getName() { return "minutes-from-dateTime"; }
         @Override public int getMinArgs() { return 1; }
@@ -358,6 +390,10 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 minutes-from-time() function: the minute of an xs:time. Returns the empty
+     * sequence if the argument is empty.
+     */
     public static final Function MINUTES_FROM_TIME = new Function() {
         @Override public String getName() { return "minutes-from-time"; }
         @Override public int getMinArgs() { return 1; }
@@ -375,6 +411,10 @@ public final class DateTimeFunctions {
     
     // ========== Seconds extraction ==========
     
+    /**
+     * XPath 2.0 seconds-from-dateTime() function: the seconds (including any fraction) of an xs:dateTime. Returns the empty
+     * sequence if the argument is empty.
+     */
     public static final Function SECONDS_FROM_DATE_TIME = new Function() {
         @Override public String getName() { return "seconds-from-dateTime"; }
         @Override public int getMinArgs() { return 1; }
@@ -390,6 +430,10 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 seconds-from-time() function: the seconds (including any fraction) of an xs:time. Returns the empty
+     * sequence if the argument is empty.
+     */
     public static final Function SECONDS_FROM_TIME = new Function() {
         @Override public String getName() { return "seconds-from-time"; }
         @Override public int getMinArgs() { return 1; }
@@ -407,6 +451,11 @@ public final class DateTimeFunctions {
     
     // ========== Timezone extraction ==========
     
+    /**
+     * XPath 2.0 timezone-from-dateTime() function: the timezone of an xs:dateTime as a
+     * duration. Returns the empty sequence if the argument is empty or has no
+     * timezone.
+     */
     public static final Function TIMEZONE_FROM_DATE_TIME = new Function() {
         @Override public String getName() { return "timezone-from-dateTime"; }
         @Override public int getMinArgs() { return 1; }
@@ -422,6 +471,11 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 timezone-from-date() function: the timezone of an xs:date as a
+     * duration. Returns the empty sequence if the argument is empty or has no
+     * timezone.
+     */
     public static final Function TIMEZONE_FROM_DATE = new Function() {
         @Override public String getName() { return "timezone-from-date"; }
         @Override public int getMinArgs() { return 1; }
@@ -437,6 +491,11 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 timezone-from-time() function: the timezone of an xs:time as a
+     * duration. Returns the empty sequence if the argument is empty or has no
+     * timezone.
+     */
     public static final Function TIMEZONE_FROM_TIME = new Function() {
         @Override public String getName() { return "timezone-from-time"; }
         @Override public int getMinArgs() { return 1; }
@@ -454,6 +513,11 @@ public final class DateTimeFunctions {
     
     // ========== Duration component extraction ==========
     
+    /**
+     * XPath 2.0 years-from-duration() function: the years field of the duration as
+     * written (no carrying between fields), negated for a negative duration, or 0
+     * if absent. Returns the empty sequence if the argument is empty.
+     */
     public static final Function YEARS_FROM_DURATION = new Function() {
         @Override public String getName() { return "years-from-duration"; }
         @Override public int getMinArgs() { return 1; }
@@ -471,6 +535,11 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 months-from-duration() function: the months field of the duration as
+     * written (no carrying between fields), negated for a negative duration, or 0
+     * if absent. Returns the empty sequence if the argument is empty.
+     */
     public static final Function MONTHS_FROM_DURATION = new Function() {
         @Override public String getName() { return "months-from-duration"; }
         @Override public int getMinArgs() { return 1; }
@@ -488,6 +557,11 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 days-from-duration() function: the days field of the duration as
+     * written (no carrying between fields), negated for a negative duration, or 0
+     * if absent. Returns the empty sequence if the argument is empty.
+     */
     public static final Function DAYS_FROM_DURATION = new Function() {
         @Override public String getName() { return "days-from-duration"; }
         @Override public int getMinArgs() { return 1; }
@@ -505,6 +579,11 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 hours-from-duration() function: the hours field of the duration as
+     * written (no carrying between fields), negated for a negative duration, or 0
+     * if absent. Returns the empty sequence if the argument is empty.
+     */
     public static final Function HOURS_FROM_DURATION = new Function() {
         @Override public String getName() { return "hours-from-duration"; }
         @Override public int getMinArgs() { return 1; }
@@ -522,6 +601,11 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 minutes-from-duration() function: the minutes field of the duration as
+     * written (no carrying between fields), negated for a negative duration, or 0
+     * if absent. Returns the empty sequence if the argument is empty.
+     */
     public static final Function MINUTES_FROM_DURATION = new Function() {
         @Override public String getName() { return "minutes-from-duration"; }
         @Override public int getMinArgs() { return 1; }
@@ -539,6 +623,11 @@ public final class DateTimeFunctions {
         }
     };
     
+    /**
+     * XPath 2.0 seconds-from-duration() function: the seconds field of the duration as
+     * written (no carrying between fields), negated for a negative duration, or 0
+     * if absent. Returns the empty sequence if the argument is empty.
+     */
     public static final Function SECONDS_FROM_DURATION = new Function() {
         @Override public String getName() { return "seconds-from-duration"; }
         @Override public int getMinArgs() { return 1; }
@@ -563,7 +652,7 @@ public final class DateTimeFunctions {
      * 
      * <p>Formats a dateTime value according to a picture string and locale.
      * 
-     * <p>Signature: format-dateTime(dateTime?, string, string?, string?, string?) → string
+     * <p>Signature: format-dateTime(dateTime?, string, string?, string?, string?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-format-dateTime">XPath 3.0 format-dateTime()</a>
      */
@@ -591,7 +680,7 @@ public final class DateTimeFunctions {
      * 
      * <p>Formats a date value according to a picture string and locale.
      * 
-     * <p>Signature: format-date(date?, string, string?, string?, string?) → string
+     * <p>Signature: format-date(date?, string, string?, string?, string?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-format-date">XPath 3.0 format-date()</a>
      */
@@ -619,7 +708,7 @@ public final class DateTimeFunctions {
      * 
      * <p>Formats a time value according to a picture string and locale.
      * 
-     * <p>Signature: format-time(time?, string, string?, string?, string?) → string
+     * <p>Signature: format-time(time?, string, string?, string?, string?) \u2192 string
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-format-time">XPath 3.0 format-time()</a>
      */
@@ -649,7 +738,7 @@ public final class DateTimeFunctions {
      * 
      * <p>Adjusts an xs:dateTime value to a specific timezone.
      * 
-     * <p>Signature: adjust-dateTime-to-timezone(dateTime?, dayTimeDuration?) → dateTime?
+     * <p>Signature: adjust-dateTime-to-timezone(dateTime?, dayTimeDuration?) \u2192 dateTime?
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-adjust-dateTime-to-timezone">XPath 3.0 adjust-dateTime-to-timezone()</a>
      */
@@ -681,7 +770,7 @@ public final class DateTimeFunctions {
      * 
      * <p>Adjusts an xs:date value to a specific timezone.
      * 
-     * <p>Signature: adjust-date-to-timezone(date?, dayTimeDuration?) → date?
+     * <p>Signature: adjust-date-to-timezone(date?, dayTimeDuration?) \u2192 date?
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-adjust-date-to-timezone">XPath 3.0 adjust-date-to-timezone()</a>
      */
@@ -713,7 +802,7 @@ public final class DateTimeFunctions {
      * 
      * <p>Adjusts an xs:time value to a specific timezone.
      * 
-     * <p>Signature: adjust-time-to-timezone(time?, dayTimeDuration?) → time?
+     * <p>Signature: adjust-time-to-timezone(time?, dayTimeDuration?) \u2192 time?
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-adjust-time-to-timezone">XPath 3.0 adjust-time-to-timezone()</a>
      */
@@ -769,7 +858,7 @@ public final class DateTimeFunctions {
      * 
      * <p>Returns the implicit timezone from the dynamic context as a dayTimeDuration.
      * 
-     * <p>Signature: implicit-timezone() → dayTimeDuration
+     * <p>Signature: implicit-timezone() \u2192 dayTimeDuration
      * 
      * @see <a href="https://www.w3.org/TR/xpath-functions-30/#func-implicit-timezone">XPath 3.0 implicit-timezone()</a>
      */

@@ -58,6 +58,12 @@ import org.bluezoo.gonzalez.transform.xpath.type.XPathValue;
 public class CallTemplateNode extends XSLTInstruction {
     private final String name;
     private final List<WithParamNode> params;
+    /**
+     * Creates a call to a named template.
+     *
+     * @param name the name of the template to call
+     * @param params the xsl:with-param children
+     */
     public CallTemplateNode(String name, List<WithParamNode> params) {
         this.name = name;
         this.params = params;

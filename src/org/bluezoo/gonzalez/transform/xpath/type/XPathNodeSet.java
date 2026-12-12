@@ -330,6 +330,8 @@ public final class XPathNodeSet implements XPathValue, Iterable<XPathNode> {
     
     /**
      * Sorts a list of nodes by document order using their getDocumentOrder() value.
+     *
+     * @param nodes the list to sort in place
      */
     public static void sortByDocumentOrder(List<XPathNode> nodes) {
         if (nodes.size() <= 1) {

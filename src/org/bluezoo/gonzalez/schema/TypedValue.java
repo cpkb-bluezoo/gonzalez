@@ -77,22 +77,22 @@ public interface TypedValue {
      *
      * <p>The returned type depends on the datatype:
      * <ul>
-     *   <li>{@code xs:string} → {@link String}</li>
-     *   <li>{@code xs:integer} → {@link java.math.BigInteger}</li>
-     *   <li>{@code xs:int} → {@link Integer}</li>
-     *   <li>{@code xs:long} → {@link Long}</li>
-     *   <li>{@code xs:decimal} → {@link java.math.BigDecimal}</li>
-     *   <li>{@code xs:float} → {@link Float}</li>
-     *   <li>{@code xs:double} → {@link Double}</li>
-     *   <li>{@code xs:boolean} → {@link Boolean}</li>
-     *   <li>{@code xs:date} → {@link java.time.LocalDate}</li>
-     *   <li>{@code xs:time} → {@link java.time.LocalTime}</li>
-     *   <li>{@code xs:dateTime} → {@link java.time.LocalDateTime} or {@link java.time.OffsetDateTime}</li>
-     *   <li>{@code xs:duration} → {@link java.time.Duration} or {@link java.time.Period}</li>
-     *   <li>{@code xs:base64Binary} → {@code byte[]}</li>
-     *   <li>{@code xs:hexBinary} → {@code byte[]}</li>
-     *   <li>{@code xs:anyURI} → {@link java.net.URI}</li>
-     *   <li>{@code xs:QName} → {@link javax.xml.namespace.QName}</li>
+     *   <li>{@code xs:string} \u2192 {@link String}</li>
+     *   <li>{@code xs:integer} \u2192 {@link java.math.BigInteger}</li>
+     *   <li>{@code xs:int} \u2192 {@link Integer}</li>
+     *   <li>{@code xs:long} \u2192 {@link Long}</li>
+     *   <li>{@code xs:decimal} \u2192 {@link java.math.BigDecimal}</li>
+     *   <li>{@code xs:float} \u2192 {@link Float}</li>
+     *   <li>{@code xs:double} \u2192 {@link Double}</li>
+     *   <li>{@code xs:boolean} \u2192 {@link Boolean}</li>
+     *   <li>{@code xs:date} \u2192 {@link java.time.LocalDate}</li>
+     *   <li>{@code xs:time} \u2192 {@link java.time.LocalTime}</li>
+     *   <li>{@code xs:dateTime} \u2192 {@link java.time.LocalDateTime} or {@link java.time.OffsetDateTime}</li>
+     *   <li>{@code xs:duration} \u2192 {@link java.time.Duration} or {@link java.time.Period}</li>
+     *   <li>{@code xs:base64Binary} \u2192 {@code byte[]}</li>
+     *   <li>{@code xs:hexBinary} \u2192 {@code byte[]}</li>
+     *   <li>{@code xs:anyURI} \u2192 {@link java.net.URI}</li>
+     *   <li>{@code xs:QName} \u2192 {@link javax.xml.namespace.QName}</li>
      * </ul>
      *
      * <p>For types derived by restriction, the base type's Java class is used.

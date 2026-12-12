@@ -43,6 +43,14 @@ public class AssertNode extends XSLTInstruction implements ExpressionHolder {
     private final String errorCode;
     private final XSLTNode messageContent;
     
+    /**
+     * Creates an xsl:assert instruction.
+     *
+     * @param testExpr the expression that must be true
+     * @param errorCode the error code to report on failure, or null for XTMM9001
+     * @param messageContent the content of xsl:assert, or null; execution does not
+     *        currently evaluate it
+     */
     public AssertNode(XPathExpression testExpr, String errorCode, XSLTNode messageContent) {
         this.testExpr = testExpr;
         this.errorCode = errorCode;

@@ -200,6 +200,18 @@ public final class LiteralResultElement implements XSLTNode {
     
     /**
      * Creates a literal result element with all options including on-empty/on-non-empty (XSLT 3.0).
+     *
+     * @param namespaceURI the namespace URI (may be null)
+     * @param localName the local name
+     * @param prefix the namespace prefix (may be null)
+     * @param attributes map of attribute name to AVT (may be null)
+     * @param namespaceDeclarations explicit namespace declarations to output (may be null)
+     * @param useAttributeSets list of attribute set names to apply (may be null)
+     * @param typeNamespaceURI the type annotation namespace URI (may be null)
+     * @param typeLocalName the type annotation local name, or null for no annotation
+     * @param content the element content (null for empty)
+     * @param onEmptyNode the xsl:on-empty instruction (may be null); stored but not read by this class
+     * @param onNonEmptyNode the xsl:on-non-empty instruction (may be null); stored but not read by this class
      */
     public LiteralResultElement(String namespaceURI, String localName, String prefix,
                                 Map<String, AttributeValueTemplate> attributes,
@@ -216,6 +228,20 @@ public final class LiteralResultElement implements XSLTNode {
     
     /**
      * Creates a literal result element with full options including on-empty/on-non-empty (XSLT 3.0).
+     *
+     * @param namespaceURI the namespace URI (may be null)
+     * @param localName the local name
+     * @param prefix the namespace prefix (may be null)
+     * @param attributes map of attribute name to AVT (may be null)
+     * @param namespaceDeclarations explicit namespace declarations to output (may be null)
+     * @param namespaceContext full namespace bindings for attribute URI lookup, or null to use
+     *         {@code namespaceDeclarations}
+     * @param useAttributeSets list of attribute set names to apply (may be null)
+     * @param typeNamespaceURI the type annotation namespace URI (may be null)
+     * @param typeLocalName the type annotation local name, or null for no annotation
+     * @param content the element content (null for empty)
+     * @param onEmptyNode the xsl:on-empty instruction (may be null); stored but not read by this class
+     * @param onNonEmptyNode the xsl:on-non-empty instruction (may be null); stored but not read by this class
      */
     public LiteralResultElement(String namespaceURI, String localName, String prefix,
                                 Map<String, AttributeValueTemplate> attributes,
@@ -234,6 +260,19 @@ public final class LiteralResultElement implements XSLTNode {
 
     /**
      * Creates a literal result element with all options including inherit-namespaces (XSLT 2.0+).
+     *
+     * @param namespaceURI the namespace URI (may be null)
+     * @param localName the local name
+     * @param prefix the namespace prefix (may be null)
+     * @param attributes map of attribute name to AVT (may be null)
+     * @param namespaceDeclarations explicit namespace declarations to output (may be null)
+     * @param useAttributeSets list of attribute set names to apply (may be null)
+     * @param typeNamespaceURI the type annotation namespace URI (may be null)
+     * @param typeLocalName the type annotation local name, or null for no annotation
+     * @param content the element content (null for empty)
+     * @param onEmptyNode the xsl:on-empty instruction (may be null); stored but not read by this class
+     * @param onNonEmptyNode the xsl:on-non-empty instruction (may be null); stored but not read by this class
+     * @param inheritNamespaces false if child elements are not to inherit this element's namespaces
      */
     public LiteralResultElement(String namespaceURI, String localName, String prefix,
                                 Map<String, AttributeValueTemplate> attributes,
@@ -252,6 +291,21 @@ public final class LiteralResultElement implements XSLTNode {
 
     /**
      * Full constructor with all options.
+     *
+     * @param namespaceURI the namespace URI (may be null)
+     * @param localName the local name
+     * @param prefix the namespace prefix (may be null)
+     * @param attributes map of attribute name to AVT (may be null)
+     * @param namespaceDeclarations explicit namespace declarations to output (may be null)
+     * @param namespaceContext full namespace bindings for attribute URI lookup, or null to use
+     *         {@code namespaceDeclarations}
+     * @param useAttributeSets list of attribute set names to apply (may be null)
+     * @param typeNamespaceURI the type annotation namespace URI (may be null)
+     * @param typeLocalName the type annotation local name, or null for no annotation
+     * @param content the element content (null for empty)
+     * @param onEmptyNode the xsl:on-empty instruction (may be null); stored but not read by this class
+     * @param onNonEmptyNode the xsl:on-non-empty instruction (may be null); stored but not read by this class
+     * @param inheritNamespaces false if child elements are not to inherit this element's namespaces
      */
     public LiteralResultElement(String namespaceURI, String localName, String prefix,
                                 Map<String, AttributeValueTemplate> attributes,
@@ -555,6 +609,11 @@ public final class LiteralResultElement implements XSLTNode {
         return content;
     }
 
+    /**
+     * Returns the names of the attribute sets applied to this element.
+     *
+     * @return the attribute set names (immutable, possibly empty)
+     */
     public List<String> getUseAttributeSets() {
         return useAttributeSets;
     }

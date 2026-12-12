@@ -35,6 +35,11 @@ import org.bluezoo.gonzalez.transform.xpath.type.XPathNode;
 public class StringContextNode implements XPathNode {
     private final String value;
     
+    /**
+     * Creates a parentless text node with the given string value.
+     *
+     * @param value the string value
+     */
     public StringContextNode(String value) {
         this.value = value;
     }

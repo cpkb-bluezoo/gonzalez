@@ -207,7 +207,7 @@ final class DeclarationCompiler {
         }
 
         // XTSE3430: streamable accumulator rules must be motionless.
-        // With streaming fallback (§19.10), fall back to non-streamable.
+        // With streaming fallback (\u00A719.10), fall back to non-streamable.
         if (explicitlyStreamable) {
             try {
                 validateAccumulatorStreamability(name, ctx.children);
@@ -479,7 +479,7 @@ final class DeclarationCompiler {
         SequenceNode body = new SequenceNode(bodyNodes);
 
         // XSLT 3.0: Validate streamability attribute.
-        // On validation failure, fall back to unclassified (§19.10).
+        // On validation failure, fall back to unclassified (\u00A719.10).
         String streamabilityAttr = ctx.attributes.get("streamability");
         String streamability = null;
         if (streamabilityAttr != null && !streamabilityAttr.isEmpty()) {
@@ -984,7 +984,7 @@ final class DeclarationCompiler {
             // XSLT 1.0 import precedence rules (using global counter in resolver):
             // - Imports are processed recursively in tree traversal order
             // - Each stylesheet gets its precedence when its first non-import element is seen
-            // - This ensures: D < B < E < C < A for the tree A→[B→D, C→E]
+            // - This ensures: D < B < E < C < A for the tree A\u2192[B\u2192D, C\u2192E]
             // The imported stylesheet will assign its own precedence from the global counter
             // Pass -1 to indicate the imported stylesheet should assign its own precedence
             CompiledStylesheet imported = compiler.resolver.resolve(href, compiler.getEffectiveBaseUri(), true, -1);
@@ -1049,7 +1049,7 @@ final class DeclarationCompiler {
         }
 
         try {
-            // Share static variables with included module (XSLT 3.0 §3.8)
+            // Share static variables with included module (XSLT 3.0 \u00A73.8)
             compiler.resolver.setSharedStaticVariables(compiler.staticVariables);
 
             // For includes: compile the included stylesheet (which may have imports

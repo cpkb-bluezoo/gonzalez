@@ -48,7 +48,7 @@ import java.util.Map;
  * </ul>
  *
  * <p>When driven by Gonzalez {@code Parser.setXMLHandler}, no SAXAdapter is
- * constructed. A SAX {@link ContentHandler} façade remains for foreign readers.
+ * constructed. A SAX {@link ContentHandler} fa\u00E7ade remains for foreign readers.
  *
  * @author <a href="mailto:dog@gnu.org">Chris Burdess</a>
  */

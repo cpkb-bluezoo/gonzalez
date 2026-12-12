@@ -430,7 +430,7 @@ public final class LocationPath implements Expr {
 
                     if (matchesNodeTest(step, candidate, context)) {
                         stepResult.add(candidate);
-                        // Attributes are unique by expanded name — stop after first hit.
+                        // Attributes are unique by expanded name - stop after first hit.
                         if (attributeSingleton) {
                             break;
                         }

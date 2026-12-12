@@ -49,10 +49,24 @@ public class TryNode extends XSLTInstruction {
     private final List<CatchNode> catchBlocks;
     private final boolean rollbackOutput;
     
+    /**
+     * Creates an xsl:try instruction that rolls back output on error.
+     *
+     * @param tryContent the content to attempt (may be null)
+     * @param catchBlocks the xsl:catch blocks (may be null)
+     */
     public TryNode(XSLTNode tryContent, List<CatchNode> catchBlocks) {
         this(tryContent, catchBlocks, true);
     }
     
+    /**
+     * Creates an xsl:try instruction.
+     *
+     * @param tryContent the content to attempt (may be null)
+     * @param catchBlocks the xsl:catch blocks (may be null)
+     * @param rollbackOutput false for rollback-output="no", where output is not buffered and
+     *         an error cannot be caught once output has been written
+     */
     public TryNode(XSLTNode tryContent, List<CatchNode> catchBlocks, boolean rollbackOutput) {
         this.tryContent = tryContent;
         this.catchBlocks = catchBlocks != null ? catchBlocks : Collections.emptyList();
@@ -60,7 +74,17 @@ public class TryNode extends XSLTInstruction {
     }
     
     @Override public String getInstructionName() { return "try"; }
+    /**
+     * Returns the content to attempt.
+     *
+     * @return the content, or null
+     */
     public XSLTNode getTryContent() { return tryContent; }
+    /**
+     * Returns the xsl:catch blocks.
+     *
+     * @return the blocks, never null
+     */
     public List<CatchNode> getCatchBlocks() { return catchBlocks; }
     
     @Override

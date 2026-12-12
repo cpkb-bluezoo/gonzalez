@@ -33,6 +33,12 @@ import org.bluezoo.gonzalez.transform.runtime.TransformContext;
  */
 public class FallbackNode extends XSLTInstruction {
     private final SequenceNode content;
+
+    /**
+     * Creates an xsl:fallback instruction.
+     *
+     * @param content the sequence constructor to execute as the fallback
+     */
     public FallbackNode(SequenceNode content) { this.content = content; }
     @Override public String getInstructionName() { return "fallback"; }
     @Override public void execute(TransformContext context, 

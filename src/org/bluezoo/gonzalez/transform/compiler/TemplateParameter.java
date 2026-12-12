@@ -323,6 +323,16 @@ public final class TemplateParameter {
         return castStringToAtomicType(textContent, targetLocal);
     }
     
+    /**
+     * Converts a string to the atomic type with the given local name. Unrecognised
+     * type names yield an untyped atomic value.
+     *
+     * @param textContent the lexical value
+     * @param targetLocal local name of the target XML Schema type
+     * @return the converted value
+     * @throws XPathException if a date, time, duration or Gregorian value is invalid
+     * @throws NumberFormatException if a decimal or integer value cannot be parsed
+     */
     public static XPathValue castStringToAtomicType(String textContent, 
                                                      String targetLocal) throws XPathException {
         switch (targetLocal) {

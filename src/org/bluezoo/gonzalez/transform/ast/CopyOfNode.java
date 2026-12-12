@@ -61,20 +61,57 @@ public class CopyOfNode extends XSLTInstruction implements ExpressionHolder {
     private final AttributeValueTemplate copyNamespacesAvt;  // AVT (XSLT 3.0 shadow attribute)
     private final boolean copyAccumulators;
     
+    /**
+     * Creates a copy-of instruction with default options.
+     *
+     * @param selectExpr the expression giving the items to copy
+     */
     public CopyOfNode(XPathExpression selectExpr) { 
         this(selectExpr, null, null, null, true, null, false);
     }
     
+    /**
+     * Creates a copy-of instruction with type and validation options.
+     *
+     * @param selectExpr the expression giving the items to copy
+     * @param typeNamespaceURI namespace URI of the type annotation to apply
+     * @param typeLocalName local name of that type, or null for none
+     * @param validation the validation mode, or null for the stylesheet's default
+     * @param copyNamespaces whether to copy namespace nodes
+     */
     public CopyOfNode(XPathExpression selectExpr, String typeNamespaceURI, String typeLocalName,
                ValidationMode validation, boolean copyNamespaces) {
         this(selectExpr, typeNamespaceURI, typeLocalName, validation, copyNamespaces, null, false);
     }
     
+    /**
+     * Creates a copy-of instruction with a dynamic copy-namespaces setting.
+     *
+     * @param selectExpr the expression giving the items to copy
+     * @param typeNamespaceURI namespace URI of the type annotation to apply
+     * @param typeLocalName local name of that type, or null for none
+     * @param validation the validation mode, or null for the stylesheet's default
+     * @param copyNamespaces whether to copy namespace nodes
+     * @param copyNamespacesAvt evaluated at run time in place of
+     *                          {@code copyNamespaces}; may be null
+     */
     public CopyOfNode(XPathExpression selectExpr, String typeNamespaceURI, String typeLocalName,
                ValidationMode validation, boolean copyNamespaces, AttributeValueTemplate copyNamespacesAvt) {
         this(selectExpr, typeNamespaceURI, typeLocalName, validation, copyNamespaces, copyNamespacesAvt, false);
     }
     
+    /**
+     * Creates a copy-of instruction with all options.
+     *
+     * @param selectExpr the expression giving the items to copy
+     * @param typeNamespaceURI namespace URI of the type annotation to apply
+     * @param typeLocalName local name of that type, or null for none
+     * @param validation the validation mode, or null for the stylesheet's default
+     * @param copyNamespaces whether to copy namespace nodes
+     * @param copyNamespacesAvt evaluated at run time in place of
+     *                          {@code copyNamespaces}; may be null
+     * @param copyAccumulators whether accumulator values are copied too
+     */
     public CopyOfNode(XPathExpression selectExpr, String typeNamespaceURI, String typeLocalName,
                ValidationMode validation, boolean copyNamespaces, AttributeValueTemplate copyNamespacesAvt,
                boolean copyAccumulators) {

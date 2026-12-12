@@ -39,6 +39,11 @@ import org.bluezoo.gonzalez.transform.runtime.TransformContext;
 public class WherePopulatedNode extends XSLTInstruction {
     private final XSLTNode content;
     
+    /**
+     * Creates an xsl:where-populated instruction.
+     *
+     * @param content the sequence constructor, or null to produce nothing
+     */
     public WherePopulatedNode(XSLTNode content) {
         this.content = content;
     }

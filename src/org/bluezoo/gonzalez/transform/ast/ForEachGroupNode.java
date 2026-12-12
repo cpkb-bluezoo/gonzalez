@@ -66,9 +66,13 @@ public final class ForEachGroupNode implements XSLTNode, ExpressionHolder {
      * Grouping method for xsl:for-each-group.
      */
     public enum GroupingMethod {
+        /** {@code group-by}: items with equal keys form a group. */
         GROUP_BY,
+        /** {@code group-adjacent}: adjacent items with equal keys form a group. */
         GROUP_ADJACENT,
+        /** {@code group-starting-with}: a matching item starts a new group. */
         GROUP_STARTING_WITH,
+        /** {@code group-ending-with}: a matching item ends the current group. */
         GROUP_ENDING_WITH
     }
 
@@ -83,22 +87,60 @@ public final class ForEachGroupNode implements XSLTNode, ExpressionHolder {
     private final List<SortSpec> sorts;
     private final boolean composite;
 
+    /**
+     * Creates a {@code group-by} instruction with the default collation and no sorting.
+     *
+     * @param select the expression giving the items to group
+     * @param groupByExpr the grouping key expression
+     * @param body the sequence constructor run for each group, or null
+     * @return the instruction
+     */
     public static ForEachGroupNode groupBy(XPathExpression select, XPathExpression groupByExpr,
                                             XSLTNode body) {
         return groupBy(select, groupByExpr, body, null, Collections.emptyList(), false);
     }
 
+    /**
+     * Creates a {@code group-by} instruction with no sorting.
+     *
+     * @param select the expression giving the items to group
+     * @param groupByExpr the grouping key expression
+     * @param body the sequence constructor run for each group, or null
+     * @param collationAvt the collation URI, or null for the default collation
+     * @return the instruction
+     */
     public static ForEachGroupNode groupBy(XPathExpression select, XPathExpression groupByExpr,
                                             XSLTNode body, AttributeValueTemplate collationAvt) {
         return groupBy(select, groupByExpr, body, collationAvt, Collections.emptyList(), false);
     }
 
+    /**
+     * Creates a {@code group-by} instruction with a non-composite key.
+     *
+     * @param select the expression giving the items to group
+     * @param groupByExpr the grouping key expression
+     * @param body the sequence constructor run for each group, or null
+     * @param collationAvt the collation URI, or null for the default collation
+     * @param sorts the sort specifications for the groups (null or empty for none)
+     * @return the instruction
+     */
     public static ForEachGroupNode groupBy(XPathExpression select, XPathExpression groupByExpr,
                                             XSLTNode body, AttributeValueTemplate collationAvt,
                                             List<SortSpec> sorts) {
         return groupBy(select, groupByExpr, body, collationAvt, sorts, false);
     }
 
+    /**
+     * Creates a {@code group-by} instruction.
+     *
+     * @param select the expression giving the items to group
+     * @param groupByExpr the grouping key expression
+     * @param body the sequence constructor run for each group, or null
+     * @param collationAvt the collation URI, or null for the default collation
+     * @param sorts the sort specifications for the groups (null or empty for none)
+     * @param composite true if {@code composite="yes"}
+     * @return the instruction
+     */
     public static ForEachGroupNode groupBy(XPathExpression select, XPathExpression groupByExpr,
                                             XSLTNode body, AttributeValueTemplate collationAvt,
                                             List<SortSpec> sorts, boolean composite) {
@@ -106,18 +148,45 @@ public final class ForEachGroupNode implements XSLTNode, ExpressionHolder {
                                     GroupingMethod.GROUP_BY, body, collationAvt, sorts, composite);
     }
 
+    /**
+     * Creates a {@code group-adjacent} instruction with the default collation and no sorting.
+     *
+     * @param select the expression giving the items to group
+     * @param groupAdjacentExpr the grouping key expression
+     * @param body the sequence constructor run for each group, or null
+     * @return the instruction
+     */
     public static ForEachGroupNode groupAdjacent(XPathExpression select,
                                                   XPathExpression groupAdjacentExpr,
                                                   XSLTNode body) {
         return groupAdjacent(select, groupAdjacentExpr, body, null, Collections.emptyList(), false);
     }
 
+    /**
+     * Creates a {@code group-adjacent} instruction with no sorting.
+     *
+     * @param select the expression giving the items to group
+     * @param groupAdjacentExpr the grouping key expression
+     * @param body the sequence constructor run for each group, or null
+     * @param collationAvt the collation URI, or null for the default collation
+     * @return the instruction
+     */
     public static ForEachGroupNode groupAdjacent(XPathExpression select,
                                                   XPathExpression groupAdjacentExpr,
                                                   XSLTNode body, AttributeValueTemplate collationAvt) {
         return groupAdjacent(select, groupAdjacentExpr, body, collationAvt, Collections.emptyList(), false);
     }
 
+    /**
+     * Creates a {@code group-adjacent} instruction with a non-composite key.
+     *
+     * @param select the expression giving the items to group
+     * @param groupAdjacentExpr the grouping key expression
+     * @param body the sequence constructor run for each group, or null
+     * @param collationAvt the collation URI, or null for the default collation
+     * @param sorts the sort specifications for the groups (null or empty for none)
+     * @return the instruction
+     */
     public static ForEachGroupNode groupAdjacent(XPathExpression select,
                                                   XPathExpression groupAdjacentExpr,
                                                   XSLTNode body, AttributeValueTemplate collationAvt,
@@ -125,6 +194,17 @@ public final class ForEachGroupNode implements XSLTNode, ExpressionHolder {
         return groupAdjacent(select, groupAdjacentExpr, body, collationAvt, sorts, false);
     }
 
+    /**
+     * Creates a {@code group-adjacent} instruction.
+     *
+     * @param select the expression giving the items to group
+     * @param groupAdjacentExpr the grouping key expression
+     * @param body the sequence constructor run for each group, or null
+     * @param collationAvt the collation URI, or null for the default collation
+     * @param sorts the sort specifications for the groups (null or empty for none)
+     * @param composite true if {@code composite="yes"}
+     * @return the instruction
+     */
     public static ForEachGroupNode groupAdjacent(XPathExpression select,
                                                   XPathExpression groupAdjacentExpr,
                                                   XSLTNode body, AttributeValueTemplate collationAvt,
@@ -133,11 +213,28 @@ public final class ForEachGroupNode implements XSLTNode, ExpressionHolder {
                                     GroupingMethod.GROUP_ADJACENT, body, collationAvt, sorts, composite);
     }
 
+    /**
+     * Creates a {@code group-starting-with} instruction with no sorting.
+     *
+     * @param select the expression giving the items to group
+     * @param pattern the pattern that starts a group
+     * @param body the sequence constructor run for each group, or null
+     * @return the instruction
+     */
     public static ForEachGroupNode groupStartingWith(XPathExpression select,
                                                       Pattern pattern, XSLTNode body) {
         return groupStartingWith(select, pattern, body, Collections.emptyList());
     }
 
+    /**
+     * Creates a {@code group-starting-with} instruction.
+     *
+     * @param select the expression giving the items to group
+     * @param pattern the pattern that starts a group
+     * @param body the sequence constructor run for each group, or null
+     * @param sorts the sort specifications for the groups (null or empty for none)
+     * @return the instruction
+     */
     public static ForEachGroupNode groupStartingWith(XPathExpression select,
                                                       Pattern pattern, XSLTNode body,
                                                       List<SortSpec> sorts) {
@@ -145,11 +242,28 @@ public final class ForEachGroupNode implements XSLTNode, ExpressionHolder {
                                     GroupingMethod.GROUP_STARTING_WITH, body, null, sorts, false);
     }
 
+    /**
+     * Creates a {@code group-ending-with} instruction with no sorting.
+     *
+     * @param select the expression giving the items to group
+     * @param pattern the pattern that ends a group
+     * @param body the sequence constructor run for each group, or null
+     * @return the instruction
+     */
     public static ForEachGroupNode groupEndingWith(XPathExpression select,
                                                     Pattern pattern, XSLTNode body) {
         return groupEndingWith(select, pattern, body, Collections.emptyList());
     }
 
+    /**
+     * Creates a {@code group-ending-with} instruction.
+     *
+     * @param select the expression giving the items to group
+     * @param pattern the pattern that ends a group
+     * @param body the sequence constructor run for each group, or null
+     * @param sorts the sort specifications for the groups (null or empty for none)
+     * @return the instruction
+     */
     public static ForEachGroupNode groupEndingWith(XPathExpression select,
                                                     Pattern pattern, XSLTNode body,
                                                     List<SortSpec> sorts) {
@@ -174,6 +288,11 @@ public final class ForEachGroupNode implements XSLTNode, ExpressionHolder {
         this.composite = composite;
     }
 
+    /**
+     * Returns the sequence constructor run for each group.
+     *
+     * @return the body, or null if empty
+     */
     public XSLTNode getBody() { return body; }
 
     /**
@@ -205,17 +324,23 @@ public final class ForEachGroupNode implements XSLTNode, ExpressionHolder {
     public List<SortSpec> getSorts() { return sorts; }
 
     /**
-     * Returns the group-adjacent expression, or null.
+     * Returns the group-adjacent expression.
+     *
+     * @return the expression, or null if this is not a group-adjacent instruction
      */
     public XPathExpression getGroupAdjacentExpr() { return groupAdjacentExpr; }
 
     /**
-     * Returns the group-starting-with pattern, or null.
+     * Returns the group-starting-with pattern.
+     *
+     * @return the pattern, or null if this is not a group-starting-with instruction
      */
     public Pattern getGroupStartingPattern() { return groupStartingPattern; }
 
     /**
-     * Returns the group-ending-with pattern, or null.
+     * Returns the group-ending-with pattern.
+     *
+     * @return the pattern, or null if this is not a group-ending-with instruction
      */
     public Pattern getGroupEndingPattern() { return groupEndingPattern; }
 

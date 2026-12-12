@@ -39,20 +39,47 @@ public final class NativeExpandedNames {
     private NativeExpandedNames() {
     }
 
+    /**
+     * Returns the prefix of a qualified name.
+     *
+     * @param qName the qualified name
+     * @return the prefix, or null if there is none
+     */
     public static String extractPrefix(String qName) {
         int colon = qName.indexOf(':');
         return colon > 0 ? qName.substring(0, colon) : null;
     }
 
+    /**
+     * Returns the local part of a qualified name.
+     *
+     * @param qName the qualified name
+     * @return the part after the colon, or the whole name if there is no prefix
+     */
     public static String extractLocalName(String qName) {
         int colon = qName.indexOf(':');
         return colon > 0 ? qName.substring(colon + 1) : qName;
     }
 
+    /**
+     * Returns whether an attribute name declares a namespace.
+     *
+     * @param qName the attribute qualified name
+     * @return true for {@code xmlns} and {@code xmlns:*}
+     */
     public static boolean isNamespaceDeclaration(String qName) {
         return "xmlns".equals(qName) || qName.startsWith("xmlns:");
     }
 
+    /**
+     * Resolves the namespace URI of an element or attribute prefix.
+     *
+     * @param prefix the prefix, or null or empty for none
+     * @param attribute true for an attribute name, which does not take the default namespace
+     * @param namespaceBindings in-scope prefix to URI bindings; the default namespace has key ""
+     * @return the namespace URI, or the empty string for no namespace
+     * @throws SAXException if a non-empty prefix other than {@code xml} is not bound
+     */
     public static String resolveNamespaceURI(String prefix, boolean attribute,
             Map<String, String> namespaceBindings) throws SAXException {
         if (prefix == null || prefix.isEmpty()) {

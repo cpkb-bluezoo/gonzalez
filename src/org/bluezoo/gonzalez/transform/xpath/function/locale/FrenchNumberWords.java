@@ -10,8 +10,8 @@ import java.util.ResourceBundle;
  * <p>French uses a mixed base-20 (vigesimal) system for 70-99:
  * <ul>
  *   <li>70 = soixante-dix (60+10)</li>
- *   <li>80 = quatre-vingts (4×20)</li>
- *   <li>90 = quatre-vingt-dix (4×20+10)</li>
+ *   <li>80 = quatre-vingts (4\u00D720)</li>
+ *   <li>90 = quatre-vingt-dix (4\u00D720+10)</li>
  * </ul>
  * 
  * <p>Special rules:
@@ -25,7 +25,7 @@ public class FrenchNumberWords implements NumberWordFormatter {
     private final ResourceBundle bundle;
     
     private static final String[] ONES = {
-        "zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf",
+        "z\u00E9ro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf",
         "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"
     };
     
@@ -34,12 +34,17 @@ public class FrenchNumberWords implements NumberWordFormatter {
     };
     
     private static final String[] ORDINALS = {
-        "", "premier", "deuxième", "troisième", "quatrième", "cinquième",
-        "sixième", "septième", "huitième", "neuvième", "dixième",
-        "onzième", "douzième", "treizième", "quatorzième", "quinzième",
-        "seizième", "dix-septième", "dix-huitième", "dix-neuvième", "vingtième"
+        "", "premier", "deuxi\u00E8me", "troisi\u00E8me", "quatri\u00E8me", "cinqui\u00E8me",
+        "sixi\u00E8me", "septi\u00E8me", "huiti\u00E8me", "neuvi\u00E8me", "dixi\u00E8me",
+        "onzi\u00E8me", "douzi\u00E8me", "treizi\u00E8me", "quatorzi\u00E8me", "quinzi\u00E8me",
+        "seizi\u00E8me", "dix-septi\u00E8me", "dix-huiti\u00E8me", "dix-neuvi\u00E8me", "vingti\u00E8me"
     };
     
+    /**
+     * Creates a French number formatter.
+     *
+     * @param bundle localised words; currently unused, as the French words are built in
+     */
     public FrenchNumberWords(ResourceBundle bundle) {
         this.bundle = bundle;
     }
@@ -60,12 +65,12 @@ public class FrenchNumberWords implements NumberWordFormatter {
         if (value >= 1 && value <= 20) {
             return ORDINALS[value];
         }
-        // For larger numbers, add "ième" suffix
+        // For larger numbers, add "i\u00E8me" suffix
         String cardinal = format(value);
         if (cardinal.endsWith("e")) {
-            return cardinal.substring(0, cardinal.length() - 1) + "ième";
+            return cardinal.substring(0, cardinal.length() - 1) + "i\u00E8me";
         }
-        return cardinal + "ième";
+        return cardinal + "i\u00E8me";
     }
     
     private String formatPositive(int value) {

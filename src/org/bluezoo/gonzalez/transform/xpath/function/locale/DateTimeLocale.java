@@ -94,6 +94,8 @@ public class DateTimeLocale {
     
     /**
      * Returns the locale used by this instance.
+     *
+     * @return the locale
      */
     public Locale getLocale() {
         return locale;

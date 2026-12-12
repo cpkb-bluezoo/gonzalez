@@ -113,6 +113,8 @@ public class Collation {
 
     /**
      * Gets the default (codepoint) collation.
+     *
+     * @return the shared codepoint collation
      */
     public static Collation getCodepointCollation() {
         return CodepointCollation.INSTANCE;
@@ -349,6 +351,8 @@ public class Collation {
 
     /**
      * Gets the comparator for this collation.
+     *
+     * @return the comparator used by {@link #compare}
      */
     public Comparator<String> getComparator() {
         return comparator;
@@ -356,6 +360,9 @@ public class Collation {
 
     /**
      * Gets the URI for this collation.
+     *
+     * @return the collation URI; collations from {@link #forLang} report
+     *         {@link #CODEPOINT_URI}
      */
     public String getUri() {
         return uri;

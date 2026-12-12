@@ -51,18 +51,57 @@ public final class Step {
      * The XPath axes.
      */
     public enum Axis {
+        /**
+         * The ancestor axis.
+         */
         ANCESTOR("ancestor", true),
+        /**
+         * The ancestor-or-self axis.
+         */
         ANCESTOR_OR_SELF("ancestor-or-self", true),
+        /**
+         * The attribute axis.
+         */
         ATTRIBUTE("attribute", false),
+        /**
+         * The child axis.
+         */
         CHILD("child", false),
+        /**
+         * The descendant axis.
+         */
         DESCENDANT("descendant", false),
+        /**
+         * The descendant-or-self axis.
+         */
         DESCENDANT_OR_SELF("descendant-or-self", false),
+        /**
+         * The following axis.
+         */
         FOLLOWING("following", false),
+        /**
+         * The following-sibling axis.
+         */
         FOLLOWING_SIBLING("following-sibling", false),
+        /**
+         * The namespace axis.
+         */
         NAMESPACE("namespace", false),
+        /**
+         * The parent axis.
+         */
         PARENT("parent", true),
+        /**
+         * The preceding axis.
+         */
         PRECEDING("preceding", true),
+        /**
+         * The preceding-sibling axis.
+         */
         PRECEDING_SIBLING("preceding-sibling", true),
+        /**
+         * The self axis.
+         */
         SELF("self", false);
 
         private final String name;
@@ -221,6 +260,7 @@ public final class Step {
      *
      * @param axis the axis
      * @param piTarget the PI target name
+     * @return the new step
      */
     public static Step processingInstruction(Axis axis, String piTarget) {
         return new Step(axis, NodeTestType.PROCESSING_INSTRUCTION, null, null, piTarget, null, null);
@@ -230,6 +270,7 @@ public final class Step {
      * Creates a wildcard step.
      *
      * @param axis the axis
+     * @return the new step
      */
     public static Step wildcard(Axis axis) {
         return new Step(axis, NodeTestType.WILDCARD, null, null, null, null, null);
@@ -240,6 +281,7 @@ public final class Step {
      *
      * @param axis the axis
      * @param namespaceURI the namespace URI
+     * @return the new step
      */
     public static Step namespaceWildcard(Axis axis, String namespaceURI) {
         return new Step(axis, NodeTestType.NAMESPACE_WILDCARD, namespaceURI, null, null, null, null);
@@ -251,6 +293,7 @@ public final class Step {
      *
      * @param axis the axis
      * @param localName the local name to match
+     * @return the new step
      */
     public static Step anyNamespace(Axis axis, String localName) {
         return new Step(axis, NodeTestType.ANY_NAMESPACE, null, localName, null, null, null);
@@ -258,9 +301,10 @@ public final class Step {
 
     /**
      * Creates an expression step (XPath 3.0 simple mapping operator).
-     * This allows parenthesized expressions as path steps, e.g. /(if (...) then . else foo)
+     * This allows parenthesised expressions as path steps, e.g. /(if (...) then . else foo)
      *
      * @param expr the expression to evaluate for each context node
+     * @return the new step, on the child axis
      */
     public static Step expression(Expr expr) {
         return new Step(Axis.CHILD, NodeTestType.EXPR, null, null, null, expr, null);

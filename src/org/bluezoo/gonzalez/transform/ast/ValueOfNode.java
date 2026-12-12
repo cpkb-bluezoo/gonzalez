@@ -53,6 +53,15 @@ public class ValueOfNode extends XSLTInstruction implements ExpressionHolder {
     private final AttributeValueTemplate separatorAvt;  // null means use default
     private final boolean xslt2Plus; // XSLT 2.0+ outputs all items, 1.0 only first
     
+    /**
+     * Creates an xsl:value-of instruction with a literal separator.
+     *
+     * @param selectExpr the select expression
+     * @param disableEscaping true to write the result without escaping
+     * @param separator the literal separator, or null for the default
+     * @param xslt2Plus true to output all items (XSLT 2.0+), false to output only the first
+     *        unless a separator is given
+     */
     public ValueOfNode(XPathExpression selectExpr, boolean disableEscaping, String separator, boolean xslt2Plus) {
         this.selectExpr = selectExpr;
         this.disableEscaping = disableEscaping;
@@ -60,6 +69,15 @@ public class ValueOfNode extends XSLTInstruction implements ExpressionHolder {
         this.xslt2Plus = xslt2Plus;
     }
     
+    /**
+     * Creates an xsl:value-of instruction with a separator evaluated at runtime.
+     *
+     * @param selectExpr the select expression
+     * @param disableEscaping true to write the result without escaping
+     * @param separatorAvt the separator, or null for the default
+     * @param xslt2Plus true to output all items (XSLT 2.0+), false to output only the first
+     *        unless a separator is given
+     */
     public ValueOfNode(XPathExpression selectExpr, boolean disableEscaping,
             AttributeValueTemplate separatorAvt, boolean xslt2Plus) {
         this.selectExpr = selectExpr;
@@ -116,7 +134,7 @@ public class ValueOfNode extends XSLTInstruction implements ExpressionHolder {
                 }
             }
 
-            // Hot path: select="." — avoid node-set allocation and AVT separator work
+            // Hot path: select="." - avoid node-set allocation and AVT separator work
             if (isDotSelect() && separatorAvt == null && staticBaseURI == null) {
                 XPathNode node = context.getContextNode();
                 if (node != null) {

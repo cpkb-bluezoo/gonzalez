@@ -63,7 +63,7 @@ final class FormatFunctions {
      * <p>Formats a number according to a format pattern string. Supports custom decimal formats
      * defined via xsl:decimal-format.
      *
-     * <p>Signature: format-number(number, string, string?) → string
+     * <p>Signature: format-number(number, string, string?) \u2192 string
      *
      * @see <a href="https://www.w3.org/TR/xslt/#function-format-number">XSLT 1.0 format-number()</a>
      */
@@ -413,7 +413,7 @@ final class FormatFunctions {
                 if (c == decimalSep) {
                     sb.append('.');
                 } else if (c == groupingSep) {
-                    // Skip — grouping applied in post-processing
+                    // Skip - grouping applied in post-processing
                     continue;
                 } else if (c == exponentSep) {
                     sb.append('E');
@@ -685,7 +685,7 @@ final class FormatFunctions {
      *
      * <p>Generates a unique identifier for a node. The ID is based on the node's document order.
      *
-     * <p>Signature: generate-id(node-set?) → string
+     * <p>Signature: generate-id(node-set?) \u2192 string
      *
      * @see <a href="https://www.w3.org/TR/xslt/#function-generate-id">XSLT 1.0 generate-id()</a>
      */

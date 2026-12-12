@@ -42,6 +42,8 @@ public final class SimpleAttrEquality {
 
     /**
      * Returns the attribute namespace URI (empty string for no namespace).
+     *
+     * @return the namespace URI, never null
      */
     public String getNamespaceURI() {
         return namespaceURI;
@@ -49,6 +51,8 @@ public final class SimpleAttrEquality {
 
     /**
      * Returns the attribute local name.
+     *
+     * @return the local name
      */
     public String getLocalName() {
         return localName;
@@ -56,6 +60,8 @@ public final class SimpleAttrEquality {
 
     /**
      * Returns the compared string literal.
+     *
+     * @return the literal value
      */
     public String getValue() {
         return value;
@@ -64,6 +70,8 @@ public final class SimpleAttrEquality {
     /**
      * Returns a map key for template indexing:
      * {@code namespaceURI + '\0' + localName + '\0' + value}.
+     *
+     * @return the index key
      */
     public String indexKey() {
         return namespaceURI + '\0' + localName + '\0' + value;
@@ -71,6 +79,11 @@ public final class SimpleAttrEquality {
 
     /**
      * Builds the same index key for a node attribute.
+     *
+     * @param namespaceURI the attribute namespace URI (null is treated as empty)
+     * @param localName the attribute local name
+     * @param value the attribute value
+     * @return the index key
      */
     public static String indexKey(String namespaceURI, String localName,
                                   String value) {

@@ -165,6 +165,7 @@ public final class NextIterationNode implements XSLTNode {
      * parameter values. The exception is caught by the iterate loop handler.
      */
     public static class NextIterationSignal extends SAXException {
+        /** Values for the next iteration, keyed by parameter name. */
         private final Map<String, XPathValue> params;
 
         /**

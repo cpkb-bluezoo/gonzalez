@@ -33,7 +33,17 @@ import org.bluezoo.gonzalez.transform.runtime.TransformContext;
  */
 public class OtherwiseNode extends XSLTInstruction {
     private final SequenceNode content;
+    /**
+     * Creates an otherwise branch.
+     *
+     * @param content the content of the branch
+     */
     public OtherwiseNode(SequenceNode content) { this.content = content; }
+    /**
+     * Returns the content of the branch.
+     *
+     * @return the content
+     */
     public SequenceNode getContent() { return content; }
     @Override public String getInstructionName() { return "otherwise"; }
     @Override public void execute(TransformContext context, 

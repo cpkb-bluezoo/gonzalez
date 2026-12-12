@@ -53,6 +53,14 @@ public class PerformSortNode extends XSLTInstruction implements ExpressionHolder
     private final List<SortSpec> sorts;
     private final XSLTNode content;
     
+    /**
+     * Creates an xsl:perform-sort instruction.
+     *
+     * @param selectExpr the expression giving the items to sort, or null to use the content
+     * @param sorts the sort specifications
+     * @param content the sequence constructor producing the items, used if
+     *        {@code selectExpr} is null
+     */
     public PerformSortNode(XPathExpression selectExpr, List<SortSpec> sorts, XSLTNode content) {
         this.selectExpr = selectExpr;
         this.sorts = sorts;
@@ -116,7 +124,7 @@ public class PerformSortNode extends XSLTInstruction implements ExpressionHolder
                     deepCopyNode(node, output);
                 }
             } else {
-                // Sequence contains atomic values — use sequence sort
+                // Sequence contains atomic values - use sequence sort
                 ForEachNode.sortSequence(items, sorts, context);
                 
                 for (XPathValue item : items) {

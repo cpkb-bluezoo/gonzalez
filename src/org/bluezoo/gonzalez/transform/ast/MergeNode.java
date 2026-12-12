@@ -678,15 +678,35 @@ public final class MergeNode implements XSLTNode, ExpressionHolder {
      * Represents a merge source (xsl:merge-source).
      */
     public static class MergeSource {
+        /** The {@code name} attribute, or null if the source is unnamed. */
         public final String name;
+        /** Selects the items to merge, or null. */
         public final XPathExpression select;
+        /** The {@code for-each-item} expression, or null. */
         public final XPathExpression forEachItem;
+        /** The {@code for-each-source} expression giving document URIs, or null. */
         public final XPathExpression forEachSource;
+        /** Whether to sort the input first; if false it must already be in merge order. */
         public final boolean sortBeforeMerge;
+        /** Whether the source is treated as streamable. */
         public final boolean streamable;
+        /** The merge keys, in order of significance; never null. */
         public final List<MergeKey> keys;
+        /** The {@code use-accumulators} attribute, or null if absent. */
         public final String useAccumulators;
 
+        /**
+         * Creates a merge source.
+         *
+         * @param name the source name, or null
+         * @param select the select expression, or null
+         * @param forEachItem the for-each-item expression, or null
+         * @param forEachSource the for-each-source expression, or null
+         * @param sortBeforeMerge true to sort the input before merging
+         * @param streamable true if the source is streamable
+         * @param keys the merge keys, or null for none
+         * @param useAccumulators the use-accumulators attribute value, or null
+         */
         public MergeSource(String name, XPathExpression select,
                 XPathExpression forEachItem, XPathExpression forEachSource,
                 boolean sortBeforeMerge, boolean streamable, List<MergeKey> keys,
@@ -706,13 +726,29 @@ public final class MergeNode implements XSLTNode, ExpressionHolder {
      * Represents a merge key (xsl:merge-key).
      */
     public static class MergeKey {
+        /** Computes the key value, or null if a body is used or neither was given. */
         public final XPathExpression select;
+        /** Sequence constructor computing the key value, used if {@code select} is null. */
         public final XSLTNode body;
+        /** The {@code order} attribute, or null for ascending. */
         public final AttributeValueTemplate orderAvt;
+        /** The {@code lang} attribute, or null. */
         public final AttributeValueTemplate langAvt;
+        /** The {@code collation} attribute, or null for the codepoint collation. */
         public final AttributeValueTemplate collationAvt;
+        /** The {@code data-type} attribute, or null for text. */
         public final AttributeValueTemplate dataTypeAvt;
 
+        /**
+         * Creates a merge key.
+         *
+         * @param select the key expression, or null
+         * @param body the sequence constructor, or null
+         * @param orderAvt the order attribute, or null
+         * @param langAvt the lang attribute, or null
+         * @param collationAvt the collation attribute, or null
+         * @param dataTypeAvt the data-type attribute, or null
+         */
         public MergeKey(XPathExpression select, XSLTNode body,
                 AttributeValueTemplate orderAvt, AttributeValueTemplate langAvt,
                 AttributeValueTemplate collationAvt, AttributeValueTemplate dataTypeAvt) {

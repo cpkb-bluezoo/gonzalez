@@ -55,10 +55,16 @@ import org.bluezoo.gonzalez.transform.compiler.TemplateRule;
 public class ApplyImportsNode extends XSLTInstruction {
     private final List<WithParamNode> params;
     
+    /** Creates an xsl:apply-imports instruction with no parameters. */
     public ApplyImportsNode() {
         this(new ArrayList<>());
     }
     
+    /**
+     * Creates an xsl:apply-imports instruction.
+     *
+     * @param params the xsl:with-param children (may be empty, not null)
+     */
     public ApplyImportsNode(List<WithParamNode> params) {
         this.params = params;
     }
