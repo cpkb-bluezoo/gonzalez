@@ -79,7 +79,9 @@ import org.xml.sax.SAXException;
  * ({@link #setMaxEntityDepth}) and how deeply content model groups and
  * conditional sections nest ({@link #setMaxDeclarationDepth}). Validation
  * is bounded by how ambiguous a content model may be
- * ({@link #setMaxContentModelAmbiguity}). A document
+ * ({@link #setMaxContentModelAmbiguity}), and what a DTD's attribute
+ * defaults can add to a document by
+ * {@link #setAttributeDefaultThreshold}. A document
  * that exceeds one is rejected with a fatal error at the point where it does so.
  * Each has a default suited to untrusted input, and zero or a negative
  * value removes it. Text, attribute values, comments and processing
@@ -151,6 +153,7 @@ public final class XMLParser {
     private int maxEntityDepth = ScannerSettings.DEFAULT_MAX_ENTITY_DEPTH;
     private int maxDeclarationDepth = ScannerSettings.DEFAULT_MAX_DECLARATION_DEPTH;
     private int maxContentModelAmbiguity = ScannerSettings.DEFAULT_MAX_CONTENT_MODEL_AMBIGUITY;
+    private int attributeDefaultThreshold = ScannerSettings.DEFAULT_ATTRIBUTE_DEFAULT_THRESHOLD;
     private int maxNameLength = ScannerSettings.DEFAULT_MAX_NAME_LENGTH;
     private int scanBufferSize = ScannerStorage.DEFAULT_SCAN_BUFFER;
     private int decodeBufferSize = ScannerStorage.DEFAULT_DECODE_BUFFER;
@@ -576,6 +579,32 @@ public final class XMLParser {
      */
     public void setMaxContentModelAmbiguity(int maxContentModelAmbiguity) {
         this.maxContentModelAmbiguity = maxContentModelAmbiguity;
+    }
+
+    /**
+     * Returns how much attribute defaults may add to a document before they
+     * are compared with its size.
+     *
+     * @return the number of characters; zero or negative means unlimited
+     */
+    public int getAttributeDefaultThreshold() {
+        return attributeDefaultThreshold;
+    }
+
+    /**
+     * Sets how many characters, names and values together, the attributes a
+     * DTD supplies by default may come to in any document. Beyond that they
+     * may be no more than twenty times what has been read of the document
+     * and the external entities fetched for it, so that a few bytes cannot
+     * be multiplied into any amount of work, while a large document may be
+     * given as much as its size warrants. Zero or a negative value means
+     * unlimited.
+     *
+     * @param attributeDefaultThreshold the number of characters, or zero for
+     *        no limit
+     */
+    public void setAttributeDefaultThreshold(int attributeDefaultThreshold) {
+        this.attributeDefaultThreshold = attributeDefaultThreshold;
     }
 
     /**
@@ -1140,7 +1169,7 @@ public final class XMLParser {
                 externalParameterEntities, disallowDoctypeDecl, resolveDTDURIs,
                 accessExternalDTD, entityExpansionLimit, maxElementDepth, maxNameLength,
                 maxAttributesPerElement, totalEntitySizeLimit, maxEntityDepth,
-                maxDeclarationDepth, maxContentModelAmbiguity);
+                maxDeclarationDepth, maxContentModelAmbiguity, attributeDefaultThreshold);
         if (storage == null || !storage.hasSizes(scanBufferSize, decodeBufferSize, nameTableSize)) {
             storage = new ScannerStorage(scanBufferSize, decodeBufferSize, nameTableSize);
         }

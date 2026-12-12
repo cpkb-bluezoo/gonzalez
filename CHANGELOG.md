@@ -60,6 +60,12 @@ All notable changes to Gonzalez will be documented in this file.
   64 places in it (`max-content-model-ambiguity`); beyond that the document is
   rejected. The wording of the error messages has changed.
 
+- **Attribute defaults can no longer multiply a small document without
+  limit.** A DTD that gave each element many or long default attributes turned
+  80 KB into 16 million of them. What is supplied by default may now come to
+  10,000,000 characters, or twenty times the size of the document if that is
+  more (`attribute-default-threshold`).
+
 - **Error messages for missing required attributes and undeclared mixed
   content are shortened** where the lists are long. Ten missing attributes are
   named and the rest counted, and a mixed content error names ten of the

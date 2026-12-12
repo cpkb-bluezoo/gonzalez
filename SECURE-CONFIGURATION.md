@@ -17,6 +17,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 | `accessExternalDTD` | `""` (none) | No protocols allowed for external DTD access |
 | Entity expansion limit | 64,000 | Protects against billion-laughs entity bombs |
 | Total entity size limit | 50,000,000 | Protects against repeated expansion of a large entity |
+| Attribute default threshold | 10,000,000 | Protects against attribute defaults multiplying a small document |
 | Element depth limit | 1,000 | Bounds the stack of open elements |
 | Name length limit | 4,096 | Bounds what is held while a name is still arriving |
 | Attributes per element limit | 10,000 | Bounds the names remembered to detect duplicates |
@@ -108,8 +109,19 @@ entity can expand to gigabytes. The total size of all replacement text
 expanded in a document, nested expansions included, is therefore limited too,
 to 50,000,000 characters by default. Adjust it with
 `XMLParser.setTotalEntitySizeLimit` or the `jdk.xml.totalEntitySizeLimit`
-property; zero removes the limit. Where documents have no business carrying a
-DTD, refusing one with `disallow-doctype-decl` is safer than either limit.
+property; zero removes the limit.
+
+A DTD can also multiply a document without any entity, by giving every element
+long or numerous default attributes. The names and values supplied by default
+may come to 10,000,000 characters, and beyond that to twenty times what has
+been read of the document, so that a large document may be given as much as its
+size warrants. Adjust the first figure with
+`XMLParser.setAttributeDefaultThreshold` or the property
+`http://www.nongnu.org/gonzalez/properties/attribute-default-threshold`; zero
+removes the limit.
+
+Where documents have no business carrying a DTD, refusing one with
+`disallow-doctype-decl` is safer than any of these limits.
 
 ## Nesting Limits
 

@@ -651,6 +651,13 @@ class Scanner implements Locator2 {
     private int entityExpansionCount;
     private long entityExpansionSize;
 
+    /** Characters read: of the document, and of the external entities and
+     *  subset fetched for it. */
+    private long inputSize;
+    /** Characters of the names and values of the attributes supplied by
+     *  default so far. */
+    private long defaultedSize;
+
     /** Counts one entity expansion (general or parameter) against {@link
      *  ScannerSettings#entityExpansionLimit}, which - matching {@link
      *  EntityStack#setExpansionLimit}'s contract for the old pipeline - is
@@ -1349,6 +1356,7 @@ class Scanner implements Locator2 {
         }
         data.get(buf, limit, needed);
         limit += needed;
+        inputSize += needed;
     }
 
     private static boolean isWs(char c) {
@@ -5892,6 +5900,7 @@ class Scanner implements Locator2 {
             }
             char[] chars = readExternalSource(resolved, what, systemId);
             checkVersionCompatibility(chars, what);
+            inputSize += chars.length;
             return chars;
         } catch (IOException e) {
             throw handler.fatalError("Failed to fetch " + what + " (" + systemId + "): " + e.getMessage());
@@ -6748,8 +6757,22 @@ class Scanner implements Locator2 {
                         + elementName + "\" has a default value declared in external markup, "
                         + "and was not specified.");
             }
+            countDefaulted(name.length() + def.defaultValue.length());
             handler.startAttribute(name, def.type, true, false);
             handler.attributeValueContent(CharBuffer.wrap(def.defaultValue), true);
+        }
+    }
+
+    /** Counts an attribute supplied by default against the limit on them;
+     *  see {@link ScannerSettings#attributeDefaultThreshold}. */
+    private void countDefaulted(int size) throws SAXException {
+        defaultedSize += size;
+        int threshold = settings.attributeDefaultThreshold;
+        if (threshold > 0 && defaultedSize > threshold
+                && defaultedSize / ScannerSettings.ATTRIBUTE_DEFAULT_FACTOR > inputSize) {
+            throw handler.fatalError("Attribute default limit exceeded: attributes supplied by default "
+                    + "come to more than " + threshold + " characters and more than "
+                    + ScannerSettings.ATTRIBUTE_DEFAULT_FACTOR + " times the size of the document");
         }
     }
 

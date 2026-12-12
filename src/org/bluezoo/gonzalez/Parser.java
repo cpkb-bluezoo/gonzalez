@@ -761,6 +761,11 @@ public class Parser implements XMLReader, PSVIProvider {
      *     <td>How many places in a content model a child may be matched at
      *     when validating; 64 by default. See
      *     {@link XMLParser#setMaxContentModelAmbiguity}</td></tr>
+     * <tr><td>{@code http://www.nongnu.org/gonzalez/properties/attribute-default-threshold}</td>
+     *     <td>{@link Integer}</td>
+     *     <td>Characters that attribute defaults may add to a document before
+     *     they are held to twenty times its size; 10,000,000 by default. See
+     *     {@link XMLParser#setAttributeDefaultThreshold}</td></tr>
      * <tr><td>{@code http://www.nongnu.org/gonzalez/properties/scan-buffer-size}</td>
      *     <td>{@link Integer}</td>
      *     <td>Size of the scan buffer in characters; 8192 by default. See
@@ -833,6 +838,8 @@ public class Parser implements XMLReader, PSVIProvider {
                     return core.getMaxDeclarationDepth();
                 case "max-content-model-ambiguity":
                     return core.getMaxContentModelAmbiguity();
+                case "attribute-default-threshold":
+                    return core.getAttributeDefaultThreshold();
                 case "scan-buffer-size":
                     return core.getScanBufferSize();
                 case "decode-buffer-size":
@@ -992,6 +999,10 @@ public class Parser implements XMLReader, PSVIProvider {
             }
             if ("max-content-model-ambiguity".equals(which)) {
                 core.setMaxContentModelAmbiguity(limitValue(name, value));
+                return;
+            }
+            if ("attribute-default-threshold".equals(which)) {
+                core.setAttributeDefaultThreshold(limitValue(name, value));
                 return;
             }
             if ("scan-buffer-size".equals(which) || "decode-buffer-size".equals(which)

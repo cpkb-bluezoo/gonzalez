@@ -58,6 +58,18 @@ final class ScannerSettings {
     static final int DEFAULT_MAX_ENTITY_DEPTH = 64;
 
     /**
+     * Default number of characters that attributes supplied by default may
+     * come to, names and values together, however small the document.
+     * Beyond it they are held to {@link #ATTRIBUTE_DEFAULT_FACTOR} times
+     * what has been read: a short element can be given any number of long
+     * attributes, but a large document may legitimately be given a lot.
+     */
+    static final int DEFAULT_ATTRIBUTE_DEFAULT_THRESHOLD = 10000000;
+
+    /** How many times the size of the document attribute defaults may be. */
+    static final int ATTRIBUTE_DEFAULT_FACTOR = 20;
+
+    /**
      * Default limit on how deeply content model groups, and conditional
      * sections, may nest. Each is parsed, and a content model validated, by
      * recursion.
@@ -103,7 +115,7 @@ final class ScannerSettings {
      * effectively unlimited entity expansion budget, and no other limits.
      */
     static final ScannerSettings PERMISSIVE =
-            new ScannerSettings(true, true, false, true, "all", Integer.MAX_VALUE, 0, 0, 0, 0, 0, 0, 0);
+            new ScannerSettings(true, true, false, true, "all", Integer.MAX_VALUE, 0, 0, 0, 0, 0, 0, 0, 0);
 
     /** Whether external general entities may be fetched and included. */
     final boolean externalGeneralEntities;
@@ -143,6 +155,10 @@ final class ScannerSettings {
      *  be matched at, when validating. */
     final int maxContentModelAmbiguity;
 
+    /** Characters of defaulted attributes beyond which they are compared
+     *  with the size of the document. */
+    final int attributeDefaultThreshold;
+
     /** Maximum number of elements that may be open at once. */
     final int maxElementDepth;
 
@@ -159,7 +175,7 @@ final class ScannerSettings {
             int entityExpansionLimit, int maxElementDepth, int maxNameLength,
             int maxAttributesPerElement, int totalEntitySizeLimit,
             int maxEntityDepth, int maxDeclarationDepth,
-            int maxContentModelAmbiguity) {
+            int maxContentModelAmbiguity, int attributeDefaultThreshold) {
         this.externalGeneralEntities = externalGeneralEntities;
         this.externalParameterEntities = externalParameterEntities;
         this.disallowDoctypeDecl = disallowDoctypeDecl;
@@ -170,6 +186,7 @@ final class ScannerSettings {
         this.maxEntityDepth = maxEntityDepth;
         this.maxDeclarationDepth = maxDeclarationDepth;
         this.maxContentModelAmbiguity = maxContentModelAmbiguity;
+        this.attributeDefaultThreshold = attributeDefaultThreshold;
         this.maxElementDepth = maxElementDepth;
         this.maxNameLength = maxNameLength;
         this.maxAttributesPerElement = maxAttributesPerElement;
