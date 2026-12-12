@@ -393,7 +393,7 @@ public class PackageResolver {
      *
      * @param v1 first version
      * @param v2 second version
-     * @return negative if v1 < v2, 0 if equal, positive if v1 > v2
+     * @return negative if v1 &lt; v2, 0 if equal, positive if v1 &gt; v2
      */
     public static int compareVersions(String v1, String v2) {
         String[] parts1 = v1.split("\\.");

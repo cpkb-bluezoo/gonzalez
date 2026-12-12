@@ -355,6 +355,10 @@ All notable changes to Gonzalez will be documented in this file.
 
 ### Fixed
 
+- **The artifact on GitHub Packages lists its dependency.** It was published
+  with a generated POM that did not mention `jsonparser`. It now has the same
+  POM as the one on Maven Central.
+
 - **An `xsl:fork` could report a cycle between accumulators that was not
   there.** The branches of a fork run at the same time, each with its own copy
   of the accumulators, but the copies shared the record of which accumulators

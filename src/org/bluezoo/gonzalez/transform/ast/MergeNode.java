@@ -59,7 +59,7 @@ import java.util.Set;
  * output sequence, grouping items by their merge keys. This is commonly used for
  * merge-sorting data from multiple sources.
  *
- * <h3>Structure</h3>
+ * <h2>Structure</h2>
  * <pre>
  * &lt;xsl:merge&gt;
  *   &lt;xsl:merge-source name="src1" select="..."&gt;
@@ -74,7 +74,7 @@ import java.util.Set;
  * &lt;/xsl:merge&gt;
  * </pre>
  *
- * <h3>Available Functions</h3>
+ * <h2>Available Functions</h2>
  * <p>Within xsl:merge-action:
  * <ul>
  *   <li>{@code current-merge-group()} - Returns all items with the current merge key</li>

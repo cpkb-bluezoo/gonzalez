@@ -1067,7 +1067,7 @@ public final class XPathDateTime implements XPathValue, Comparable<XPathDateTime
      *   <li>If this has a timezone and newTz is provided, convert to the new timezone</li>
      * </ul>
      *
-     * @param newTz the new timezone offset (minutes from UTC), or null to remove timezone
+     * @param newTzMinutes the new timezone offset (minutes from UTC), or null to remove timezone
      * @return a new XPathDateTime with the adjusted timezone
      * @throws XPathException if the operation is not supported for this type
      */

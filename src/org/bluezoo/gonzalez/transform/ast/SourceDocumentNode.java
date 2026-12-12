@@ -51,7 +51,7 @@ import java.util.Set;
  * supporting both streaming and non-streaming modes. It is similar to the document()
  * function but with additional capabilities.
  *
- * <h3>Streaming-First Philosophy</h3>
+ * <h2>Streaming-First Philosophy</h2>
  * <p>Gonzalez defaults to <b>streaming mode</b> for xsl:source-document, which:
  * <ul>
  *   <li>Processes documents with minimal memory overhead</li>
@@ -67,7 +67,7 @@ import java.util.Set;
  *   <li>Position-dependent predicates like [position() &lt; last()]</li>
  * </ul>
  *
- * <h3>Example usage</h3>
+ * <h2>Example usage</h2>
  * <pre>
  * &lt;!-- Streaming (default) - memory efficient --&gt;
  * &lt;xsl:source-document href="large-file.xml"&gt;
@@ -100,6 +100,11 @@ public final class SourceDocumentNode implements XSLTNode {
     private final XSLTNode body;
     private String staticBaseURI;
 
+    public boolean isStreamable() { return streamable; }
+    public XSLTNode getContent() { return body; }
+
+    public void setStaticBaseURI(String uri) { this.staticBaseURI = uri; }
+
     /**
      * Creates a new source-document instruction.
      *
@@ -109,11 +114,6 @@ public final class SourceDocumentNode implements XSLTNode {
      * @param useAccumulators which accumulators to apply
      * @param body the body to execute
      */
-    public boolean isStreamable() { return streamable; }
-    public XSLTNode getContent() { return body; }
-
-    public void setStaticBaseURI(String uri) { this.staticBaseURI = uri; }
-
     public SourceDocumentNode(AttributeValueTemplate hrefAvt, boolean streamable,
                               String validation, String useAccumulators, XSLTNode body) {
         this.hrefAvt = hrefAvt;

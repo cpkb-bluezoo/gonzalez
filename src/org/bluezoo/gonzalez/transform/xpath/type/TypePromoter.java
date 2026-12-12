@@ -29,17 +29,17 @@ import org.bluezoo.gonzalez.schema.xsd.XSDSimpleType;
  * <p>Type promotion allows values of one type to be automatically converted
  * to another type in certain contexts. The main promotion rules are:
  *
- * <h3>Numeric Promotion</h3>
+ * <h2>Numeric Promotion</h2>
  * <p>Numeric types can be promoted up the following hierarchy:
  * <pre>
  * xs:integer → xs:decimal → xs:float → xs:double
  * </pre>
  *
- * <h3>String-like Promotion</h3>
+ * <h2>String-like Promotion</h2>
  * <p>In XPath 2.0+, xs:anyURI can be promoted to xs:string in contexts
  * where a string is expected.
  *
- * <h3>Subtype Substitution</h3>
+ * <h2>Subtype Substitution</h2>
  * <p>Any derived type can be used where its base type is expected.
  * For example, xs:ID can be used where xs:NCName, xs:Name, xs:token,
  * or xs:string is expected. This is handled by {@link XSDSimpleType#isSubtypeOf}.

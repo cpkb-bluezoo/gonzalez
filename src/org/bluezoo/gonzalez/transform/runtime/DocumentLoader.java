@@ -50,7 +50,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Utility class for loading XML documents into navigable node trees.
  *
- * <h3>When to Use This Class</h3>
+ * <h2>When to Use This Class</h2>
  * <p>This class builds a <b>complete in-memory tree</b> of the document. Use it only when:
  * <ul>
  *   <li>Full XPath navigation is required (parent/preceding/sibling axes)</li>
@@ -59,7 +59,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>xsl:source-document with streamable="no" is used</li>
  * </ul>
  *
- * <h3>Prefer Streaming When Possible</h3>
+ * <h2>Prefer Streaming When Possible</h2>
  * <p>For large documents or memory-constrained environments, prefer streaming alternatives:
  * <ul>
  *   <li>{@link org.bluezoo.gonzalez.transform.ast.StreamNode xsl:stream} - Explicit streaming</li>

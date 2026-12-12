@@ -914,7 +914,10 @@ public class GonzalezTransformer extends Transformer {
 
     /**
      * Command-line entry point for running XSLT transformations.
-     * Usage: java org.bluezoo.gonzalez.transform.GonzalezTransformer <stylesheet.xsl> <input.xml> [<output>] [-it <template>]
+     * <pre>
+     * java org.bluezoo.gonzalez.transform.GonzalezTransformer
+     *      &lt;stylesheet.xsl&gt; &lt;input.xml&gt; [&lt;output&gt;] [-it &lt;template&gt;]
+     * </pre>
      *
      * @param args command-line arguments: stylesheet, input, optional output file, optional initial template
      */

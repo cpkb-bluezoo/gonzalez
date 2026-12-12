@@ -36,13 +36,29 @@ jobs:
       - name: Build with Ant
         run: ant dist -Dversion=${{ steps.version.outputs.version }}
 
+      # Without a POM, deploy-file makes one up that lists no dependencies.
+      # This is the one published to Maven Central, filled in the same way as
+      # scripts/publish-to-central.sh does it.
+      - name: Prepare the POM
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          POM=central/gonzalez-pom.xml
+          if ! grep -qF "<version>$VERSION</version>" "$POM"; then
+            echo "error: $POM does not have version $VERSION" >&2
+            exit 1
+          fi
+          JSONPARSER_VERSION=$(sed -n 's:.*<jsonparser.version>\(.*\)</jsonparser.version>.*:\1:p' pom.xml)
+          if [ -z "$JSONPARSER_VERSION" ]; then
+            echo "error: no jsonparser.version property in pom.xml" >&2
+            exit 1
+          fi
+          sed "s/@jsonparser.version@/$JSONPARSER_VERSION/g" "$POM" > "dist/gonzalez-$VERSION.pom"
+
       - name: Deploy to GitHub Packages
         run: |
           mvn deploy:deploy-file \
-            -DgroupId=org.bluezoo \
-            -DartifactId=gonzalez \
-            -Dversion=${{ steps.version.outputs.version }} \
-            -Dpackaging=jar \
+            -DpomFile=dist/gonzalez-${{ steps.version.outputs.version }}.pom \
             -Dfile=dist/gonzalez-${{ steps.version.outputs.version }}.jar \
             -DrepositoryId=github \
             -Durl=https://maven.pkg.github.com/cpkb-bluezoo/gonzalez

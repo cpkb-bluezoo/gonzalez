@@ -27,7 +27,7 @@ package org.bluezoo.gonzalez.transform;
  * <p>The validation attribute controls how schema validation is applied
  * and whether type annotations are preserved, created, or removed.
  *
- * <h3>Validation Modes:</h3>
+ * <h2>Validation Modes:</h2>
  * <ul>
  *   <li><b>STRICT</b> - Perform strict schema validation. The element/attribute
  *       must have a schema declaration. If validation fails, it's an error.</li>
@@ -40,7 +40,7 @@ package org.bluezoo.gonzalez.transform;
  *       xs:untyped, attributes have xs:untypedAtomic.</li>
  * </ul>
  *
- * <h3>Usage in XSLT:</h3>
+ * <h2>Usage in XSLT:</h2>
  * <pre>
  * &lt;xsl:copy-of select="$node" validation="strict"/&gt;
  * &lt;xsl:copy validation="preserve"&gt;...&lt;/xsl:copy&gt;

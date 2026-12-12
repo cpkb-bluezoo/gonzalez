@@ -1640,7 +1640,6 @@ public final class SequenceFunctions {
      * <p>Signature: copy-of(item()*) → item()*
      * <p>Signature: copy-of() → item() (uses context item)
      * 
-     * @see XSLT 3.0 specification
      */
     public static final Function COPY_OF = new Function() {
         @Override public String getName() { return "copy-of"; }
