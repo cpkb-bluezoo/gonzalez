@@ -37,7 +37,7 @@ import org.bluezoo.gonzalez.transform.xpath.type.XPathValue;
  *
  * <p>Example:
  * <pre>
- * if ($x > 0) then "positive" else "non-positive"
+ * if ($x &gt; 0) then "positive" else "non-positive"
  * </pre>
  *
  * @author <a href="mailto:dog@gnu.org">Chris Burdess</a>

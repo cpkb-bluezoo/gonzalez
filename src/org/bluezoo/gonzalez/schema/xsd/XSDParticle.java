@@ -73,7 +73,7 @@ public class XSDParticle {
          * All particle.
          *
          * <p>Allows child particles to appear in any order, each at most once
-         * (unless maxOccurs > 1).
+         * (unless maxOccurs &gt; 1).
          */
         ALL,
         
@@ -141,7 +141,7 @@ public class XSDParticle {
      * Creates an all particle.
      *
      * <p>An all particle allows its children to appear in any order,
-     * but each child can appear at most once (unless maxOccurs > 1).
+     * but each child can appear at most once (unless maxOccurs &gt; 1).
      *
      * @return a new all particle
      */
@@ -228,7 +228,7 @@ public class XSDParticle {
     /**
      * Sets the minimum occurrence count.
      *
-     * @param minOccurs the minimum occurrences (must be >= 0)
+     * @param minOccurs the minimum occurrences (must be &gt;= 0)
      */
     public void setMinOccurs(int minOccurs) {
         this.minOccurs = minOccurs;
@@ -246,7 +246,7 @@ public class XSDParticle {
     /**
      * Sets the maximum occurrence count.
      *
-     * @param maxOccurs the maximum occurrences (-1 for unbounded, must be >= minOccurs)
+     * @param maxOccurs the maximum occurrences (-1 for unbounded, must be &gt;= minOccurs)
      */
     public void setMaxOccurs(int maxOccurs) {
         this.maxOccurs = maxOccurs;

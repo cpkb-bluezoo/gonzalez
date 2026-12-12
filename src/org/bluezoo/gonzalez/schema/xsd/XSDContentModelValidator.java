@@ -533,7 +533,7 @@ public class XSDContentModelValidator {
      * Completes validation, checking that all required elements are present.
      *
      * <p>This method should be called after all child elements have been
-     * validated. It checks that all particles with minOccurs > 0 have
+     * validated. It checks that all particles with minOccurs &gt; 0 have
      * been satisfied, and that sequences and choices are complete.
      *
      * <p>After calling this method, call {@link #startValidation(XSDComplexType)}

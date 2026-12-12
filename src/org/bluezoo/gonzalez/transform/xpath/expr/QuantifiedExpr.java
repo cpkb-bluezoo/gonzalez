@@ -46,8 +46,8 @@ import java.util.List;
  *
  * <p>Examples:
  * <pre>
- * some $x in (1, 2, 3) satisfies $x > 2     (: true :)
- * every $x in (1, 2, 3) satisfies $x > 0    (: true :)
+ * some $x in (1, 2, 3) satisfies $x &gt; 2     (: true :)
+ * every $x in (1, 2, 3) satisfies $x &gt; 0    (: true :)
  * </pre>
  *
  * @author <a href="mailto:dog@gnu.org">Chris Burdess</a>

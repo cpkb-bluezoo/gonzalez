@@ -199,7 +199,7 @@ public enum XPathToken {
     CONCAT,
     /** The '!' simple map operator. */
     BANG,
-    /** The '=>' arrow operator. */
+    /** The '=&gt;' arrow operator. */
     ARROW,
     /** The '#' named function reference operator (XPath 3.0). */
     HASH,
